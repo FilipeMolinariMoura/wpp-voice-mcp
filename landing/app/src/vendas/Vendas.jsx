@@ -2,6 +2,7 @@
 // Todas levam ao pagamento (LINKS.assinar).
 import { useEffect, useState } from "react";
 import { LINKS, PLANO } from "../site.js";
+import { BotaoMetal, Seta } from "./BotaoMetal.jsx";
 
 export function FaixaAssinar({ titulo, texto }) {
   return (
@@ -12,10 +13,10 @@ export function FaixaAssinar({ titulo, texto }) {
           <p>{texto}</p>
         </div>
         <div className="faixa-assinar-acao">
-          <a className="faixa-assinar-botao" href={LINKS.assinar}>
+          <BotaoMetal href={LINKS.assinar} tamanho="lg">
             Assinar por {PLANO.por}
-            {PLANO.periodo}
-          </a>
+            {PLANO.periodo} <Seta />
+          </BotaoMetal>
           <span>
             de <s>{PLANO.de}</s> · cancela quando quiser · Pix, boleto ou cartão
           </span>
@@ -60,9 +61,9 @@ export function BarraAssinar() {
           <small>{PLANO.periodo}</small>
         </strong>
       </div>
-      <a href={LINKS.assinar} tabIndex={visivel ? 0 : -1}>
-        Assinar
-      </a>
+      <BotaoMetal href={LINKS.assinar} tamanho="sm" tabIndex={visivel ? 0 : -1}>
+        Assinar <Seta />
+      </BotaoMetal>
     </div>
   );
 }

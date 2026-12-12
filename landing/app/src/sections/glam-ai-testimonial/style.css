@@ -1,5 +1,5 @@
-@font-face{font-family:Manrope;src:url("/fonts/manrope.woff2") format('woff2');font-weight:200 800;font-display:swap}
-@font-face{font-family:Inter;src:url("/fonts/inter.woff2") format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Manrope;src:url("/fonts/manrope_latin.p.71e1367e.woff2") format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Inter;src:url("/fonts/inter_latin.p.3a6ba036.woff2") format('woff2');font-weight:100 900;font-display:swap}
 @property --icon-in{syntax:'<number>';inherits:false;initial-value:1}
 @property --icon-pop{syntax:'<number>';inherits:false;initial-value:1}
 @scope (.glam-ai-testimonial-root) {

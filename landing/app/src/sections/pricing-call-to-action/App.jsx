@@ -1,4 +1,5 @@
 import { LINKS, PLANO } from "../../site.js";
+import { BotaoMetal, Seta } from "../../vendas/BotaoMetal.jsx";
 
 const rays = [
   [1127.374,54.466],[1074.088,53.282],[1020.798,53.282],[967.508,53.282],[916.748,53.282],
@@ -12,15 +13,15 @@ function PricingChart() {
   return <>
     <div className="chart-frame" aria-hidden="true">
       <div className="chart-wave">
-        <div className="glow-a-position"><div className="glow-a-transform"><div className="glow-a-size"><div className="glow-a-inset"><img src="/sections/pricing-call-to-action/glow-a.svg" alt="" /></div></div></div></div>
-        <div className="glow-b-position"><div className="glow-b-transform"><div className="glow-b-size"><div className="glow-b-inset"><img src="/sections/pricing-call-to-action/glow-b.svg" alt="" /></div></div></div></div>
+        <div className="glow-a-position"><div className="glow-a-transform"><div className="glow-a-size"><div className="glow-a-inset"><img loading="lazy" decoding="async" src="/sections/pricing-call-to-action/glow-a.svg" alt="" /></div></div></div></div>
+        <div className="glow-b-position"><div className="glow-b-transform"><div className="glow-b-size"><div className="glow-b-inset"><img loading="lazy" decoding="async" src="/sections/pricing-call-to-action/glow-b.svg" alt="" /></div></div></div></div>
       </div>
     </div>
     <div className="chart-rays" aria-hidden="true">{rays.map(([right,width],i)=><span key={i} style={{right,width}} />)}</div>
     <div className="chart-sky" aria-hidden="true" />
     <div className="chart-frame" aria-hidden="true">
-      <img className="chart-line" src="/sections/pricing-call-to-action/line.svg" alt="" />
-      <div className="chart-dot"><div className="dot-glow"/><img src="/sections/pricing-call-to-action/dot.svg" alt="" /></div>
+      <img loading="lazy" decoding="async" className="chart-line" src="/sections/pricing-call-to-action/line.svg" alt="" />
+      <div className="chart-dot"><div className="dot-glow"/><img loading="lazy" decoding="async" src="/sections/pricing-call-to-action/dot.svg" alt="" /></div>
     </div>
   </>;
 }
@@ -38,7 +39,7 @@ export default function App() {
           </div>
           <div className="pricing-actions">
             <div className="buttons">
-              <a className="button button-demo" href={LINKS.assinar}>Assinar por {PLANO.por}{PLANO.periodo}</a>
+              <BotaoMetal href={LINKS.assinar} tamanho="lg">Assinar por {PLANO.por}{PLANO.periodo} <Seta /></BotaoMetal>
               <span className="glass"><span className="glass-halo" aria-hidden="true"/><a className="button button-start" href={LINKS.conectar}>Ver como conectar</a></span>
             </div>
             <p className="fine-print">Cancela quando quiser · Pix, boleto ou cartão. Código aberto: <a href={LINKS.github}><span aria-hidden="true">★ </span>{LINKS.githubTexto}</a></p>

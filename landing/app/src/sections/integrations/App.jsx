@@ -19,7 +19,7 @@ function IntegrationTile({item,duplicate}) {
     <span className="tile-halo" />
     <span className="tile-lift"><span className="tile-ink"/><span className="tile-core"/>
       {item.src
-        ? <img src={item.src} alt="" className={item.dark?'logo-light':''} style={{width:'40%'}}/>
+        ? <img loading="lazy" decoding="async" src={item.src} alt="" className={item.dark?'logo-light':''} style={{width:'40%'}}/>
         : <span className="tile-text"><GenericIcon name={item.name}/><span className="tile-name">{item.name}</span></span>}
     </span>
     <span className="tile-pill">{item.name}</span>

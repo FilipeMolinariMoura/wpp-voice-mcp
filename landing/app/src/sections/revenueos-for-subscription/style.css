@@ -591,7 +591,7 @@
     display: flex;
     height: 49.48px;
   }
-  .notch svg {
+  .notch > svg {
     height: 49.48px;
     fill: #fafaf9;
     width: 64px;
@@ -2197,7 +2197,7 @@
     display: flex;
     align-items: center;
   }
-  .notch svg {
+  .notch > svg {
     flex-shrink: 0;
   }
   .notch p > span svg {
@@ -2293,7 +2293,7 @@
   .notch p {
     width: 320px;
   }
-  .notch svg:last-child {
+  .notch > svg:last-child {
     width: 64.584px;
   }
   .ico {
@@ -2544,4 +2544,42 @@
     }
   }
 
+
+  /* Menu de integrações: ícone de cada ferramenta num quadrado claro. */
+  .integracoes-menu > div > a > i {
+    background: #f3f1fb;
+    border: 1px solid #e7e3f5;
+    color: #5b4bb0;
+  }
+  .integracoes-menu > div > a > i img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+  }
+  .github-link {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.75;
+    transition: opacity 0.2s ease;
+  }
+  .github-link:hover {
+    opacity: 1;
+  }
+  /* Logo do Prisma no menu, como no prismax.tech: símbolo + "prisma" em Urbanist 700. */
+  .prisma-link {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    color: #130e1a !important;
+  }
+  .prisma-link span {
+    font-family: "Urbanist Variable", Urbanist, sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .bm-nav {
+    margin-left: 4px;
+  }
 }

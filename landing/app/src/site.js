@@ -12,7 +12,7 @@ export const LINKS = {
   githubTexto: "Dê uma estrela no GitHub",
   termos: "/termos.html",
   privacidade: "/privacidade.html",
-  prisma: "https://prismax.tech/",
+  prisma: "https://prismax.tech/?utm_source=wpp-voice&utm_medium=menu",
 };
 
 export const MARCA = {
