@@ -5,13 +5,13 @@
   "type": "module",
   "license": "MIT",
   "author": "Filipe Molinari",
-  "homepage": "https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp#readme",
+  "homepage": "https://github.com/FilipeMolinariMoura/wpp-voice-mcp#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp.git"
+    "url": "git+https://github.com/FilipeMolinariMoura/wpp-voice-mcp.git"
   },
   "bugs": {
-    "url": "https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp/issues"
+    "url": "https://github.com/FilipeMolinariMoura/wpp-voice-mcp/issues"
   },
   "keywords": [
     "mcp",

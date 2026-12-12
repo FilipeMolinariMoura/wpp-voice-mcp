@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/FilipeMolinariMoura/wpp-voice-mcp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/FilipeMolinariMoura/wpp-voice-mcp/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-FF5A1F"></a>
   <img alt="Node 20+" src="https://img.shields.io/badge/node-20%2B-339933?logo=nodedotjs&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-estrito-3178C6?logo=typescript&logoColor=white">
@@ -158,7 +158,7 @@ gravar o áudio com a sua voz e, **só depois que você aprovar**, enviar.
 | Como começar | [Auto-hospedar em 10 minutos](#auto-hospedar-em-10-minutos) | [Assinar o Tudo pronto][landing] |
 
 <!-- TODO: trocar pelo endereço público da landing quando o domínio estiver no ar. -->
-[landing]: https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp#dois-caminhos
+[landing]: https://github.com/FilipeMolinariMoura/wpp-voice-mcp#dois-caminhos
 
 ## Arquitetura
 
@@ -219,7 +219,7 @@ A clonagem só aceita a **sua** voz: exige `consentimento: true` e usa só áudi
 Pré-requisitos: Docker com Compose e um número de WhatsApp para conectar.
 
 ```bash
-git clone https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp.git
+git clone https://github.com/FilipeMolinariMoura/wpp-voice-mcp.git
 cd whatsapp-voice-mcp
 cp .env.example .env
 ```

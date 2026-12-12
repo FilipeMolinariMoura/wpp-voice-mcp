@@ -238,7 +238,7 @@ export class ProvisioningService {
     const token = await this.tenants.issueToken(id);
     t = await this.tenants.transition(id, "ativo", "conector ativado");
     const url = this.connectorUrl(token);
-    const guia = "https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp/blob/main/docs/assistentes.md";
+    const guia = "https://github.com/FilipeMolinariMoura/wpp-voice-mcp/blob/main/docs/assistentes.md";
     return { tenant: t, token, url, mensagem: conectorPronto({ nome: t.nome, url, guia }) };
   }
 

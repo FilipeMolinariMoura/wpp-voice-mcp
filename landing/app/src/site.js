@@ -8,7 +8,7 @@ export const LINKS = {
   conectar: "/instalar",
   instalar: "/instalar",
   // Código aberto: o resto (auto-hospedar, Docker, detalhes) fica no GitHub, nunca na landing.
-  github: "https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp",
+  github: "https://github.com/FilipeMolinariMoura/wpp-voice-mcp",
   githubTexto: "Dê uma estrela no GitHub",
   termos: "/termos.html",
   privacidade: "/privacidade.html",

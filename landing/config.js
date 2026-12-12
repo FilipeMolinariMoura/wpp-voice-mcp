@@ -16,7 +16,7 @@ window.WVM_CONFIG = {
   CHECKOUT_LINK: "https://www.asaas.com/c/zabh2fsjx6ns8kdo",
   API_ASSINAR: "/api/assinar",
 
-  GITHUB_URL: "https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp",
+  GITHUB_URL: "https://github.com/FilipeMolinariMoura/wpp-voice-mcp",
 
   /* Landing do Prisma, o produto completo (seção "Quer tudo pronto, sem conector?"). */
   PRISMA_URL: "https://prismax.tech/",
