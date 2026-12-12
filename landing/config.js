@@ -23,9 +23,9 @@ window.WVM_CONFIG = {
 
   /*
    * Prazo para entregar o WhatsApp pronto depois do pagamento confirmado, em horas.
-   * Aparece em obrigado.html e nas dúvidas. Troque "[PRAZO]" por um número, por exemplo 24.
+   * Aparece em obrigado.html e nas dúvidas. Mude aqui e em app/src/site.js.
    */
-  PRAZO_ATIVACAO_HORAS: "[PRAZO]",
+  PRAZO_ATIVACAO_HORAS: "24",
 
   /*
    * LIMITES do plano "Tudo pronto", por mês. ESTE É O ÚNICO LUGAR onde eles ficam:

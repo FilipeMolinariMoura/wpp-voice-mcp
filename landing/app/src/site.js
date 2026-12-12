@@ -24,8 +24,11 @@ export const AUTOR = {
   bio: "Desenvolvedor fullstack, criador do WhatsApp Voice MCP e do Prisma, a plataforma completa para quem vende pelo WhatsApp. Construo em público: o código do conector está aberto no GitHub.",
   github: "https://github.com/FilipeMolinariMoura",
   linkedin: "https://www.linkedin.com/in/filipe-molinari-8814b22bb/",
-  instagram: "",
+  instagram: "https://www.instagram.com/femmolinari/",
 };
+
+/* Prazo máximo, em horas, para entregar o WhatsApp pronto depois do pagamento. Igual ao de ../config.js. */
+export const PRAZO_ATIVACAO_HORAS = 24;
 
 export const MARCA = {
   nome: "WhatsApp Voice MCP",

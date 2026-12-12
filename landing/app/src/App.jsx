@@ -36,11 +36,14 @@ import "./sections/footer/style.css";
 import { FaixaAssinar, BarraAssinar } from "./vendas/Vendas.jsx";
 import "./vendas/vendas.css";
 import "./vendas/botao-metal.css";
+import { FaixaGarantias, QuemFaz, Duvidas } from "./vendas/Confianca.jsx";
+import "./vendas/confianca.css";
 
 export default function App() {
   return (
     <>
       <div className="revenueos-for-subscription-root"><RevenueosForSubscription /></div>
+      <FaixaGarantias />
       <div className="trusted-by-app-publishers-root"><TrustedByAppPublishers /></div>
       <div className="built-for-every-team-root"><BuiltForEveryTeam /></div>
       <div className="the-sdk-and-backend-that-root"><TheSdkAndBackendThat /></div>
@@ -58,6 +61,8 @@ export default function App() {
       <div className="reliability-and-compliance-root"><ReliabilityAndCompliance /></div>
       <FaixaAssinar titulo="Seu número protegido, do primeiro dia." texto="Limite de envios, rascunho antes de mandar e dados separados por cliente. Tudo pronto por um preço de lançamento." />
       <div className="integrations-root"><Integrations /></div>
+      <QuemFaz />
+      <Duvidas />
       <div className="revenueos-closing-call-to-root"><RevenueosClosingCallTo /></div>
       <div className="footer-root"><Footer /></div>
       <BarraAssinar />

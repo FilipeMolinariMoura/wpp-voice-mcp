@@ -1,8 +1,9 @@
 // Checkout próprio: dados, forma de pagamento (Pix, cartão ou boleto) e o resultado, tudo na nossa tela.
 // O servidor (/api/assinar) valida de novo e fala com o Asaas; os dados do cartão não são guardados.
 import { useEffect, useRef, useState } from "react";
-import { LIMITES, LINKS, MARCA, PLANO } from "../../site.js";
+import { AUTOR, LIMITES, LINKS, MARCA, PLANO } from "../../site.js";
 import { BotaoMetal } from "../../vendas/BotaoMetal.jsx";
+import { Pagamentos, REDES } from "../../vendas/Confianca.jsx";
 import {
   bandeiraDoCartao,
   mascararCartao,
@@ -223,6 +224,13 @@ export default function Checkout() {
                 </p>
               )}
 
+              <p className="ck-selo-garantia">
+                <Escudo />
+                <span>
+                  <b>Garantia de 7 dias.</b> Não gostou, devolvemos 100% do valor. Sem pergunta.
+                </span>
+              </p>
+
               <BotaoMetal tipo="submit" tamanho="lg" largo desabilitado={enviando}>
                 {enviando ? (
                   <>
@@ -239,6 +247,7 @@ export default function Checkout() {
               <p className="ck-rodape-form">
                 <Cadeado /> Pagamento processado pelo Asaas, instituição autorizada pelo Banco Central. Não guardamos os dados do seu cartão.
               </p>
+              <Pagamentos />
             </form>
           )}
         </section>
@@ -267,6 +276,15 @@ function Campo({ rotulo, nome, erro, largo, children }) {
         </small>
       )}
     </label>
+  );
+}
+
+function Escudo() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="ck-escudo">
+      <path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z" />
+      <path d="M8.5 12l2.5 2.5 4.5-5" />
+    </svg>
   );
 }
 
@@ -300,6 +318,24 @@ function Resumo() {
           <p>
             <b>Cancela</b> quando quiser, direto com a gente
           </p>
+        </div>
+      </div>
+
+      <div className="ck-autor">
+        <img src={AUTOR.foto} alt="" width="48" height="48" />
+        <div>
+          <p>
+            Feito por <b>{AUTOR.nome}</b>
+          </p>
+          <p className="ck-autor-sub">Dúvida antes de pagar? Me chama.</p>
+          <div className="ck-autor-redes">
+            {REDES.map((r) => (
+              <a key={r.nome} href={r.url} target="_blank" rel="noopener noreferrer" aria-label={r.nome}>
+                <img src={r.icone} alt="" width="16" height="16" />
+              </a>
+            ))}
+            <a href={LINKS.sobre}>Quem sou eu</a>
+          </div>
         </div>
       </div>
     </aside>

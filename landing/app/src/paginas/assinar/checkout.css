@@ -694,3 +694,89 @@
     animation: none;
   }
 }
+
+/* Confiança: selo de garantia, bandeiras e quem faz. */
+.ck-selo-garantia {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ecfbf3;
+  border: 1px solid #c4eed6;
+  font-size: 13.5px;
+  line-height: 19px;
+  color: #1d4d33;
+}
+.ck-escudo {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: #16a35a;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ck-form .cf-pagamentos {
+  margin-top: 12px;
+  justify-content: center;
+}
+.ck-autor {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #ece9f3;
+  font-family: Inter, Arial, sans-serif;
+}
+.ck-autor > img {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.ck-autor p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 19px;
+  color: #17141f;
+}
+.ck-autor .ck-autor-sub {
+  color: #6b6677;
+  font-size: 13px;
+}
+.ck-autor-redes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.ck-autor-redes a {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid #ece9f3;
+  background: #faf9fc;
+}
+.ck-autor-redes a:last-child {
+  width: auto;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #6f42ff;
+  text-decoration: none;
+}
+
+@media (max-width: 960px) {
+  .ck-autor {
+    display: none;
+  }
+}

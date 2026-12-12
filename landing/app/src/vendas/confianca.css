@@ -1,0 +1,330 @@
+/* Peças de confiança (Confianca.jsx). Mesmo vocabulário: Inter no texto, Manrope nos títulos, roxo #6f42ff. */
+.cf-garantias,
+.cf-quem,
+.cf-duvidas {
+  font-family: Inter, Arial, sans-serif;
+  color: #17141f;
+}
+.cf-etiqueta {
+  display: inline-block;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #6f42ff;
+}
+
+/* Garantias: faixa logo abaixo do hero. */
+.cf-garantias {
+  padding: 8px 24px 40px;
+}
+.cf-garantias ul {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.cf-garantias li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #ece9f3;
+  box-shadow: 0 1px 2px #17141f0a;
+}
+.cf-garantias b {
+  display: block;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.cf-garantias small {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  color: #5f5a6b;
+}
+.cf-icone {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #f1ecff;
+}
+.cf-icone svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #6f42ff;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Bandeiras. */
+.cf-pagamentos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.cf-chip {
+  height: 26px;
+  min-width: 40px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 7px;
+  background: #fff;
+  border: 1px solid #e6e2ee;
+  font: 600 12px/1 Inter, Arial, sans-serif;
+  color: #17141f;
+}
+.cf-chip img {
+  display: block;
+  height: 14px;
+  width: auto;
+}
+.cf-chip-texto {
+  color: #3d3848;
+}
+.cf-elo {
+  font: 800 13px/1 Arial, sans-serif;
+  letter-spacing: -0.3px;
+  color: #000;
+}
+.cf-pagamentos-claro .cf-chip {
+  border-color: #ffffff2e;
+}
+
+/* Quem está por trás. */
+.cf-quem {
+  padding: 24px 24px 72px;
+}
+.cf-quem-caixa {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 36px 40px;
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid #ece9f3;
+  box-shadow: 0 24px 60px -32px #5b2be040;
+}
+.cf-quem-foto {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  border-radius: 28px;
+  object-fit: cover;
+  box-shadow: 0 0 0 4px #fff, 0 0 0 5px #e4dcff, 0 18px 40px -16px #5b2be080;
+}
+.cf-quem h2 {
+  margin: 0 0 10px;
+  font: 600 28px/34px Manrope, Arial, sans-serif;
+  letter-spacing: -0.5px;
+}
+.cf-quem p {
+  margin: 0 0 18px;
+  max-width: 680px;
+  font-size: 16px;
+  line-height: 25px;
+  color: #4a4555;
+}
+.cf-redes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.cf-redes a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 12px;
+  border: 1px solid #ece9f3;
+  background: #faf9fc;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.cf-redes a:hover {
+  border-color: #c9b8ff;
+  transform: translateY(-1px);
+}
+.cf-redes b {
+  display: block;
+  font-size: 14px;
+  line-height: 18px;
+}
+.cf-redes small {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: #6b6677;
+}
+.cf-redes a.cf-redes-mais {
+  border: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: #6f42ff;
+}
+
+/* Dúvidas. */
+.cf-duvidas {
+  padding: 72px 24px;
+  background: #faf9fc;
+}
+.cf-duvidas-caixa {
+  max-width: 820px;
+  margin: 0 auto;
+}
+.cf-duvidas-topo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.cf-duvidas-topo h2 {
+  margin: 0 0 10px;
+  font: 600 40px/46px Manrope, Arial, sans-serif;
+  letter-spacing: -0.8px;
+}
+.cf-duvidas-topo p {
+  margin: 0;
+  color: #5f5a6b;
+}
+.cf-duvidas a {
+  color: #6f42ff;
+}
+.cf-faq details {
+  border-bottom: 1px solid #e8e4f0;
+}
+.cf-faq summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 20px 40px 20px 0;
+  position: relative;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.cf-faq summary::-webkit-details-marker {
+  display: none;
+}
+.cf-faq summary::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -7px;
+  border-right: 2px solid #6f42ff;
+  border-bottom: 2px solid #6f42ff;
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+.cf-faq details[open] summary::after {
+  transform: rotate(225deg);
+  margin-top: -2px;
+}
+.cf-faq summary:focus-visible {
+  outline: 2px solid #6f42ff;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.cf-faq details > div {
+  padding: 0 0 20px;
+}
+.cf-faq details p {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 24px;
+  color: #4a4555;
+}
+.cf-duvidas-acao {
+  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #6b6677;
+}
+
+@media (max-width: 960px) {
+  .cf-garantias ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .cf-garantias {
+    padding: 0 16px 32px;
+  }
+  .cf-garantias ul {
+    gap: 8px;
+  }
+  .cf-garantias li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px;
+  }
+  .cf-quem {
+    padding: 16px 16px 56px;
+  }
+  .cf-quem-caixa {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px 20px;
+    gap: 20px;
+  }
+  .cf-quem-foto {
+    width: 88px;
+    height: 88px;
+    border-radius: 22px;
+  }
+  .cf-quem h2 {
+    font-size: 23px;
+    line-height: 29px;
+  }
+  .cf-duvidas {
+    padding: 56px 16px;
+  }
+  .cf-duvidas-topo h2 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+  .cf-duvidas-acao {
+    align-items: stretch;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-redes a,
+  .cf-faq summary::after {
+    transition: none;
+  }
+}
+/* O desenho das bandeiras ocupa só o meio do quadrado 24×24: aumenta para ler bem. */
+.cf-chip img[alt="Visa"] {
+  height: 26px;
+  margin: 0 -4px;
+}
+.cf-chip img[alt="Mastercard"] {
+  height: 22px;
+}
+.cf-chip img[alt="American Express"] {
+  height: 18px;
+}
