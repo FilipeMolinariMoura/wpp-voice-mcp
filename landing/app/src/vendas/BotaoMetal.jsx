@@ -7,7 +7,7 @@ const VELOCIDADE_REPOUSO = 0.6;
 const VELOCIDADE_SOBRE = 1.1;
 const VELOCIDADE_CLIQUE = 2.4;
 
-export function BotaoMetal({ href, children, tamanho = "md", chacoalhar = false, largo = false, className = "", ...resto }) {
+export function BotaoMetal({ href, children, tamanho = "md", chacoalhar = false, largo = false, className = "", tipo = "button", desabilitado = false, ...resto }) {
   const caixa = useRef(null);
   const aro = useRef(null);
   const shader = useRef(null);
@@ -109,7 +109,20 @@ export function BotaoMetal({ href, children, tamanho = "md", chacoalhar = false,
 
   // O rótulo existe duas vezes: um invisível, no fluxo, dá a largura; o outro, por cima, é o clicável.
   const rotulo = <span className="bm-rotulo">{children}</span>;
-  const classes = ["botao-metal", `bm-${tamanho}`, `bm-${estado}`, chacoalhar && "bm-chacoalhar", largo && "bm-largo", className].filter(Boolean).join(" ");
+  const classes = ["botao-metal", `bm-${tamanho}`, `bm-${estado}`, chacoalhar && "bm-chacoalhar", largo && "bm-largo", desabilitado && "bm-desabilitado", className].filter(Boolean).join(" ");
+  const propsAcao = {
+    className: "bm-acao",
+    onClick: (e) => {
+      clicar(e);
+      resto.onClick?.(e);
+    },
+    onMouseEnter: entrar,
+    onMouseLeave: sair,
+    onMouseDown: () => setEstado("apertado"),
+    onMouseUp: () => setEstado(sobreRef.current ? "sobre" : "repouso"),
+  };
+  const { onClick: _ignorado, ...outros } = resto;
+  const ondasJsx = ondas.map((o) => <OndaLiquida key={o.id} x={o.x} y={o.y} />);
 
   return (
     <span ref={caixa} className={classes}>
@@ -122,21 +135,17 @@ export function BotaoMetal({ href, children, tamanho = "md", chacoalhar = false,
       <span aria-hidden="true" className="bm-medida">
         {rotulo}
       </span>
-      <a
-        href={href}
-        className="bm-acao"
-        onClick={clicar}
-        onMouseEnter={entrar}
-        onMouseLeave={sair}
-        onMouseDown={() => setEstado("apertado")}
-        onMouseUp={() => setEstado(sobreRef.current ? "sobre" : "repouso")}
-        {...resto}
-      >
-        {rotulo}
-        {ondas.map((o) => (
-          <OndaLiquida key={o.id} x={o.x} y={o.y} />
-        ))}
-      </a>
+      {href ? (
+        <a href={href} {...propsAcao} {...outros}>
+          {rotulo}
+          {ondasJsx}
+        </a>
+      ) : (
+        <button type={tipo} disabled={desabilitado} {...propsAcao} {...outros}>
+          {rotulo}
+          {ondasJsx}
+        </button>
+      )}
     </span>
   );
 }

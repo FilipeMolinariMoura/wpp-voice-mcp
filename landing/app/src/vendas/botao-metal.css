@@ -18,6 +18,14 @@
 .botao-metal.bm-largo {
   width: 100%;
 }
+.botao-metal.bm-desabilitado {
+  pointer-events: none;
+  opacity: 0.6;
+}
+.botao-metal button.bm-acao {
+  font: inherit;
+  cursor: pointer;
+}
 .botao-metal .bm-aro {
   position: absolute;
   inset: 0;

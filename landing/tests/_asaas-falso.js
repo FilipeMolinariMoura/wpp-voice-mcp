@@ -32,12 +32,35 @@ export function criarAsaasFalso({ invoiceUrl = "https://sandbox.asaas.com/i/abc1
       return resp(200, { object: "list", data });
     }
     if (metodo === "POST" && caminho === "/subscriptions") {
-      const s = { object: "subscription", id: `sub_${++seq}`, status: "ACTIVE", deleted: false, ...corpo };
+      if (corpo.billingType === "CREDIT_CARD" && corpo.creditCard?.number === "4000000000000002") {
+        return resp(400, { errors: [{ code: "invalid_creditCard", description: "Transação não autorizada. Verifique os dados do cartão de crédito e tente novamente." }] });
+      }
+      const { creditCard, creditCardHolderInfo, ...semCartao } = corpo;
+      const s = { object: "subscription", id: `sub_${++seq}`, status: "ACTIVE", deleted: false, ...semCartao };
       estado.assinaturas.push(s);
       if (gerarCobranca) {
-        estado.cobrancas.push({ object: "payment", id: `pay_${++seq}`, subscription: s.id, customer: s.customer, status: "PENDING", dueDate: s.nextDueDate, invoiceUrl, deleted: false });
+        const status = corpo.billingType === "CREDIT_CARD" ? "CONFIRMED" : "PENDING";
+        estado.cobrancas.push({ object: "payment", id: `pay_${++seq}`, subscription: s.id, customer: s.customer, status, value: s.value, billingType: s.billingType, dueDate: s.nextDueDate, invoiceUrl, bankSlipUrl: corpo.billingType === "BOLETO" ? `${invoiceUrl}/boleto` : null, deleted: false });
       }
       return resp(200, s);
+    }
+    if (metodo === "DELETE" && (m = caminho.match(/^\/subscriptions\/([^/]+)$/))) {
+      const s = estado.assinaturas.find((x) => x.id === m[1]);
+      if (!s) return resp(404, { errors: [] });
+      s.deleted = true;
+      s.status = "INACTIVE";
+      estado.cobrancas.filter((c) => c.subscription === s.id && c.status === "PENDING").forEach((c) => (c.deleted = true));
+      return resp(200, { deleted: true, id: s.id });
+    }
+    if (metodo === "GET" && (m = caminho.match(/^\/payments\/([^/]+)\/pixQrCode$/))) {
+      return resp(200, { success: true, encodedImage: "iVBORw0KGgo=", payload: `00020126pix-${m[1]}`, expirationDate: "2027-01-01 23:59:59" });
+    }
+    if (metodo === "GET" && (m = caminho.match(/^\/payments\/([^/]+)\/identificationField$/))) {
+      return resp(200, { identificationField: "00190000090123456789012345678901234567890123", nossoNumero: "1", barCode: "0019" });
+    }
+    if (metodo === "GET" && (m = caminho.match(/^\/payments\/([^/]+)$/))) {
+      const c = estado.cobrancas.find((x) => x.id === m[1]);
+      return c ? resp(200, c) : resp(404, { errors: [] });
     }
     if (metodo === "GET" && (m = caminho.match(/^\/subscriptions\/(.+)\/payments$/))) {
       return resp(200, { object: "list", data: estado.cobrancas.filter((c) => c.subscription === m[1]) });

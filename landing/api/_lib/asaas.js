@@ -10,6 +10,12 @@
  *  - GET  /subscriptions?customer=...      assinaturas do cliente
  *  - POST /subscriptions                   cria assinatura (customer, billingType, value, nextDueDate, cycle...)
  *  - GET  /subscriptions/{id}/payments     cobranças já geradas da assinatura (com invoiceUrl)
+ *  - DELETE /subscriptions/{id}            remove assinatura (só usamos nas que nunca foram pagas)
+ *  - GET  /payments/{id}                   uma cobrança (status)
+ *  - GET  /payments/{id}/pixQrCode         QR Code do Pix (encodedImage em base64, payload copia e cola)
+ *  - GET  /payments/{id}/identificationField  linha digitável do boleto
+ *  Assinatura com cartão: POST /subscriptions com billingType CREDIT_CARD, creditCard,
+ *  creditCardHolderInfo e remoteIp. A primeira cobrança é feita na hora; recusada, nada é criado.
  * GET com corpo devolve 403 no Asaas, então GET nunca leva body.
  */
 
@@ -64,7 +70,19 @@ export function criarClienteAsaas({ baseUrl, apiKey, fetchImpl = fetch, timeoutM
     listarAssinaturasDoCliente: (customer) => chamar("GET", `/subscriptions?${q({ customer, limit: 50 })}`),
     criarAssinatura: (dados) => chamar("POST", "/subscriptions", dados),
     listarCobrancasDaAssinatura: (id) => chamar("GET", `/subscriptions/${encodeURIComponent(id)}/payments`),
+    removerAssinatura: (id) => chamar("DELETE", `/subscriptions/${encodeURIComponent(id)}`),
+    obterCobranca: (id) => chamar("GET", `/payments/${encodeURIComponent(id)}`),
+    qrCodePix: (id) => chamar("GET", `/payments/${encodeURIComponent(id)}/pixQrCode`),
+    linhaDigitavel: (id) => chamar("GET", `/payments/${encodeURIComponent(id)}/identificationField`),
   };
+}
+
+export const STATUS_PAGO = new Set(["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"]);
+
+/** Alguma cobrança da lista já foi paga? */
+export function temCobrancaPaga(lista) {
+  const dados = Array.isArray(lista?.data) ? lista.data : [];
+  return dados.some((p) => !p.deleted && STATUS_PAGO.has(p.status));
 }
 
 /** A cobrança em aberto mais antiga (é a fatura que a pessoa precisa pagar agora). */

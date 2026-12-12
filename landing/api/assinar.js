@@ -10,10 +10,11 @@
 import { validarAssinatura } from "../js/validacao.js";
 import { obterArmazenamento } from "./_lib/armazenamento.js";
 import { ErroAsaas, criarClienteAsaas } from "./_lib/asaas.js";
-import { assinar } from "./_lib/checkout.js";
+import { assinar, assinarCom } from "./_lib/checkout.js";
 import { lerConfig } from "./_lib/config.js";
 import { cabecalhosCors, ipDe, json, lerJson, origemPermitida } from "./_lib/http.js";
-import { LIMITE_ASSINAR, verificarLimite } from "./_lib/limite.js";
+import { LIMITE_ASSINAR, LIMITE_DOCUMENTO, verificarLimite } from "./_lib/limite.js";
+import { assinarRecibo } from "./_lib/recibo.js";
 
 export async function tratarAssinar(request, { env = process.env, fetchImpl = fetch, armazenamento: armInjetado } = {}) {
   let config;
@@ -72,6 +73,8 @@ export async function tratarAssinar(request, { env = process.env, fetchImpl = fe
     return json({ ok: false, erro: "Checkout fora do ar. Tente de novo mais tarde." }, 503, cors);
   }
 
+  if (v.dados.forma) return checkoutProprio(v.dados, { request, config, armazenamento, fetchImpl, cors });
+
   try {
     const asaas = criarClienteAsaas({ baseUrl: config.asaasBaseUrl, apiKey: config.asaasApiKey, fetchImpl });
     const r = await assinar(v.dados, { asaas, config, armazenamento });
@@ -89,6 +92,53 @@ export async function tratarAssinar(request, { env = process.env, fetchImpl = fe
     }
     console.error(`[assinar] ${err.message}`);
     return json({ ok: false, erro: "Não conseguimos abrir o pagamento agora. Tente de novo em alguns minutos." }, 502, cors);
+  }
+}
+
+/**
+ * Checkout da página /assinar (forma de pagamento escolhida na nossa tela).
+ * Trava por documento: dois cliques seguidos não criam duas assinaturas nem cobram duas vezes.
+ * Limite por documento: segura quem testa cartões em série com o mesmo CPF.
+ */
+async function checkoutProprio(dados, { request, config, armazenamento, fetchImpl, cors }) {
+  const trava = `trava:checkout:${dados.cpfCnpj}`;
+  try {
+    const porDoc = await verificarLimite(armazenamento, `doc:${dados.cpfCnpj}`, LIMITE_DOCUMENTO);
+    if (!porDoc.permitido) {
+      return json({ ok: false, erro: "Muitas tentativas com este CPF/CNPJ. Espere um pouco e tente de novo." }, 429, { ...cors, "Retry-After": String(porDoc.tentarEmSeg) });
+    }
+    if ((await armazenamento.incr(trava, 90)) > 1) {
+      return json({ ok: false, erro: "Já estamos processando o seu pagamento. Aguarde alguns segundos." }, 409, cors);
+    }
+  } catch (err) {
+    console.warn(`[assinar] trava indisponível: ${err.message}`);
+  }
+
+  try {
+    const asaas = criarClienteAsaas({ baseUrl: config.asaasBaseUrl, apiKey: config.asaasApiKey, fetchImpl, timeoutMs: 20000 });
+    const r = await assinarCom(dados, { asaas, config, armazenamento, ip: ipDe(request) });
+    const recibo = r.pagamentoId ? assinarRecibo(r.pagamentoId, config) : null;
+    const comum = { pagamentoId: r.pagamentoId || null, recibo, valor: r.valor ?? config.valorPlano };
+    if (r.tipo === "ja-assinante") {
+      return json({ ok: true, tipo: "ja-assinante", mensagem: "Você já é assinante com esses dados. Confira seu e-mail ou fale com a gente." }, 200, cors);
+    }
+    if (r.tipo === "pix") return json({ ok: true, tipo: "pix", ...comum, qrCode: r.qrCode, copiaCola: r.copiaCola, expiraEm: r.expiraEm }, 200, cors);
+    if (r.tipo === "boleto") return json({ ok: true, tipo: "boleto", ...comum, boletoUrl: r.boletoUrl, linha: r.linha, vencimento: r.vencimento }, 200, cors);
+    if (r.tipo === "pago") return json({ ok: true, tipo: "pago", ...comum }, 200, cors);
+    if (r.tipo === "analise") return json({ ok: true, tipo: "analise", ...comum }, 200, cors);
+    return json({ ok: true, tipo: "email", ...comum }, 200, cors);
+  } catch (err) {
+    if (err instanceof ErroAsaas && err.status === 400) {
+      // Cartão recusado, CPF que a Receita não aceita etc. A descrição do Asaas diz o que corrigir
+      // e não traz dados do cartão.
+      const descricao = err.erros.map((e) => e.description).filter(Boolean)[0];
+      console.warn(`[assinar] Asaas recusou (${dados.forma}): ${err.erros.map((e) => e.code).filter(Boolean).join(",") || err.status}`);
+      return json({ ok: false, erro: descricao || "Pagamento não aprovado. Confira os dados ou use outra forma." }, 422, cors);
+    }
+    console.error(`[assinar] ${dados.forma}: ${err.message}`);
+    return json({ ok: false, erro: "Não conseguimos concluir agora. Nada foi cobrado. Tente de novo em alguns minutos." }, 502, cors);
+  } finally {
+    await armazenamento.del(trava).catch(() => {});
   }
 }
 

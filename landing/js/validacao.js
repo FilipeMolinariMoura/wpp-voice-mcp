@@ -127,11 +127,112 @@ export function validarAssinatura(corpo) {
 
   if (c.aceite !== true && c.aceite !== "true" && c.aceite !== "on") erros.aceite = "Para seguir, aceite os termos e a política de privacidade.";
 
+  // Forma de pagamento: sem ela, vale o fluxo antigo (fatura do Asaas, a pessoa escolhe lá).
+  let forma = null;
+  if (c.forma !== undefined && c.forma !== null && c.forma !== "") {
+    forma = String(c.forma).toUpperCase();
+    if (!FORMAS.includes(forma)) erros.forma = "Escolha Pix, cartão ou boleto.";
+  }
+
+  let cartao = null;
+  if (forma === "CREDIT_CARD") {
+    const v = validarCartao(c.cartao);
+    Object.assign(erros, v.erros);
+    cartao = v.cartao;
+  }
+
   if (Object.keys(erros).length > 0) return { ok: false, erros };
-  return {
-    ok: true,
-    dados: { nome, email, cpfCnpj: documento.valor, tipoDocumento: documento.tipo, telefone: telefone.nacional },
-  };
+  const dados = { nome, email, cpfCnpj: documento.valor, tipoDocumento: documento.tipo, telefone: telefone.nacional };
+  if (forma) dados.forma = forma;
+  if (cartao) dados.cartao = cartao;
+  return { ok: true, dados };
+}
+
+export const FORMAS = ["PIX", "CREDIT_CARD", "BOLETO"];
+
+/** Algoritmo de Luhn: confere o último dígito do cartão. */
+export function luhnValido(numero) {
+  const d = soDigitos(numero);
+  if (d.length < 13 || d.length > 19) return false;
+  let soma = 0;
+  for (let i = 0; i < d.length; i++) {
+    let n = Number(d[d.length - 1 - i]);
+    if (i % 2 === 1) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    soma += n;
+  }
+  return soma % 10 === 0;
+}
+
+/** Bandeira pelo começo do número. Só para mostrar e ajustar o CVV; quem decide é o Asaas. */
+export function bandeiraDoCartao(numero) {
+  const d = soDigitos(numero);
+  if (/^(4011|4312|4389|4514|4576|5041|5066|5067|509|6277|6362|6363|650|6516|6550)/.test(d)) return "elo";
+  if (/^(606282|3841)/.test(d)) return "hipercard";
+  if (/^3[47]/.test(d)) return "amex";
+  if (/^4/.test(d)) return "visa";
+  if (/^(5[1-5]|2(2[2-9]|[3-6]\d|7[01]|720))/.test(d)) return "mastercard";
+  if (/^3(0[0-5]|[68])/.test(d)) return "diners";
+  return null;
+}
+
+/** Validade MM/AA ou MM/AAAA, ainda não vencida no mês atual. */
+export function validadeDoCartao(valor, agora = new Date()) {
+  const m = String(valor ?? "").replace(/\s+/g, "").match(/^(\d{1,2})\/?(\d{2}|\d{4})$/);
+  if (!m) return null;
+  const mes = Number(m[1]);
+  let ano = Number(m[2]);
+  if (ano < 100) ano += 2000;
+  if (mes < 1 || mes > 12) return null;
+  const fim = new Date(ano, mes, 0, 23, 59, 59);
+  if (fim < agora || ano > agora.getFullYear() + 20) return null;
+  return { mes: String(mes).padStart(2, "0"), ano: String(ano) };
+}
+
+export function cepValido(valor) {
+  return /^\d{8}$/.test(soDigitos(valor)) && !/^0{8}$/.test(soDigitos(valor));
+}
+
+/**
+ * Valida os dados do cartão. Devolve { erros, cartao } com os valores limpos. Nada daqui é
+ * guardado: o servidor repassa direto ao Asaas e descarta.
+ */
+export function validarCartao(entrada, agora = new Date()) {
+  const c = entrada && typeof entrada === "object" ? entrada : {};
+  const erros = {};
+  const numero = soDigitos(c.numero);
+  if (!luhnValido(numero)) erros.numero = "Número do cartão inválido. Confira os dígitos.";
+  const titular = String(c.titular ?? "").trim().replace(/\s+/g, " ").toUpperCase();
+  if (titular.length < 3 || titular.length > 60 || !/^[\p{L}' .-]+$/u.test(titular)) erros.titular = "Escreva o nome como está no cartão.";
+  const validade = validadeDoCartao(c.validade, agora);
+  if (!validade) erros.validade = "Validade inválida. Use MM/AA.";
+  const cvv = soDigitos(c.cvv);
+  const tamanhoCvv = bandeiraDoCartao(numero) === "amex" ? 4 : 3;
+  if (cvv.length !== tamanhoCvv) erros.cvv = `O código tem ${tamanhoCvv} dígitos, no verso do cartão.`;
+  const cep = soDigitos(c.cep);
+  if (!cepValido(cep)) erros.cep = "CEP inválido. São 8 números.";
+  const numeroEndereco = String(c.numeroEndereco ?? "").trim();
+  if (!numeroEndereco || numeroEndereco.length > 10) erros.numeroEndereco = "Informe o número do endereço (ou S/N).";
+  if (Object.keys(erros).length > 0) return { erros, cartao: null };
+  return { erros, cartao: { numero, titular, mes: validade.mes, ano: validade.ano, cvv, cep, numeroEndereco } };
+}
+
+export function mascararCartao(valor) {
+  const d = soDigitos(valor).slice(0, 19);
+  if (bandeiraDoCartao(d) === "amex") return d.replace(/^(\d{4})(\d{0,6})(\d{0,5}).*/, (_, a, b, c) => [a, b, c].filter(Boolean).join(" "));
+  return d.replace(/(\d{4})(?=\d)/g, "$1 ");
+}
+
+export function mascararValidade(valor) {
+  const d = soDigitos(valor).slice(0, 4);
+  return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+}
+
+export function mascararCep(valor) {
+  const d = soDigitos(valor).slice(0, 8);
+  return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
 }
 
 /** Máscaras para o formulário (só aparência; o servidor valida o valor limpo). */

@@ -3,7 +3,9 @@
  * É pública (vai para o navegador): nunca coloque segredo aqui.
  */
 export const LINKS = {
-  assinar: "https://www.asaas.com/c/zabh2fsjx6ns8kdo",
+  // Checkout próprio (Pix, cartão ou boleto na nossa página).
+  assinar: "/assinar",
+  sobre: "/sobre",
   // Página que ensina a adicionar o conector no Claude ou no ChatGPT. Só isso.
   conectar: "/instalar",
   instalar: "/instalar",
@@ -13,6 +15,16 @@ export const LINKS = {
   termos: "/termos.html",
   privacidade: "/privacidade.html",
   prisma: "https://prismax.tech/?utm_source=wpp-voice&utm_medium=menu",
+};
+
+/* Quem faz o produto (página /sobre). Só fatos e links públicos do próprio autor. */
+export const AUTOR = {
+  nome: "Filipe Molinari",
+  foto: "/brand/filipe.jpg",
+  bio: "Desenvolvedor fullstack, criador do WhatsApp Voice MCP e do Prisma, a plataforma completa para quem vende pelo WhatsApp. Construo em público: o código do conector está aberto no GitHub.",
+  github: "https://github.com/FilipeMolinariMoura",
+  linkedin: "https://www.linkedin.com/in/filipe-molinari-8814b22bb/",
+  instagram: "",
 };
 
 export const MARCA = {

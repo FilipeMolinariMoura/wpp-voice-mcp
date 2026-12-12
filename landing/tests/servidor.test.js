@@ -53,7 +53,8 @@ test("servidor: estáticos, atalhos, bloqueios e cabeçalhos", async () => {
 
     const instalar = await fetch(`${base}/instalar`);
     assert.equal(instalar.status, 200);
-    assert.match(await instalar.text(), /Adicionar conector personalizado/);
+    // Com o app construído, /instalar vem de app/dist; sem ele, da página estática antiga. As duas falam de conectar.
+    assert.match(await instalar.text(), /<title>[^<]*conectar/i);
 
     for (const caminho of ["/servidor.mjs", "/api/_lib/config.js", "/tests/servidor.test.js", "/package.json", "/.env", "/../package.json", "/%2e%2e/package.json", "/%E0%A4%A"]) {
       const r = await fetch(`${base}${caminho}`);

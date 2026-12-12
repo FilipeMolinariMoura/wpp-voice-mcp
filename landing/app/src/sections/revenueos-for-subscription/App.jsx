@@ -89,7 +89,7 @@ const otherMenus = {
   Recursos: [
     ["CONECTAR", I("Como conectar no Claude", LINKS.conectar), I("Como conectar no ChatGPT", LINKS.conectar)],
     ["CONFIANÇA", I("Segurança", "#seguranca"), I("Termos de uso", LINKS.termos), I("Privacidade", LINKS.privacidade)],
-    ["CÓDIGO ABERTO", I("GitHub ★", LINKS.github), I("Licença MIT", LINKS.github)],
+    ["QUEM FAZ", I("Quem sou eu", LINKS.sobre), I("GitHub ★", LINKS.github), I("Licença MIT", LINKS.github)],
   ],
 };
 const initials = (nome) => {
@@ -238,3 +238,5 @@ function Showcase() {
 export default function App() {
   return <><Header /><main id='produto'><div className='hero-copy'><a className='announcement' href='#planos'><span>Novo</span>Voz clonada no plano Tudo pronto <i>›</i></a><div className='intro'><h1>Seu WhatsApp com IA<br /><span className='gradient'>e com a sua</span><span className='hero-icon'><Mark /></span><span className='apps'>voz</span></h1><div className='intro-right'><p>Peça ao assistente que você já usa e ele lê, resume e responde o seu WhatsApp, no seu estilo e com a sua voz. Nada sai sem você aprovar.</p><div className='hero-actions'><BotaoMetal href={LINKS.assinar} tamanho='md' chacoalhar>Assinar por R$ 49,90/mês <Seta /></BotaoMetal><a className='button' href={LINKS.conectar}>Ver como conectar</a></div></div></div></div><div className='hero-band' id='como-funciona'><div className='aurora' /><Pixels /><div className='notch'><svg viewBox='0 0 63.436 49.48'><path d='M0 0C10.626 0 20.459 5.621 25.851 14.777L37.585 34.703C42.977 43.859 52.81 49.48 63.436 49.48V0Z' /></svg><p><span><Spark /></span>Feito para você e para o seu assistente</p><svg viewBox='0 0 64.584 49.48'><path d='M0 49.48C10.202 49.48 19.704 44.296 25.226 35.717L39.358 13.763C44.88 5.184 54.382 0 64.584 0H0Z' /></svg></div><div className='art'><Showcase /></div><div className='hero-fade' /></div></main><div className='viewport-frost' aria-hidden='true'>{[0, 1, 2, 3].map((i) => <span key={i} style={{ backdropFilter: `blur(${[0.3, 1, 3, 7][i]}px)`, maskImage: ["linear-gradient(transparent,black 25% 50%,transparent 75%)", "linear-gradient(transparent 25%,black 50% 75%,transparent)", "linear-gradient(transparent 50%,black 75% 100%)", "linear-gradient(transparent 75%,black)"][i] }} />)}</div></>;
 }
+
+export { Header };

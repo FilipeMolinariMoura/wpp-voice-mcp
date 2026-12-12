@@ -5,6 +5,18 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   base: "/",
-  build: { outDir: "dist", assetsDir: "_app", emptyOutDir: true },
+  build: {
+    outDir: "dist",
+    assetsDir: "_app",
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        index: "index.html",
+        assinar: "assinar.html",
+        instalar: "instalar.html",
+        sobre: "sobre.html",
+      },
+    },
+  },
   server: { port: 5180 },
 });
