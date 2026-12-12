@@ -23,6 +23,16 @@
 </p>
 
 <p align="center">
+  <a href="https://wpp.prismax.tech/assinar"><img alt="Assinar o Tudo pronto: R$ 49,90/mês" src="https://img.shields.io/badge/Tudo%20pronto-R%24%2049%2C90%2Fm%C3%AAs%20%E2%86%92%20assinar-7C4DFF?style=for-the-badge"></a>
+  <a href="https://wpp.prismax.tech"><img alt="Site" src="https://img.shields.io/badge/site-wpp.prismax.tech-17141F?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <b>Não quer instalar nada?</b> No plano <a href="https://wpp.prismax.tech/assinar"><b>Tudo pronto</b></a> você assina, lê o QR Code
+  e cola o link no Claude ou no ChatGPT. Pix, cartão ou boleto, de <s>R$ 199</s> por <b>R$ 49,90/mês</b>.
+</p>
+
+<p align="center">
   <a href="#dois-caminhos">Dois caminhos</a> ·
   <a href="#recursos">Recursos</a> ·
   <a href="#ferramentas">Ferramentas</a> ·
@@ -157,8 +167,7 @@ gravar o áudio com a sua voz e, **só depois que você aprovar**, enviar.
 | Recursos | Todos os módulos do código | Todos, com limites mensais do plano |
 | Como começar | [Auto-hospedar em 10 minutos](#auto-hospedar-em-10-minutos) | [Assinar o Tudo pronto][landing] |
 
-<!-- TODO: trocar pelo endereço público da landing quando o domínio estiver no ar. -->
-[landing]: https://github.com/FilipeMolinariMoura/wpp-voice-mcp#dois-caminhos
+[landing]: https://wpp.prismax.tech/assinar
 
 ## Arquitetura
 
@@ -355,3 +364,5 @@ WhatsApp é marca da Meta. Os demais nomes e logos pertencem aos seus donos e ap
 Every outgoing message is a draft until you approve it, with per-hour and per-day limits and human-like typing. It ships with stdio and stateless streamable HTTP transports, Docker Compose (Evolution API, Postgres, Redis, optional Kokoro, Whisper and Caddy), a hosted multi-tenant mode with HMAC-signed provisioning, and 38 tools. It uses an unofficial WhatsApp API: read the risks section before bulk sending.
 
 Quick start: `cp .env.example .env`, fill the secrets, `docker compose --profile kokoro --profile whisper up -d`.
+
+Don't want to self-host? The managed **Tudo pronto** plan (Brazil, R$ 49,90/month) gives you a ready connector URL for Claude or ChatGPT: [wpp.prismax.tech](https://wpp.prismax.tech/assinar).
