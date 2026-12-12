@@ -1642,6 +1642,22 @@ s {
 .nav-simples .nav-linha {
   justify-content: space-between;
 }
+.bloco-codigo {
+  margin: 12px 0 0;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-p);
+  padding: 14px 16px;
+  overflow-x: auto;
+}
+.bloco-codigo code {
+  background: none;
+  padding: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--papel);
+  white-space: pre;
+}
 .obrigado-passos {
   list-style: none;
   padding: 0;

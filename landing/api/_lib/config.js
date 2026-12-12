@@ -54,5 +54,7 @@ export function lerConfig(env = process.env) {
     provisionamentoTimeoutMs: Number.isFinite(timeout) && timeout > 0 ? Math.min(timeout, 9000) : 4000,
     redisUrl: (texto(env, "UPSTASH_REDIS_REST_URL") || texto(env, "KV_REST_API_URL")).replace(/\/+$/, ""),
     redisToken: texto(env, "UPSTASH_REDIS_REST_TOKEN") || texto(env, "KV_REST_API_TOKEN"),
+    // Servidor próprio (uma instância): estado num arquivo JSON, por exemplo /data/estado.json.
+    arquivoEstado: texto(env, "ESTADO_ARQUIVO"),
   };
 }

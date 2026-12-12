@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.vercel
+node_modules
+tests
+deploy
+data
+Dockerfile
+.dockerignore
+docker-compose.yml
+site.env
+*.env

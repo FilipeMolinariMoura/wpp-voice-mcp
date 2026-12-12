@@ -1,0 +1,22 @@
+# Site do whatsapp-voice-mcp na VPS do Prisma (/opt/wpp-voice-mcp/site).
+# A borda (/opt/shared-proxy) atende wpp.prismax.tech e repassa para wpp-site-1:3000.
+# Segredos em site.env, ao lado deste arquivo (nunca no repositório).
+services:
+  site:
+    build: .
+    image: wpp-voice-mcp-site:local
+    container_name: wpp-site-1
+    restart: unless-stopped
+    env_file: site.env
+    environment:
+      ESTADO_ARQUIVO: /data/estado.json
+    volumes:
+      - dados:/data
+    networks: [shared-proxy]
+
+volumes:
+  dados:
+
+networks:
+  shared-proxy:
+    external: true

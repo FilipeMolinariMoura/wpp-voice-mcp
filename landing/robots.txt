@@ -3,4 +3,4 @@ Allow: /
 Disallow: /obrigado.html
 Disallow: /api/
 
-Sitemap: https://SEU_DOMINIO/sitemap.xml
+Sitemap: https://wpp.prismax.tech/sitemap.xml

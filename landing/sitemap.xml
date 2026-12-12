@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://SEU_DOMINIO/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://SEU_DOMINIO/termos.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://SEU_DOMINIO/privacidade.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://wpp.prismax.tech/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://wpp.prismax.tech/termos.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://wpp.prismax.tech/instalar.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://wpp.prismax.tech/privacidade.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
 </urlset>
