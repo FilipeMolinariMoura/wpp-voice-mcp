@@ -1,0 +1,23 @@
+# Caddy com https automático (Let's Encrypt). Aponte o DNS do seu domínio para o servidor
+# e defina DOMAIN no .env (ex.: mcp.seudominio.com.br). PUBLIC_URL fica https://<DOMAIN>.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Só o que precisa ficar público: o conector, os webhooks, a agenda e o healthz.
+	@publico path /mcp /mcp/* /webhook/* /provisionamento/webhook /agenda/* /healthz
+	handle @publico {
+		reverse_proxy mcp:8787
+	}
+
+	# /metrics e o resto ficam fechados para fora.
+	handle {
+		respond "não encontrado" 404
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+}

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /obrigado.html
+Disallow: /api/
+
+Sitemap: https://SEU_DOMINIO/sitemap.xml

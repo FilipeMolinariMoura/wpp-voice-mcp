@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Checagens (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Ferramentas de mídia (pdftotext e ffmpeg para os testes)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils ffmpeg
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - name: Cobertura
+        if: matrix.node == 22
+        run: npm run coverage
+
+  docker:
+    name: Imagem Docker
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: whatsapp-voice-mcp:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Valida o docker-compose
+        run: |
+          cp .env.example .env
+          sed -i 's/^EVOLUTION_API_KEY=$/EVOLUTION_API_KEY=ci-chave-123/; s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=ci/' .env
+          docker compose --profile kokoro --profile whisper --profile caddy config -q

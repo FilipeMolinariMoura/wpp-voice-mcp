@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+data
+.env
+.env.*
+!.env.example
+.git
+.github
+landing
+assets
+docs
+tests
+*.md
+!README.md
+.engineering-report.md

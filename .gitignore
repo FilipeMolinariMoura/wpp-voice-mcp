@@ -1,0 +1,22 @@
+node_modules/
+dist/
+coverage/
+data/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.engineering-report.md
+caddy_data/
+
+# Documentos internos (não vão para o repositório público)
+CONTEXTO.md
+docs/custos.md
+docs/lancamento.md
+docs/anuncios.md
+docs/linkedin.md
+docs/mensagens.md
+docs/onboarding.md
+docs/upsell-prisma.md
+docs/videos.md

@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Seu assistente de IA no WhatsApp, com a sua voz · whatsapp-voice-mcp</title>
+  <meta name="description" content="Ferramenta de WhatsApp com IA. Cole um link no assistente que você já usa e fale com ele, por texto ou voz: ele lê suas conversas, responde clientes, marca compromissos e manda áudio com a sua voz clonada. De R$ 199 por R$ 49,90/mês.">
+  <meta name="theme-color" content="#0E0D14">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://SEU_DOMINIO/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="whatsapp-voice-mcp">
+  <meta property="og:title" content="Seu assistente de IA agora manda mensagem e áudio no seu WhatsApp. Com a sua voz.">
+  <meta property="og:description" content="Cole um link no ChatGPT, no Claude ou em outro assistente e fale com ele. Ele lê, responde, agenda e grava áudio com a sua voz. Nada sai sem você aprovar.">
+  <meta property="og:url" content="https://SEU_DOMINIO/">
+  <meta property="og:image" content="https://SEU_DOMINIO/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Logo do whatsapp-voice-mcp: balão de conversa laranja com uma onda sonora.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Seu assistente de IA agora manda mensagem e áudio no seu WhatsApp. Com a sua voz.">
+  <meta name="twitter:description" content="Cole um link no ChatGPT, no Claude ou em outro assistente e fale com ele. Ele lê, responde, agenda e grava áudio com a sua voz.">
+  <meta name="twitter:image" content="https://SEU_DOMINIO/assets/social-preview.png">
+
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/logo-tile.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="assets/logo-tile.png">
+  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "whatsapp-voice-mcp",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "description": "Ferramenta de WhatsApp com IA: um conector que você cola no assistente de IA que já usa para ler e mandar mensagens, responder clientes, marcar compromissos e mandar áudio com a sua voz clonada. Você aprova cada envio.",
+    "author": { "@type": "Person", "name": "Filipe Molinari" },
+    "license": "https://opensource.org/licenses/MIT",
+    "codeRepository": "https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp",
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Tudo pronto",
+        "description": "WhatsApp conectado, conector pronto, voz clonada, agenda, atendente de IA e geração de imagem e vídeo. Preço de lançamento.",
+        "price": "49.90",
+        "priceCurrency": "BRL",
+        "availability": "https://schema.org/InStock",
+        "url": "https://SEU_DOMINIO/#planos",
+        "priceSpecification": {
+          "@type": "UnitPriceSpecification",
+          "price": "49.90",
+          "priceCurrency": "BRL",
+          "referenceQuantity": { "@type": "QuantitativeValue", "value": "1", "unitCode": "MON" }
+        }
+      },
+      { "@type": "Offer", "name": "Open source", "description": "Para quem sabe programar: roda na sua máquina, com vozes gratuitas.", "price": "0", "priceCurrency": "BRL" }
+    ]
+  }
+  </script>
+  <script src="config.js" defer></script>
+  <script src="js/site.js" type="module"></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-resumo" viewBox="0 0 24 24"><path d="M4 6h16M4 11h10M4 16h13M4 21h7"/></symbol>
+    <symbol id="i-ouvir" viewBox="0 0 24 24"><path d="M3 10v4M7 7v10M11 4v16M15 8v8M19 10v4"/></symbol>
+    <symbol id="i-midia" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+    <symbol id="i-estilo" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13 7 4 4"/></symbol>
+    <symbol id="i-rascunho" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></symbol>
+    <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7-7-1z"/></symbol>
+    <symbol id="i-nota" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h6"/></symbol>
+    <symbol id="i-agenda" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 14v3h3"/></symbol>
+    <symbol id="i-numeros" viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="16" rx="2.5"/><path d="M15 6h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-0"/></symbol>
+    <symbol id="i-ritmo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-limite" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-5"/><path d="M4 21h16"/></symbol>
+    <symbol id="i-codigo" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-robo" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 4v4M9 13h.01M15 13h.01M9 17h6"/></symbol>
+    <symbol id="i-imagem" viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.8 1.7 1.7.8-1.7.8L19 20l-.8-1.7-1.7-.8 1.7-.8zM5 15l.6 1.4L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.6z"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+    <symbol id="i-brilho" viewBox="0 0 24 24"><path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5l2.5 2.5M15 15l2.5 2.5M6.5 17.5 9 15M15 9l2.5-2.5"/></symbol>
+    <symbol id="i-megafone" viewBox="0 0 24 24"><path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M17 8a5 5 0 0 1 0 8M7 15l1 5"/></symbol>
+    <symbol id="i-funil" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
+  </svg>
+
+  <div class="faixa-oferta" role="note">
+    <p><span class="mono">preço de lançamento</span> Tudo pronto de <s>R$ 199</s> por <strong>R$ 49,90/mês</strong> <a href="#planos">Garantir o meu <svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></a></p>
+  </div>
+
+  <header class="nav" id="topo">
+    <div class="envoltorio nav-linha">
+      <a class="nav-marca" href="#topo" aria-label="whatsapp-voice-mcp, voltar ao topo">
+        <img src="assets/logo-wordmark.svg" alt="" width="180" height="28">
+      </a>
+      <nav aria-label="Seções">
+        <ul class="nav-links">
+          <li><a href="#como-funciona">Como funciona</a></li>
+          <li><a href="#integracoes">Assistentes</a></li>
+          <li><a href="#recursos">Recursos</a></li>
+          <li><a href="#sua-voz">Sua voz</a></li>
+          <li><a href="#planos">Preço</a></li>
+          <li><a href="#duvidas">Dúvidas</a></li>
+        </ul>
+      </nav>
+      <div class="nav-acoes">
+        <a class="botao botao-brasa botao-pequeno" href="#planos" data-assinar>Assinar</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- HERÓI -->
+    <section class="heroi" aria-labelledby="heroi-titulo">
+      <div class="envoltorio heroi-grade">
+        <div class="heroi-texto">
+          <p class="etiqueta"><span class="ponto" aria-hidden="true"></span> ferramenta de WhatsApp com IA</p>
+          <h1 id="heroi-titulo">Seu ChatGPT ou Claude agora manda mensagem e áudio no seu WhatsApp. <span class="destaque">Com a sua voz.</span></h1>
+          <p class="heroi-apoio">Você que já usa o assistente no app do celular: cole um link e fale com ele, por texto ou por voz. Ele lê suas conversas, responde seus clientes, marca compromissos e grava áudio com a sua voz clonada. Nada sai sem você aprovar.</p>
+          <div class="heroi-ctas" id="cta-heroi">
+            <a class="botao botao-brasa" href="#planos" data-assinar>
+              Quero o meu por R$ 49,90/mês <svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg>
+            </a>
+            <a class="botao botao-contorno" href="#como-funciona">Ver como funciona</a>
+          </div>
+          <p class="heroi-preco"><span class="mono">de <s>R$ 199</s></span> Preço de lançamento · Sem programar · Sem fidelidade</p>
+          <ul class="heroi-selos">
+            <li><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> Fala com ele por voz</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-ouvir"/></svg> Sua voz clonada inclusa</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-escudo"/></svg> Você aprova cada envio</li>
+          </ul>
+        </div>
+
+        <div class="demo" id="demo" role="group" aria-label="Demonstração: você pede por voz no seu assistente e aprova o envio no WhatsApp">
+          <div class="demo-pedido">
+            <p class="mono demo-rotulo"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg> você fala, no app do seu assistente</p>
+            <div class="demo-voz" aria-hidden="true"><span class="onda onda-voz"></span><span class="mono">0:07</span></div>
+            <p class="demo-frase">“Responde a Ana do meu jeito: sexta às 15h tá livre e ela pode trazer a irmã. Marca na agenda e manda um áudio também.”</p>
+          </div>
+
+          <div class="telefone">
+            <div class="tel-topo">
+              <span class="avatar" aria-hidden="true">AP</span>
+              <span class="tel-nome"><strong>Ana Paula</strong><small>cliente · no seu WhatsApp</small></span>
+              <span class="tel-hora mono" aria-hidden="true">14:03</span>
+            </div>
+            <ol class="chat">
+              <li class="msg entra">
+                <p>Oi! Tudo bem? Vocês ainda têm horário sexta à tarde?</p>
+                <span class="hora">14:02</span>
+              </li>
+              <li class="msg entra msg-audio">
+                <span class="audio-linha"><span class="play" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span><span class="onda" aria-hidden="true"></span><span class="dur mono">0:38</span></span>
+                <p class="transcricao"><span class="mono">transcrito</span> “...e se der, queria levar minha irmã junto. Pode ser?”</p>
+                <span class="hora">14:02</span>
+              </li>
+              <li class="rascunho" id="demo-rascunho">
+                <p class="rascunho-rotulo mono"><span class="ponto ponto-lavanda" aria-hidden="true"></span> rascunho · esperando você</p>
+                <p class="rascunho-texto">Oi, Ana! Tudo ótimo por aqui 😊 Sexta às 15h tá livre sim, pode trazer sua irmã que eu encaixo as duas.</p>
+                <p class="rascunho-audio"><svg class="ic" aria-hidden="true"><use href="#i-ouvir"/></svg> + áudio com a sua voz <span class="mono">0:09</span></p>
+                <p class="rascunho-audio"><svg class="ic" aria-hidden="true"><use href="#i-agenda"/></svg> + sexta, 15h na agenda <span class="mono">lembrete 1h antes</span></p>
+                <div class="rascunho-acoes">
+                  <button type="button" class="botao-mini botao-mini-brasa" id="demo-aprovar">Aprovar e enviar</button>
+                  <button type="button" class="botao-mini" id="demo-ajustar">Ajustar</button>
+                </div>
+              </li>
+              <li class="digitando" id="demo-digitando" hidden><span class="pontinhos" aria-hidden="true"><i></i><i></i><i></i></span> digitando…</li>
+              <li class="msg sai" id="demo-enviada" hidden>
+                <p>Oi, Ana! Tudo ótimo por aqui 😊 Sexta às 15h tá livre sim, pode trazer sua irmã que eu encaixo as duas.</p>
+                <span class="hora">14:03 <span class="lido" aria-hidden="true">✓✓</span><span class="sr">entregue</span></span>
+              </li>
+              <li class="msg sai msg-audio" id="demo-audio" hidden>
+                <span class="audio-linha"><span class="play" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span><span class="onda" aria-hidden="true"></span><span class="dur mono">0:09</span></span>
+                <span class="hora">14:03 · sua voz <span class="lido" aria-hidden="true">✓✓</span><span class="sr">entregue</span></span>
+              </li>
+            </ol>
+            <p class="demo-status" id="demo-status" aria-live="polite">Toque em “Aprovar e enviar” para ver o envio.</p>
+          </div>
+          <p class="demo-legenda">Simulação ilustrativa. Nomes e mensagens de exemplo.</p>
+        </div>
+      </div>
+
+      <div class="envoltorio">
+        <div class="compat">
+          <p class="mono compat-rotulo">funciona com</p>
+          <ul class="compat-lista">
+            <li><img src="assets/icons/claude.svg" alt="" width="22" height="22"><span>Claude</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-brilho"/></svg><span>ChatGPT</span></li>
+            <li><img src="assets/icons/googlegemini.svg" alt="" width="22" height="22"><span>Gemini</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-brilho"/></svg><span>Grok</span></li>
+            <li><img src="assets/icons/perplexity.svg" alt="" width="22" height="22"><span>Perplexity</span></li>
+            <li><img src="assets/icons/mistralai.svg" alt="" width="22" height="22"><span>Le Chat</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-brilho"/></svg><span>Manus</span></li>
+            <li class="compat-mais"><a href="#integracoes">e mais <svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEM JÁ USA -->
+    <section class="secao secao-clientes" id="clientes" aria-labelledby="clientes-titulo">
+      <div class="envoltorio">
+        <p class="etiqueta">quem já usa</p>
+        <h2 id="clientes-titulo" class="titulo titulo-menor">Negócios de verdade já <span class="destaque">atendem assim.</span></h2>
+      </div>
+      <div class="clientes" data-clientes>
+        <noscript><p class="envoltorio clientes-sem-js">Ótica Legal · Branphi · CliniQ Aura · Roma Inside Sales · Assertiva Food Service</p></noscript>
+      </div>
+      <div class="envoltorio">
+        <div class="clientes-provas" data-clientes-provas></div>
+        <p class="nichos"><strong>Funciona pra qualquer nicho:</strong> clínicas, óticas, lojas, restaurantes, consultores, prestadores de serviço, imobiliárias, salões, escritórios, academias, quem vende pelo Instagram. Se o seu cliente fala com você no WhatsApp, serve pra você.</p>
+      </div>
+    </section>
+
+    <!-- DORES -->
+    <section class="secao" aria-labelledby="dores-titulo">
+      <div class="envoltorio">
+        <p class="etiqueta">o problema</p>
+        <h2 id="dores-titulo" class="titulo">Seu dia some em <span class="destaque">“oi, tudo bem?”</span></h2>
+        <div class="dores">
+          <article class="cartao dor">
+            <p class="dor-num mono">80</p>
+            <h3>mensagens no grupo do cliente</h3>
+            <p>E você só precisava saber o que ele decidiu sobre o orçamento.</p>
+          </article>
+          <article class="cartao dor">
+            <p class="dor-num mono">3:12</p>
+            <h3>de áudio que você não pode ouvir agora</h3>
+            <p>Você está numa reunião. O cliente está esperando.</p>
+          </article>
+          <article class="cartao dor">
+            <p class="dor-num mono">10ª</p>
+            <h3>vez explicando o mesmo preço</h3>
+            <p>Na mesma semana, com as mesmas palavras, para gente diferente.</p>
+          </article>
+        </div>
+        <p class="fecho">Você já tem um assistente de IA no bolso. <span class="destaque">Agora ele trabalha no seu WhatsApp.</span></p>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section class="secao secao-alt" id="como-funciona" aria-labelledby="como-titulo">
+      <div class="envoltorio">
+        <p class="etiqueta">como funciona</p>
+        <h2 id="como-titulo" class="titulo">Três passos. <span class="destaque">Depois, é só falar.</span></h2>
+        <p class="sub">Você não instala nada e não precisa saber programar. A gente cria tudo e te manda pronto.</p>
+        <ol class="passos">
+          <li class="cartao passo">
+            <span class="passo-num mono">01</span>
+            <h3>Assine e conecte o seu número</h3>
+            <p>A gente cria o seu WhatsApp no nosso servidor e te manda um código de pareamento. Você digita no celular, em <em>Aparelhos conectados</em>, igual ao WhatsApp Web.</p>
+            <p class="passo-mini mono">código de pareamento · <b>4K7Q-92XM</b></p>
+          </li>
+          <li class="cartao passo">
+            <span class="passo-num mono">02</span>
+            <h3>Cole o link no seu assistente</h3>
+            <p>Você recebe o link do seu conector e o passo a passo para o assistente que você usa: Claude, ChatGPT, Gemini, Grok e outros. Leva dois minutos.</p>
+            <p class="passo-mini mono"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg> seu conector <span class="copiado">conectado</span></p>
+          </li>
+          <li class="cartao passo">
+            <span class="passo-num mono">03</span>
+            <h3>Fale com ele, até por voz</h3>
+            <p>No app do celular, aperte o microfone e peça: “Resume o grupo da obra.” “Responde o Rafael em áudio.” Ele prepara, você aprova, ele envia.</p>
+            <p class="passo-mini mono">rascunho pronto · <b>aprovar?</b></p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- PEDIDOS -->
+    <section class="secao" aria-labelledby="pedidos-titulo">
+      <div class="envoltorio">
+        <p class="etiqueta">é só pedir</p>
+        <h2 id="pedidos-titulo" class="titulo">Você fala do jeito que fala. <span class="destaque">Ele entende e faz.</span></h2>
+        <ul class="pedidos">
+          <li class="pedido"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><p>“Quem me pediu orçamento hoje? Prepara uma resposta pra cada um, do meu jeito.”</p></li>
+          <li class="pedido"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><p>“Manda um áudio com a minha voz pro Rafael lembrando da proposta.”</p></li>
+          <li class="pedido"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><p>“Marca a Júlia terça às 10h e avisa ela uma hora antes.”</p></li>
+          <li class="pedido"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><p>“Resume o grupo da obra. Só o que ficou pendente.”</p></li>
+          <li class="pedido"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><p>“Cria uma arte de promoção de Dia das Mães e manda pros clientes que compraram este ano.”</p></li>
+          <li class="pedido"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><p>“Deixa o atendente respondendo até as 18h. Preço e horário ele pode falar sozinho.”</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- INTEGRAÇÕES -->
+    <section class="secao secao-alt" id="integracoes" aria-labelledby="integracoes-titulo">
+      <div class="envoltorio">
+        <p class="etiqueta">funciona hoje</p>
+        <h2 id="integracoes-titulo" class="titulo">Funciona com o assistente <span class="destaque">que você já usa.</span></h2>
+        <p class="sub">Um link só. Você cola nas configurações de conectores do seu assistente e pronto. Se trocar de assistente amanhã, leva o mesmo link.</p>
+
+        <div class="grupo-marcas">
+          <h3 class="grupo-titulo"><span class="mono">01</span> Assistentes onde você conecta</h3>
+          <ul class="marcas marcas-grandes">
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/claude.svg" alt="" width="26" height="26" loading="lazy"></span><span class="marca-nome">Claude</span></li>
+            <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-brilho"/></svg></span><span class="marca-nome">ChatGPT</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/googlegemini.svg" alt="" width="26" height="26" loading="lazy"></span><span class="marca-nome">Gemini</span></li>
+            <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-brilho"/></svg></span><span class="marca-nome">Grok</span></li>
+            <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-brilho"/></svg></span><span class="marca-nome">Grok Bot</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/perplexity.svg" alt="" width="26" height="26" loading="lazy"></span><span class="marca-nome">Perplexity</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/mistralai.svg" alt="" width="26" height="26" loading="lazy"></span><span class="marca-nome">Le Chat (Mistral)</span></li>
+            <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-brilho"/></svg></span><span class="marca-nome">Manus</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/cursor.svg" alt="" width="26" height="26" loading="lazy"></span><span class="marca-nome">Cursor</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/githubcopilot.svg" alt="" width="26" height="26" loading="lazy"></span><span class="marca-nome">GitHub Copilot (VS Code)</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/windsurf.svg" alt="" width="26" height="26" loading="lazy"></span><span class="marca-nome">Windsurf</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/lmstudio.svg" alt="" width="26" height="26" loading="lazy"></span><span class="marca-nome">LM Studio</span></li>
+            <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-brilho"/></svg></span><span class="marca-nome">Copilot Studio</span></li>
+          </ul>
+          <p class="grupo-nota">Cada assistente tem as suas regras de plano e de país para conector personalizado. Junto com o seu link, você recebe o passo a passo do assistente que usa.</p>
+        </div>
+
+        <div class="grupos-duplos">
+          <div class="grupo-marcas">
+            <h3 class="grupo-titulo"><span class="mono">02</span> WhatsApp e voz</h3>
+            <ul class="marcas">
+              <li class="marca"><span class="marca-ic"><img src="assets/icons/whatsapp.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">WhatsApp e WhatsApp Business</span></li>
+              <li class="marca"><span class="marca-ic"><img src="assets/icons/elevenlabs.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">ElevenLabs</span></li>
+              <li class="marca"><span class="marca-ic"><img src="assets/icons/fishaudio.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">Fish Audio</span></li>
+              <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-ouvir"/></svg></span><span class="marca-nome">Kokoro</span></li>
+            </ul>
+          </div>
+          <div class="grupo-marcas">
+            <h3 class="grupo-titulo"><span class="mono">03</span> Agenda</h3>
+            <ul class="marcas">
+              <li class="marca"><span class="marca-ic"><img src="assets/icons/googlecalendar.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">Google Agenda</span></li>
+              <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-agenda"/></svg></span><span class="marca-nome">Calendário da Apple</span></li>
+              <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-agenda"/></svg></span><span class="marca-nome">Outlook</span></li>
+            </ul>
+            <p class="grupo-nota">Pelo link de agenda (.ics): seus compromissos aparecem no calendário do celular.</p>
+          </div>
+        </div>
+
+        <div class="grupos-duplos">
+          <div class="grupo-marcas">
+            <h3 class="grupo-titulo"><span class="mono">04</span> Imagem e vídeo com IA, via OpenRouter</h3>
+            <ul class="marcas">
+              <li class="marca"><span class="marca-ic"><img src="assets/icons/openrouter.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">OpenRouter</span></li>
+              <li class="marca"><span class="marca-ic"><img src="assets/icons/googlegemini.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">Google (Nano Banana, Veo)</span></li>
+              <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-imagem"/></svg></span><span class="marca-nome">OpenAI (GPT Image)</span></li>
+              <li class="marca"><span class="marca-ic"><img src="assets/icons/bytedance.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">ByteDance (Seedream, Seedance)</span></li>
+              <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg></span><span class="marca-nome">Alibaba (Wan)</span></li>
+              <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg></span><span class="marca-nome">Grok Imagine</span></li>
+              <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-imagem"/></svg></span><span class="marca-nome">Recraft</span></li>
+              <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-imagem"/></svg></span><span class="marca-nome">Tencent (Hy Image)</span></li>
+            </ul>
+            <p class="grupo-nota">Os modelos disponíveis mudam com o catálogo do OpenRouter. A gente usa os melhores do momento.</p>
+          </div>
+          <div class="grupo-marcas">
+            <h3 class="grupo-titulo"><span class="mono">05</span> Automação</h3>
+            <ul class="marcas">
+              <li class="marca"><span class="marca-ic"><img src="assets/icons/n8n.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">n8n</span></li>
+              <li class="marca"><span class="marca-ic"><img src="assets/icons/make.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">Make</span></li>
+              <li class="marca"><span class="marca-ic"><img src="assets/icons/zapier.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">Zapier</span></li>
+            </ul>
+            <p class="grupo-nota">Pelo cliente MCP de cada plataforma, com o mesmo link.</p>
+          </div>
+        </div>
+
+        <p class="nota-marcas">Marcas pertencem aos seus donos; uso apenas para indicar compatibilidade. Nenhuma delas patrocina ou endossa este projeto.</p>
+      </div>
+    </section>
+
+    <!-- RECURSOS -->
+    <section class="secao" id="recursos" aria-labelledby="recursos-titulo">
+      <div class="envoltorio">
+        <p class="etiqueta">tudo incluso</p>
+        <h2 id="recursos-titulo" class="titulo">Tudo o que um bom assistente faria. <span class="destaque">No seu número.</span></h2>
+        <ul class="recursos">
+          <li class="recurso recurso-destaque"><svg class="ic-grande" aria-hidden="true"><use href="#i-ouvir"/></svg><h3>Áudio com a sua voz</h3><p>Sua voz clonada em alta qualidade. O cliente ouve você, mesmo quando você não tem tempo de gravar.</p></li>
+          <li class="recurso recurso-destaque"><svg class="ic-grande" aria-hidden="true"><use href="#i-robo"/></svg><h3>Atendente de IA</h3><p>Responde seus clientes com o que você ensinou. Em rascunho, para você aprovar, ou sozinho, no horário que você define.</p></li>
+          <li class="recurso recurso-destaque"><svg class="ic-grande" aria-hidden="true"><use href="#i-agenda"/></svg><h3>Agenda</h3><p>Marca, muda e cancela compromissos. Lembrete no WhatsApp e tudo no seu Google Agenda, Apple ou Outlook.</p></li>
+          <li class="recurso recurso-destaque"><svg class="ic-grande" aria-hidden="true"><use href="#i-imagem"/></svg><h3>Imagem e vídeo</h3><p>Pede a arte da promoção ou um vídeo curto e manda pelo WhatsApp, sem abrir outro app.</p></li>
+          <li class="recurso"><svg class="ic-grande" aria-hidden="true"><use href="#i-resumo"/></svg><h3>Lê e resume</h3><p>Conversas e grupos viram poucas linhas com o que importa e o que está pendente.</p></li>
+          <li class="recurso"><svg class="ic-grande" aria-hidden="true"><use href="#i-mic"/></svg><h3>Ouve os áudios</h3><p>Transcreve os áudios que você recebeu e leva em conta o que foi dito.</p></li>
+          <li class="recurso"><svg class="ic-grande" aria-hidden="true"><use href="#i-midia"/></svg><h3>Vê fotos, PDFs e vídeos</h3><p>Entende a foto do produto, o texto do PDF e a fala do vídeo.</p></li>
+          <li class="recurso"><svg class="ic-grande" aria-hidden="true"><use href="#i-estilo"/></svg><h3>Escreve do seu jeito</h3><p>Aprende com as mensagens que você mandou: tamanho, emojis, saudações, gírias, “kkkk”.</p></li>
+          <li class="recurso"><svg class="ic-grande" aria-hidden="true"><use href="#i-rascunho"/></svg><h3>Rascunho antes de enviar</h3><p>Você lê, ajusta uma palavra se quiser e aprova. Nada sai sem você.</p></li>
+          <li class="recurso"><svg class="ic-grande" aria-hidden="true"><use href="#i-ritmo"/></svg><h3>Agenda mensagens</h3><p>Lembrete, follow-up, parabéns. Sai no dia e na hora que você escolher.</p></li>
+          <li class="recurso"><svg class="ic-grande" aria-hidden="true"><use href="#i-enviar"/></svg><h3>Envio em lista, com limite</h3><p>Avisos para vários contatos, com “digitando…” e intervalo entre as mensagens.</p></li>
+          <li class="recurso"><svg class="ic-grande" aria-hidden="true"><use href="#i-nota"/></svg><h3>Notas por contato</h3><p>Guarda o que você precisa lembrar de cada pessoa e usa na próxima resposta.</p></li>
+          <li class="recurso"><svg class="ic-grande" aria-hidden="true"><use href="#i-numeros"/></svg><h3>Vários números</h3><p>Pessoal e empresa separados, cada um com o seu estilo.</p></li>
+          <li class="recurso"><svg class="ic-grande" aria-hidden="true"><use href="#i-escudo"/></svg><h3>Limites de proteção</h3><p>Envios por hora e por dia para cuidar do seu número.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ATENDENTE -->
+    <section class="secao secao-alt" id="atendente" aria-labelledby="atendente-titulo">
+      <div class="envoltorio controle-grade">
+        <div>
+          <p class="etiqueta">atendente de IA</p>
+          <h2 id="atendente-titulo" class="titulo">Ensine uma vez. <span class="destaque">Ele responde do seu jeito.</span></h2>
+          <p class="sub">Conte quem você é e como funciona o seu negócio: textos, links e PDFs com preços, horários e regras. O atendente responde seus clientes no WhatsApp com isso, no seu estilo.</p>
+          <ul class="controles">
+            <li><svg class="ic-grande" aria-hidden="true"><use href="#i-rascunho"/></svg><div><h3>Modo rascunho</h3><p>Ele escreve a resposta e espera. Você aprova com um toque ou pede para ajustar.</p></div></li>
+            <li><svg class="ic-grande" aria-hidden="true"><use href="#i-robo"/></svg><div><h3>Modo automático</h3><p>Ele responde sozinho, só dentro das regras e do horário que você definir. O resto vira rascunho para você.</p></div></li>
+            <li><svg class="ic-grande" aria-hidden="true"><use href="#i-nota"/></svg><div><h3>Base de conhecimento</h3><p>Mudou o preço? Atualiza o texto e pronto. Ele não inventa o que você não ensinou.</p></div></li>
+          </ul>
+        </div>
+        <div class="painel" aria-hidden="true">
+          <p class="painel-titulo mono">atendente</p>
+          <div class="painel-linha"><span>Modo</span><span class="pilula pilula-lavanda">rascunho</span></div>
+          <div class="painel-linha"><span>Responde sozinho</span><span class="mono">seg a sex, 9h às 18h</span></div>
+          <div class="painel-linha"><span>Pode falar de</span><span class="mono">preço, horário, endereço</span></div>
+          <div class="painel-linha"><span>Base</span><span class="mono">3 textos · 1 PDF</span></div>
+          <div class="painel-linha"><span>Mandar áudio com a minha voz</span><span class="chave chave-on"><i></i></span></div>
+          <p class="painel-rodape mono">você muda quando quiser, falando com o assistente</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUA VOZ -->
+    <section class="secao" id="sua-voz" aria-labelledby="voz-titulo">
+      <div class="envoltorio voz-grade">
+        <div>
+          <p class="etiqueta">sua voz</p>
+          <h2 id="voz-titulo" class="titulo">Seu cliente ouve você. <span class="destaque">Mesmo quando você não tem tempo.</span></h2>
+          <p class="sub">Muita gente prefere áudio. No plano Tudo pronto, a sua voz clonada em alta qualidade, com ElevenLabs, já vem inclusa. Sem conta extra e sem configurar nada.</p>
+          <div class="onda-grande" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <!-- [AMOSTRA DE ÁUDIO] Quando tiver uma gravação de exemplo (voz clonada com autorização por escrito), entre aqui um <audio controls src="assets/amostra.mp3"> com a legenda "Ouça um exemplo". -->
+        </div>
+        <ol class="vozes">
+          <li class="cartao voz voz-destaque">
+            <p class="voz-tag mono">passo 1</p>
+            <h3>Grave de 1 a 3 minutos</h3>
+            <p>Fale naturalmente, num lugar sem barulho, e mande o áudio pra gente pelo WhatsApp.</p>
+          </li>
+          <li class="cartao voz">
+            <p class="voz-tag mono">passo 2</p>
+            <h3>Autorize por escrito</h3>
+            <p>Você confirma que a voz é sua e que autoriza a clonagem. Só clonamos a voz de quem é dono dela.</p>
+          </li>
+          <li class="cartao voz">
+            <p class="voz-tag mono">passo 3</p>
+            <h3>Peça áudios com a sua voz</h3>
+            <p>“Manda em áudio.” Pronto. E se quiser apagar a voz, é só pedir.</p>
+          </li>
+        </ol>
+      </div>
+      <div class="envoltorio">
+        <p class="nota-pe">No open source, para quem sabe programar: vozes gratuitas que rodam na sua máquina (Kokoro) ou na nuvem (Fish Audio), ou ElevenLabs com a sua própria chave.</p>
+      </div>
+    </section>
+
+    <!-- CONTROLE -->
+    <section class="secao secao-alt" aria-labelledby="controle-titulo">
+      <div class="envoltorio controle-grade">
+        <div>
+          <p class="etiqueta">você no controle</p>
+          <h2 id="controle-titulo" class="titulo">Nada sai em seu nome <span class="destaque">sem você dizer “pode mandar”.</span></h2>
+          <ul class="controles">
+            <li><svg class="ic-grande" aria-hidden="true"><use href="#i-rascunho"/></svg><div><h3>Rascunho primeiro</h3><p>Por padrão, todo envio vira rascunho. Você lê, ajusta e aprova. Envio direto só se você ligar.</p></div></li>
+            <li><svg class="ic-grande" aria-hidden="true"><use href="#i-ritmo"/></svg><div><h3>Ritmo de gente</h3><p>“Digitando…” antes de cada mensagem e intervalo entre os envios.</p></div></li>
+            <li><svg class="ic-grande" aria-hidden="true"><use href="#i-limite"/></svg><div><h3>Limites de envio</h3><p>Até 30 mensagens por hora e 200 por dia. Protege o seu número de exageros.</p></div></li>
+            <li><svg class="ic-grande" aria-hidden="true"><use href="#i-cadeado"/></svg><div><h3>Seus dados</h3><p>Guardamos só o necessário para funcionar. Não vendemos e não usamos as suas conversas para outra coisa. Cancelou, apagamos.</p></div></li>
+          </ul>
+        </div>
+        <div class="painel" aria-hidden="true">
+          <p class="painel-titulo mono">configuração</p>
+          <div class="painel-linha"><span>Modo de envio</span><span class="pilula pilula-lavanda">rascunho</span></div>
+          <div class="painel-linha"><span>Envios por hora</span><span class="mono">30</span></div>
+          <div class="painel-linha"><span>Envios por dia</span><span class="mono">200</span></div>
+          <div class="painel-linha"><span>Mostrar “digitando…”</span><span class="chave chave-on"><i></i></span></div>
+          <div class="painel-linha"><span>Rascunho expira em</span><span class="mono">60 min</span></div>
+          <p class="painel-rodape mono">tudo configurável</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARAÇÃO -->
+    <section class="secao" aria-labelledby="comparar-titulo">
+      <div class="envoltorio">
+        <p class="etiqueta">dois caminhos</p>
+        <h2 id="comparar-titulo" class="titulo">Receba pronto <span class="destaque">ou monte você mesmo.</span></h2>
+        <section class="tabela-rolagem" tabindex="0" aria-label="Tabela comparando o plano Tudo pronto e o open source (role para o lado no celular)">
+          <table class="comparar">
+            <thead>
+              <tr><th scope="col"><span class="sr">Item</span></th><th scope="col" class="col-destaque">Tudo pronto</th><th scope="col">Open source</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Para quem</th><td class="col-destaque">Qualquer pessoa ou empresa. Sem programar.</td><td>Quem sabe programar</td></tr>
+              <tr><th scope="row">Preço</th><td class="col-destaque"><strong>R$ 49,90/mês</strong> <s>R$ 199</s></td><td>Grátis. Você paga o seu servidor e as suas chaves</td></tr>
+              <tr><th scope="row">WhatsApp</th><td class="col-destaque">A gente cria, você conecta com um código</td><td>Você sobe com <code>docker compose</code></td></tr>
+              <tr><th scope="row">Conector</th><td class="col-destaque">Link pronto e guia para o seu assistente</td><td>Você publica e configura</td></tr>
+              <tr><th scope="row">Sua voz clonada</th><td class="col-destaque">Inclusa (ElevenLabs)</td><td>Com a sua chave, ou vozes grátis locais</td></tr>
+              <tr><th scope="row">Atendente, imagem e vídeo</th><td class="col-destaque">Inclusos, com limites mensais</td><td>Com a sua chave do OpenRouter</td></tr>
+              <tr><th scope="row">Agenda</th><td class="col-destaque">Inclusa, com link para o seu calendário</td><td>Inclusa</td></tr>
+              <tr><th scope="row">Atualizações</th><td class="col-destaque">Automáticas</td><td>Você atualiza</td></tr>
+              <tr><th scope="row">Ajuda</th><td class="col-destaque">Direto com quem faz o projeto</td><td>Comunidade e issues no GitHub</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </section>
+
+    <!-- PLANOS -->
+    <section class="secao planos-secao" id="planos" aria-labelledby="planos-titulo">
+      <div class="envoltorio">
+        <div class="planos-cabeca">
+          <p class="etiqueta"><span class="ponto" aria-hidden="true"></span> preço de lançamento</p>
+          <h2 id="planos-titulo" class="titulo">Um assistente no seu WhatsApp <span class="destaque">por menos de R$ 2 por dia.</span></h2>
+          <p class="sub">Tudo pronto, sem servidor e sem configuração. Você assina, conecta e fala.</p>
+        </div>
+
+        <div class="planos">
+          <article class="plano plano-destaque" aria-labelledby="plano-pronto-titulo">
+            <p class="plano-selo">Mais escolhido</p>
+            <h3 id="plano-pronto-titulo">Tudo pronto</h3>
+            <p class="plano-tagline">Seu WhatsApp conectado e o link pronto para colar no ChatGPT, no Claude ou no assistente que você usa.</p>
+            <div class="preco">
+              <p class="preco-de">de <s>R$ 199</s> por</p>
+              <p class="preco-valor"><span class="preco-moeda">R$</span><span class="preco-num">49,90</span><span class="preco-ciclo">/mês</span></p>
+              <p class="preco-economia mono">economize R$ 149,10 por mês</p>
+            </div>
+            <a class="botao botao-brasa botao-largo" href="#planos" data-assinar>
+              Quero o Tudo pronto <svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg>
+            </a>
+            <p class="plano-confianca">Pix, boleto ou cartão · Cancele quando quiser</p>
+            <ul class="plano-lista">
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>WhatsApp gerenciado</b>: a gente cria, você conecta com um código</span></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Conector pronto</b> e passo a passo para o seu assistente</span></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Sua voz clonada</b> em alta qualidade (ElevenLabs), com o seu consentimento</span></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Agenda</b> com lembrete no WhatsApp e link para Google, Apple e Outlook</span></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Atendente de IA</b> com a sua base de conhecimento, em rascunho ou automático</span></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Imagem e vídeo</b> com os melhores modelos, via OpenRouter</span></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Tudo do assistente</b>: resumos, transcrição, fotos e PDFs, seu estilo, agendamento, vários números</span></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Sem fidelidade</b> e 7 dias para desistir com reembolso integral</span></li>
+            </ul>
+            <div class="limites-caixa">
+              <p class="limites-titulo mono">limites do plano</p>
+              <ul class="limites" data-limites></ul>
+              <noscript><p class="limites-nota">Veja os limites mensais nas dúvidas, mais abaixo.</p></noscript>
+            </div>
+          </article>
+
+          <article class="plano" aria-labelledby="plano-open-titulo">
+            <p class="plano-selo plano-selo-neutro">Open source · MIT</p>
+            <h3 id="plano-open-titulo">Pra quem sabe código</h3>
+            <p class="plano-tagline">O mesmo projeto, rodando na sua máquina ou no seu servidor, com as suas chaves.</p>
+            <div class="preco">
+              <p class="preco-de">&nbsp;</p>
+              <p class="preco-valor"><span class="preco-num">Grátis</span></p>
+              <p class="preco-economia mono">para sempre</p>
+            </div>
+            <a class="botao botao-contorno botao-largo" href="https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp" rel="noopener">
+              <svg class="ic" aria-hidden="true"><use href="#i-codigo"/></svg> Ver no GitHub
+            </a>
+            <p class="plano-confianca">Sem cadastro · Sem cartão</p>
+            <ul class="plano-lista">
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Todos os módulos</b>, sem versão capada</span></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>docker compose</b> com o servidor e a Evolution API</span></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Vozes gratuitas locais</b> (Kokoro) ou Fish Audio grátis</span></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Suas chaves</b> de ElevenLabs e OpenRouter, se quiser</span></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span><b>Seus dados</b> ficam na sua máquina</span></li>
+            </ul>
+          </article>
+        </div>
+
+        <ul class="garantias">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-cadeado"/></svg> Pagamento processado pelo Asaas</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-escudo"/></svg> 7 dias para desistir, com reembolso integral</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-ritmo"/></svg> Cancele quando quiser, sem multa</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PRISMA -->
+    <section class="secao prisma" id="prisma" aria-labelledby="prisma-titulo">
+      <div class="envoltorio prisma-caixa">
+        <div class="prisma-texto">
+          <p class="etiqueta">para quem quer mais</p>
+          <h2 id="prisma-titulo" class="titulo titulo-menor">Quer tudo pronto, sem conector? <span class="destaque">Conheça o Prisma.</span></h2>
+          <p class="sub">O Prisma é o sistema completo, do mesmo criador: uma IA que atende os seus clientes no WhatsApp, num painel com a sua equipe, funil de vendas e anúncios. Você não precisa de assistente nem de conector.</p>
+          <ul class="prisma-lista">
+            <li><svg class="ic" aria-hidden="true"><use href="#i-megafone"/></svg><span><b>Anúncios no Facebook e no Instagram</b>: campanhas, verba e resultado no mesmo painel</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-robo"/></svg><span><b>Atendente de IA</b> que responde, qualifica e passa para a equipe</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-funil"/></svg><span><b>CRM e funil</b> com cada cliente na etapa dele</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-numeros"/></svg><span><b>Caixa de entrada do WhatsApp</b> com a equipe junto</span></li>
+          </ul>
+          <a class="botao botao-contorno" href="https://prismax.tech/" data-prisma rel="noopener">Conhecer o Prisma <svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></a>
+        </div>
+        <div class="prisma-integra">
+          <p class="mono compat-rotulo">o Prisma integra com</p>
+          <ul class="marcas">
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/whatsapp.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">WhatsApp</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/meta.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">Anúncios da Meta</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/facebook.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">Facebook</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/instagram.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">Instagram</span></li>
+            <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-brilho"/></svg></span><span class="marca-nome">Nuvemshop</span></li>
+            <li class="marca"><span class="marca-ic marca-ic-texto"><svg class="ic" aria-hidden="true"><use href="#i-brilho"/></svg></span><span class="marca-nome">Mercado Livre</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/pix.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">Pix</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/n8n.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">n8n</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/make.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">Make</span></li>
+            <li class="marca"><span class="marca-ic"><img src="assets/icons/zapier.svg" alt="" width="22" height="22" loading="lazy"></span><span class="marca-nome">Zapier</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- DÚVIDAS -->
+    <section class="secao secao-alt" id="duvidas" aria-labelledby="duvidas-titulo">
+      <div class="envoltorio duvidas-grade">
+        <div class="duvidas-cabeca">
+          <p class="etiqueta">dúvidas</p>
+          <h2 id="duvidas-titulo" class="titulo">Antes de começar, <span class="destaque">a gente responde.</span></h2>
+          <p class="sub">Ficou alguma de fora? Depois de assinar, você fala direto com a gente pelo WhatsApp.</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Preciso saber programar?</summary>
+            <div class="faq-resposta"><p>Não. No plano Tudo pronto, a gente cria o seu WhatsApp no nosso servidor. Você digita um código no celular para conectar e cola um link no seu assistente, seguindo o passo a passo que a gente manda. Programação só no caminho open source, que é para quem quer rodar tudo na própria máquina.</p></div>
+          </details>
+          <details>
+            <summary>Em quais assistentes eu consigo conectar?</summary>
+            <div class="faq-resposta">
+              <p>Em qualquer assistente que aceite conector personalizado (servidor MCP remoto, o padrão aberto que deixa a IA usar ferramentas de fora). Hoje: Claude, ChatGPT, Gemini, Grok, Grok Bot, Perplexity, Le Chat (Mistral), Manus, Cursor, GitHub Copilot no VS Code, Windsurf, LM Studio, Copilot Studio, n8n, Make e Zapier.</p>
+              <p>Cada um tem as suas regras. No Claude, funciona em todos os planos, até no gratuito (1 conector), e depois de adicionar você usa no app do celular, inclusive por voz. No ChatGPT, o conector personalizado está hoje nos planos Business e Enterprise, pelo site. No Gemini, por enquanto só para contas pessoais nos Estados Unidos. Na dúvida, fale com a gente antes de assinar.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Como funciona a voz clonada? Preciso autorizar?</summary>
+            <div class="faq-resposta">
+              <p>Você grava de 1 a 3 minutos falando naturalmente e manda pra gente. Antes de clonar, você confirma por escrito que a voz é sua e que autoriza o uso. A voz é criada no ElevenLabs e só é usada nos áudios que você pedir ou aprovar.</p>
+              <p>Só clonamos a voz do próprio titular. Quer apagar? É só pedir: a gente remove a voz do ElevenLabs. Ao cancelar o plano, ela também é apagada.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Ele responde sozinho por mim?</summary>
+            <div class="faq-resposta"><p>Só se você quiser. Por padrão, tudo vira rascunho e espera você aprovar. O atendente de IA pode responder sozinho no modo automático, mas só dentro das regras e do horário que você definir.</p></div>
+          </details>
+          <details>
+            <summary>Quais são os limites do plano?</summary>
+            <div class="faq-resposta">
+              <p>No plano Tudo pronto:</p>
+              <ul class="limites limites-faq" data-limites></ul>
+              <p>Os limites existem para o preço continuar baixo e para proteger o seu número. Precisa de mais? Fale com a gente.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Meu número pode ser bloqueado?</summary>
+            <div class="faq-resposta">
+              <p>Pode, e a gente prefere falar disso de frente. O projeto conecta o seu WhatsApp como um aparelho a mais, por uma API não oficial (a Evolution API, open source). Toda conexão não oficial tem algum risco de o WhatsApp restringir o número.</p>
+              <p>O risco cresce com volume alto, mensagens iguais em sequência e mensagens para quem não tem o seu contato. Por isso o plano já vem com limite de 30 envios por hora e 200 por dia, intervalo entre os envios e “digitando…” antes de cada mensagem.</p>
+              <p>Boas práticas: priorize quem já conversa com você, varie o texto e aumente o volume aos poucos num número novo. Se o número é crítico para o seu negócio, comece devagar.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Funciona com WhatsApp Business?</summary>
+            <div class="faq-resposta"><p>Sim. Funciona com o WhatsApp e com o WhatsApp Business, conectando como um aparelho a mais, do mesmo jeito que o WhatsApp Web. Dá para ligar mais de um número, como o pessoal e o da empresa.</p></div>
+          </details>
+          <details>
+            <summary>Em quanto tempo fica pronto?</summary>
+            <div class="faq-resposta"><p>Em até <span data-prazo>[PRAZO]</span> horas depois do pagamento confirmado, você recebe no WhatsApp ou no e-mail o código para conectar o seu número. Depois de conectar, chega o link do seu conector e o passo a passo para o seu assistente.</p></div>
+          </details>
+          <details>
+            <summary>E os meus dados? E a LGPD?</summary>
+            <div class="faq-resposta"><p>A sessão do WhatsApp e as mensagens que o assistente precisa ler ficam no nosso servidor, só para o serviço funcionar. Partes do texto passam pelo assistente que você escolheu, pelo ElevenLabs (para gerar o áudio) e pelo OpenRouter (para o atendente, imagens e vídeos), só quando você usa esses recursos. Não vendemos e não usamos as suas conversas para outra coisa. Você pode pedir acesso, correção ou exclusão a qualquer momento, e quando você cancela, apagamos. Os detalhes estão na <a href="privacidade.html">política de privacidade</a>.</p></div>
+          </details>
+          <details>
+            <summary>Posso cancelar quando quiser?</summary>
+            <div class="faq-resposta"><p>Pode, sem multa e sem fidelidade. O acesso continua até o fim do período já pago. E compra feita pela internet pode ser cancelada em até 7 dias, com devolução integral do valor: é o direito de arrependimento do Código de Defesa do Consumidor (art. 49).</p></div>
+          </details>
+          <details>
+            <summary>Como funciona o pagamento?</summary>
+            <div class="faq-resposta"><p>A cobrança é mensal, pelo Asaas. Você escolhe Pix, boleto ou cartão. Pix e cartão confirmam em minutos. Boleto pode levar até 3 dias úteis.</p></div>
+          </details>
+          <details>
+            <summary>Qual a diferença para o Prisma?</summary>
+            <div class="faq-resposta"><p>Aqui você usa o assistente de IA que já tem (ChatGPT, Claude e outros) e conecta o seu WhatsApp nele. O <a href="https://prismax.tech/" data-prisma rel="noopener">Prisma</a> é um sistema completo, sem conector: painel com a equipe, atendente de IA, funil de vendas e anúncios no Facebook e no Instagram. Se você quer só falar com o seu assistente e resolver o WhatsApp, este plano resolve. Se quer operar vendas e tráfego pago num lugar só, o Prisma é o caminho.</p></div>
+          </details>
+          <details>
+            <summary>É um produto oficial do WhatsApp ou de alguma empresa de IA?</summary>
+            <div class="faq-resposta"><p>Não. O whatsapp-voice-mcp é um projeto independente do Filipe Molinari, sem vínculo com o WhatsApp, a Meta ou qualquer empresa de IA. Os assistentes aparecem aqui só porque o conector funciona com eles.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAMADA FINAL -->
+    <section class="secao final" aria-labelledby="final-titulo">
+      <div class="envoltorio final-caixa">
+        <img src="assets/logo.svg" alt="" width="72" height="72" class="final-logo">
+        <h2 id="final-titulo" class="titulo">Você fala. <span class="destaque">Seu WhatsApp responde com a sua voz.</span></h2>
+        <p class="sub">De <s>R$ 199</s> por R$ 49,90/mês. Sem fidelidade e com 7 dias para desistir.</p>
+        <div class="heroi-ctas centro">
+          <a class="botao botao-brasa" href="#planos" data-assinar>Quero o meu agora <svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></a>
+        </div>
+        <p class="final-open">Sabe programar? <a href="https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp" rel="noopener">Instale grátis pelo GitHub</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="envoltorio rodape-grade">
+      <div>
+        <img src="assets/logo-wordmark.svg" alt="whatsapp-voice-mcp" width="180" height="28">
+        <p>Ferramenta de WhatsApp com IA. Projeto de Filipe Molinari.</p>
+      </div>
+      <nav aria-label="Rodapé">
+        <ul class="rodape-links">
+          <li><a href="https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp" rel="noopener">GitHub</a></li>
+          <li><a href="termos.html">Termos de uso</a></li>
+          <li><a href="privacidade.html">Política de privacidade</a></li>
+          <li><a href="#duvidas">Dúvidas</a></li>
+          <li><a href="https://prismax.tech/" data-prisma rel="noopener">Prisma</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="envoltorio">
+      <p class="rodape-legal">Projeto independente, sem vínculo com o WhatsApp, a Meta ou qualquer empresa de IA. WhatsApp é marca registrada da Meta Platforms, Inc. Marcas pertencem aos seus donos; uso apenas para indicar compatibilidade. Ícones de marcas do projeto Simple Icons (CC0). © 2026 Filipe Molinari.</p>
+    </div>
+  </footer>
+
+  <!-- Barra fixa no celular -->
+  <div class="barra-fixa" id="barra-fixa" aria-hidden="true" inert>
+    <a href="#planos" data-assinar class="barra-fixa-link">
+      <span class="barra-fixa-preco">
+        <span class="mono">tudo pronto · de <s>R$ 199</s></span>
+        <strong>R$ 49,90<small>/mês</small></strong>
+        <span class="barra-fixa-apoio">sem fidelidade</span>
+      </span>
+      <span class="botao botao-brasa botao-pequeno">Assinar <svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    </a>
+  </div>
+
+  <!-- Checkout (modo avançado, quando não há link de pagamento em config.js) -->
+  <dialog class="checkout" id="checkout" aria-labelledby="checkout-titulo">
+    <form id="checkout-form" novalidate>
+      <div class="checkout-cabeca">
+        <div>
+          <p class="mono checkout-rot">plano tudo pronto</p>
+          <h2 id="checkout-titulo">R$ 49,90<small>/mês</small></h2>
+        </div>
+        <button type="button" class="fechar" id="checkout-fechar" aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <p class="checkout-apoio">Preencha para gerar a sua assinatura. Na próxima tela, do Asaas, você escolhe Pix, boleto ou cartão.</p>
+
+      <div class="campo">
+        <label for="f-nome">Nome completo</label>
+        <input id="f-nome" name="nome" type="text" autocomplete="name" required maxlength="100" aria-describedby="e-nome">
+        <p class="erro" id="e-nome" aria-live="polite"></p>
+      </div>
+      <div class="campo">
+        <label for="f-email">E-mail</label>
+        <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="e-email">
+        <p class="erro" id="e-email" aria-live="polite"></p>
+      </div>
+      <div class="campo-duplo">
+        <div class="campo">
+          <label for="f-doc">CPF ou CNPJ</label>
+          <input id="f-doc" name="cpfCnpj" type="text" inputmode="text" autocomplete="off" required maxlength="18" aria-describedby="e-doc">
+          <p class="erro" id="e-doc" aria-live="polite"></p>
+        </div>
+        <div class="campo">
+          <label for="f-tel">WhatsApp que vai conectar</label>
+          <input id="f-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="16" placeholder="(11) 91234-5678" aria-describedby="e-tel">
+          <p class="erro" id="e-tel" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="armadilha" aria-hidden="true">
+        <label for="f-site">Site</label>
+        <input id="f-site" name="site" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="campo campo-check">
+        <input id="f-aceite" name="aceite" type="checkbox" required aria-describedby="e-aceite">
+        <label for="f-aceite">Li e aceito os <a href="termos.html" target="_blank" rel="noopener">termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</label>
+        <p class="erro" id="e-aceite" aria-live="polite"></p>
+      </div>
+
+      <p class="erro erro-geral" id="e-geral" role="alert"></p>
+      <button type="submit" class="botao botao-brasa botao-largo" id="checkout-enviar">
+        <span class="rotulo">Ir para o pagamento</span> <svg class="ic" aria-hidden="true"><use href="#i-seta"/></svg>
+      </button>
+      <p class="checkout-pe"><svg class="ic" aria-hidden="true"><use href="#i-cadeado"/></svg> Pagamento pelo Asaas · Cancele quando quiser · 7 dias para desistir</p>
+    </form>
+  </dialog>
+</body>
+</html>

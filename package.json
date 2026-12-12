@@ -1,0 +1,74 @@
+{
+  "name": "whatsapp-voice-mcp",
+  "version": "1.0.0",
+  "description": "Servidor MCP que transforma o seu WhatsApp num assistente pessoal: lê e resume conversas, escreve do seu jeito e manda áudio com a sua voz. Você aprova tudo.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Filipe Molinari",
+  "homepage": "https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "whatsapp",
+    "evolution-api",
+    "uazapi",
+    "tts",
+    "voice-clone",
+    "elevenlabs",
+    "kokoro",
+    "fish-audio",
+    "assistant",
+    "chatgpt",
+    "claude"
+  ],
+  "bin": {
+    "whatsapp-voice-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "start:http": "node dist/index.js --http",
+    "admin": "node dist/admin/cli.js",
+    "admin:dev": "tsx src/admin/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^3.2.7",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^3.2.7"
+  }
+}

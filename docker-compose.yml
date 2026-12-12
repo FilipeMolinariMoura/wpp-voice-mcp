@@ -1,0 +1,111 @@
+# Sobe tudo: o servidor MCP, a Evolution API (WhatsApp), Postgres e Redis.
+# Perfis opcionais:
+#   docker compose --profile kokoro up -d    voz local gratuita (Kokoro)
+#   docker compose --profile whisper up -d   transcrição local (Whisper)
+#   docker compose --profile caddy up -d     https automático (veja Caddyfile.example)
+# Preencha o .env antes (copie de .env.example).
+
+name: whatsapp-voice-mcp
+
+services:
+  mcp:
+    build: .
+    image: whatsapp-voice-mcp:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MCP_TRANSPORT: http
+      DATA_DIR: /data
+      EVOLUTION_URL: http://evolution:8080
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - mcp_data:/data
+    depends_on:
+      - evolution
+
+  evolution:
+    # Confira a versão mais recente e fixe a tag em produção (EVOLUTION_IMAGE no .env).
+    image: ${EVOLUTION_IMAGE:-evoapicloud/evolution-api:latest}
+    restart: unless-stopped
+    environment:
+      SERVER_URL: http://evolution:8080
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:?defina EVOLUTION_API_KEY no .env}
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@postgres:5432/evolution?schema=evolution_api
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "true"
+      DATABASE_SAVE_MESSAGE_UPDATE: "true"
+      DATABASE_SAVE_DATA_CONTACTS: "true"
+      DATABASE_SAVE_DATA_CHATS: "true"
+      DATABASE_SAVE_DATA_HISTORIC: "true"
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://redis:6379/6
+      CACHE_REDIS_PREFIX_KEY: evolution
+      CACHE_LOCAL_ENABLED: "false"
+      LANGUAGE: pt-BR
+      DEL_INSTANCE: "false"
+    # Painel da Evolution só na máquina local (use túnel SSH para acessar de fora).
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - evolution_instances:/evolution/instances
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: evolution
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+  kokoro:
+    # Kokoro-FastAPI (CPU), compatível com /v1/audio/speech. Vozes pt-BR: pf_dora, pm_alex, pm_santa.
+    image: ${KOKORO_IMAGE:-ghcr.io/remsky/kokoro-fastapi-cpu:latest}
+    restart: unless-stopped
+    profiles: ["kokoro"]
+
+  whisper:
+    # Servidor compatível com /v1/audio/transcriptions (faster-whisper).
+    image: ${WHISPER_IMAGE:-ghcr.io/speaches-ai/speaches:latest-cpu}
+    restart: unless-stopped
+    profiles: ["whisper"]
+    volumes:
+      - whisper_models:/home/ubuntu/.cache/huggingface
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: ["caddy"]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile.example:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - mcp
+
+volumes:
+  mcp_data:
+  evolution_instances:
+  postgres_data:
+  redis_data:
+  whisper_models:
+  caddy_data:
+  caddy_config:
