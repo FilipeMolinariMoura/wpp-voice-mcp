@@ -53,11 +53,7 @@ test("servidor: estáticos, atalhos, bloqueios e cabeçalhos", async () => {
 
     const instalar = await fetch(`${base}/instalar`);
     assert.equal(instalar.status, 200);
-    assert.match(await instalar.text(), /instalar\.sh/);
-
-    const script = await fetch(`${base}/instalar.sh`);
-    assert.equal(script.status, 200);
-    assert.match(script.headers.get("content-type"), /text\/plain/);
+    assert.match(await instalar.text(), /Adicionar conector personalizado/);
 
     for (const caminho of ["/servidor.mjs", "/api/_lib/config.js", "/tests/servidor.test.js", "/package.json", "/.env", "/../package.json", "/%2e%2e/package.json", "/%E0%A4%A"]) {
       const r = await fetch(`${base}${caminho}`);

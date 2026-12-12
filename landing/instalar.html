@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Instalar grátis no seu computador · whatsapp-voice-mcp</title>
-  <meta name="description" content="Instale o whatsapp-voice-mcp no seu computador ou servidor com um comando, sem precisar de conta no GitHub.">
+  <title>Como conectar no Claude ou no ChatGPT · WhatsApp Voice MCP</title>
+  <meta name="description" content="Adicione o conector do WhatsApp Voice MCP no Claude ou no ChatGPT em dois passos: assine, cole o link e peça.">
   <meta name="theme-color" content="#0E0D14">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="icon" href="assets/logo-tile.png" type="image/png" sizes="512x512">
@@ -14,94 +14,70 @@
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
   <header class="nav nav-simples">
     <div class="envoltorio nav-linha">
-      <a class="nav-marca" href="index.html"><img src="assets/logo-wordmark.svg" alt="whatsapp-voice-mcp, voltar ao início" width="180" height="28"></a>
-      <a class="botao botao-brasa botao-pequeno" href="index.html#planos">Prefiro tudo pronto</a>
+      <a class="nav-marca" href="/"><img src="assets/logo-wordmark.svg" alt="WhatsApp Voice MCP, voltar ao início" width="180" height="28"></a>
+      <a class="botao botao-brasa botao-pequeno" href="/#planos">Assinar</a>
     </div>
   </header>
 
   <main id="conteudo" class="pagina">
     <div class="envoltorio">
-      <p class="etiqueta">grátis · código aberto</p>
-      <h1>Instale no seu computador</h1>
-      <p>Você não precisa de conta no GitHub. Um comando baixa o projeto deste site, cria as senhas, sobe tudo com o Docker e mostra o endereço para colar no seu assistente.</p>
-      <p>Sem tempo para isso? O plano <a href="index.html#planos">Tudo pronto</a> entrega o mesmo conector funcionando, com a sua voz clonada, sem instalar nada.</p>
+      <p class="etiqueta">conector</p>
+      <h1>Conecte no seu assistente</h1>
+      <p>O WhatsApp Voice MCP é um conector: você cola um link no assistente que já usa e ele passa a ler, escrever e mandar áudio no seu WhatsApp. Dois passos.</p>
 
       <nav class="sumario" aria-label="Sumário">
         <ol>
-          <li><a href="#i1">Instale o Docker</a></li>
-          <li><a href="#i2">Rode o instalador</a></li>
-          <li><a href="#i3">Conecte no seu assistente</a></li>
-          <li><a href="#i4">Conecte o seu WhatsApp</a></li>
-          <li><a href="#publico">Usar no Claude.ai, no ChatGPT ou no celular</a></li>
-          <li><a href="#manual">Instalação manual</a></li>
-          <li><a href="#dia-a-dia">No dia a dia</a></li>
+          <li><a href="#passo-1">Assine e receba o seu link</a></li>
+          <li><a href="#claude">Cole no Claude</a></li>
+          <li><a href="#chatgpt">Cole no ChatGPT</a></li>
+          <li><a href="#outros">Outros assistentes</a></li>
+          <li><a href="#teste">Faça o primeiro pedido</a></li>
         </ol>
       </nav>
 
-      <h2 id="i1">1. Instale o Docker</h2>
-      <p>O Docker roda o servidor, a Evolution API (a ponte com o WhatsApp) e o banco de dados, sem você instalar cada um.</p>
-      <ul>
-        <li><strong>Mac e Windows:</strong> baixe o <a href="https://www.docker.com/products/docker-desktop/" rel="noopener">Docker Desktop</a>, instale e deixe aberto.</li>
-        <li><strong>Linux:</strong> <code>curl -fsSL https://get.docker.com | sh</code></li>
-      </ul>
-      <p>No Windows, rode os próximos comandos no terminal do <strong>WSL</strong> (Ubuntu), que o Docker Desktop configura.</p>
+      <h2 id="passo-1">1. Assine e receba o seu link</h2>
+      <p>Assine o plano <a href="/#planos">Tudo pronto</a>. Depois do pagamento, você conecta o seu WhatsApp lendo um QR Code no celular (WhatsApp &gt; <strong>Aparelhos conectados</strong> &gt; <strong>Conectar um aparelho</strong>) e recebe o <strong>link do seu conector</strong>.</p>
+      <p>Guarde esse link como uma senha: quem tiver o link usa o conector.</p>
 
-      <h2 id="i2">2. Rode o instalador</h2>
-      <p>Abra o Terminal e cole:</p>
-      <pre class="bloco-codigo"><code>curl -fsSL https://wpp.prismax.tech/instalar.sh | bash</code></pre>
-      <p>Ele pergunta o seu nome, o seu WhatsApp e se você quer voz grátis local (Kokoro e Whisper, alguns GB de download). No fim, mostra o <strong>endereço</strong> e o <strong>token</strong> do conector. Guarde o token como uma senha.</p>
-      <p>Quer ler o script antes? <a href="instalar.sh">Abra o instalar.sh</a>. Ele instala em <code>~/whatsapp-voice-mcp</code>, e rodar de novo atualiza o código sem mexer no seu <code>.env</code> nem nos seus dados.</p>
+      <h2 id="claude">2. Cole no Claude</h2>
+      <ol>
+        <li>No site <strong>claude.ai</strong> ou no app de computador, abra <strong>Personalizar</strong> &gt; <strong>Conectores</strong>.</li>
+        <li>Clique em <strong>Adicionar conector personalizado</strong>, dê um nome (por exemplo, WhatsApp) e cole o seu link.</li>
+        <li>Confirme. Pronto: o conector também aparece no app do celular, e dá para pedir por voz.</li>
+      </ol>
+      <p>Funciona em todos os planos do Claude. No gratuito, cabe um conector personalizado. Em Team e Enterprise, quem adiciona é o dono da organização, em <strong>Configurações da organização</strong> &gt; <strong>Conectores</strong>.</p>
 
-      <h2 id="i3">3. Conecte no seu assistente</h2>
-      <p>Troque <code>SEU_TOKEN</code> pelo token que o instalador mostrou.</p>
-      <p><strong>Claude Code:</strong></p>
-      <pre class="bloco-codigo"><code>claude mcp add --transport http whatsapp http://127.0.0.1:8787/mcp --header "Authorization: Bearer SEU_TOKEN"</code></pre>
-      <p><strong>Cursor</strong> (arquivo <code>~/.cursor/mcp.json</code>):</p>
-      <pre class="bloco-codigo"><code>{
-  "mcpServers": {
-    "whatsapp": {
-      "url": "http://127.0.0.1:8787/mcp",
-      "headers": { "Authorization": "Bearer SEU_TOKEN" }
-    }
-  }
-}</code></pre>
-      <p>Outros clientes que aceitam conector MCP por HTTP usam o mesmo endereço e o mesmo cabeçalho. Se o cliente não deixar configurar cabeçalho, use <code>http://127.0.0.1:8787/mcp/SEU_TOKEN</code>.</p>
+      <h2 id="chatgpt">Ou cole no ChatGPT</h2>
+      <ol>
+        <li>No site <strong>chatgpt.com</strong>, abra <strong>chatgpt.com/plugins</strong> e clique em <strong>+</strong>.</li>
+        <li>Escolha <strong>Adicionar servidor MCP personalizado</strong>, cole o seu link e crie.</li>
+        <li>Num workspace, o administrador pode precisar liberar.</li>
+      </ol>
+      <p>Hoje a OpenAI libera conector personalizado nos planos <strong>Business</strong> e <strong>Enterprise/Edu</strong>, pelo site. Se você usa o ChatGPT gratuito, Plus ou Pro, use o Claude: ele aceita até no plano gratuito.</p>
 
-      <h2 id="i4">4. Conecte o seu WhatsApp</h2>
-      <p>No assistente, peça: <strong>"conecta meu WhatsApp, apelido pessoal"</strong>. Ele devolve um QR Code. No celular, abra o WhatsApp &gt; <strong>Aparelhos conectados</strong> &gt; <strong>Conectar um aparelho</strong> e leia o código.</p>
-      <p>Pronto. Teste com: <strong>"resume minhas conversas de hoje"</strong> ou <strong>"manda um áudio para a Ana dizendo que chego às 8"</strong>. Nada é enviado sem a sua aprovação.</p>
+      <h2 id="outros">Outros assistentes</h2>
+      <p>Também aceitam conector por link: Gemini (conta pessoal nos Estados Unidos), Grok, Le Chat (Mistral), Perplexity, Manus, Cursor, GitHub Copilot, Windsurf e LM Studio. Procure por "conector personalizado" ou "servidor MCP" nas configurações e cole o mesmo link.</p>
 
-      <h2 id="publico">Usar no Claude.ai, no ChatGPT ou no celular</h2>
-      <p>Assistentes que rodam no navegador ou no celular só alcançam um endereço <strong>https público</strong>, e o <code>127.0.0.1</code> só existe no seu computador. Há dois caminhos:</p>
-      <ul>
-        <li><strong>Servidor próprio:</strong> rode o instalador numa VPS com um domínio apontado para ela, defina <code>DOMAIN</code> e <code>PUBLIC_URL</code> no <code>.env</code> e ligue o https automático com <code>docker compose --profile caddy up -d</code>. O conector fica em <code>https://seu-dominio/mcp</code>.</li>
-        <li><strong>Sem servidor:</strong> o plano <a href="index.html#planos">Tudo pronto</a> já entrega o endereço https funcionando.</li>
-      </ul>
+      <h2 id="teste">3. Faça o primeiro pedido</h2>
+      <p>Abra uma conversa nova e peça, por exemplo: <strong>"resume minhas conversas de hoje"</strong> ou <strong>"manda um áudio pra Ana dizendo que chego às 8"</strong>. Nada é enviado sem a sua aprovação.</p>
+      <p>A partir daí, é só perguntar ao próprio assistente: ele conhece todas as ações do conector e explica o resto.</p>
 
-      <h2 id="manual">Instalação manual</h2>
-      <p>Prefere fazer cada passo? Baixe o pacote <a href="baixar/whatsapp-voice-mcp.tar.gz">whatsapp-voice-mcp.tar.gz</a>, extraia, copie <code>.env.example</code> para <code>.env</code>, preencha pelo menos <code>EVOLUTION_API_KEY</code>, <code>POSTGRES_PASSWORD</code>, <code>MCP_AUTH_TOKEN</code> e <code>OWNER_PHONE</code>, e rode <code>docker compose up -d --build</code>. O README dentro do pacote explica cada variável.</p>
-      <p>O código também está no <a href="https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp" rel="noopener">GitHub</a>, com licença MIT.</p>
+      <div class="caixa-github">
+        <p><strong>Código aberto.</strong> O WhatsApp Voice MCP é aberto, com licença MIT. Gostou? Dê uma estrela no GitHub: ajuda muito o projeto.</p>
+        <a class="botao botao-contorno" href="https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp" rel="noopener">★ Dê uma estrela no GitHub</a>
+      </div>
 
-      <h2 id="dia-a-dia">No dia a dia</h2>
-      <p>Dentro de <code>~/whatsapp-voice-mcp</code>:</p>
-      <ul>
-        <li><code>docker compose logs -f mcp</code> mostra o que está acontecendo;</li>
-        <li><code>docker compose down</code> desliga, e <code>docker compose up -d</code> liga de novo;</li>
-        <li>rodar o instalador de novo atualiza para a versão mais nova.</li>
-      </ul>
-      <p>Antes de mandar mensagens em quantidade, leia os cuidados no README (seção "Riscos e boas práticas"): o projeto usa uma API não oficial do WhatsApp.</p>
-
-      <p class="acoes-pagina"><a class="botao botao-contorno" href="index.html">Voltar para o site</a></p>
+      <p class="acoes-pagina"><a class="botao botao-brasa" href="/#planos">Assinar agora</a> <a class="botao botao-contorno" href="/">Voltar para o site</a></p>
     </div>
   </main>
 
   <footer class="rodape">
     <div class="envoltorio">
       <ul class="rodape-links">
-        <li><a href="index.html">Início</a></li>
+        <li><a href="/">Início</a></li>
         <li><a href="termos.html">Termos de uso</a></li>
         <li><a href="privacidade.html">Política de privacidade</a></li>
-        <li><a href="https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp" rel="noopener">GitHub</a></li>
+        <li><a href="https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp" rel="noopener">GitHub ★</a></li>
       </ul>
       <p class="rodape-legal">Projeto independente, sem vínculo com o WhatsApp, a Meta ou qualquer empresa de IA. © 2026 Filipe Molinari.</p>
     </div>

@@ -1,0 +1,82 @@
+/*
+ * Fonte única de links, plano, limites e listas que as seções usam.
+ * É pública (vai para o navegador): nunca coloque segredo aqui.
+ */
+export const LINKS = {
+  assinar: "https://www.asaas.com/c/zabh2fsjx6ns8kdo",
+  // Página que ensina a adicionar o conector no Claude ou no ChatGPT. Só isso.
+  conectar: "/instalar",
+  instalar: "/instalar",
+  // Código aberto: o resto (auto-hospedar, Docker, detalhes) fica no GitHub, nunca na landing.
+  github: "https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp",
+  githubTexto: "Dê uma estrela no GitHub",
+  termos: "/termos.html",
+  privacidade: "/privacidade.html",
+  prisma: "https://prismax.tech/",
+};
+
+export const MARCA = {
+  nome: "WhatsApp Voice MCP",
+  tagline: "Seu WhatsApp, do seu jeito, com a sua voz.",
+  logo: "/brand/logo.svg",
+  wordmark: "/brand/logo-wordmark-light.svg", // para fundo claro
+  wordmarkEscuro: "/brand/logo-wordmark.svg", // para fundo escuro
+};
+
+export const PLANO = {
+  nome: "Tudo pronto",
+  de: "R$ 199",
+  por: "R$ 49,90",
+  periodo: "/mês",
+};
+
+/* Limites do plano Tudo pronto, por mês. Iguais aos de ../config.js e do servidor. */
+export const LIMITES = [
+  { rotulo: "Áudio com a sua voz clonada", valor: "20.000 caracteres", detalhe: "cerca de 20 minutos por mês" },
+  { rotulo: "Respostas do atendente de IA", valor: "500", detalhe: "por mês" },
+  { rotulo: "Imagens geradas", valor: "30", detalhe: "por mês" },
+  { rotulo: "Vídeos curtos gerados", valor: "2", detalhe: "por mês" },
+  { rotulo: "Mensagens enviadas", valor: "200 por dia", detalhe: "até 30 por hora, para proteger o seu número" },
+];
+
+/* Clientes reais. Só nome e nicho: sem logo, depoimento ou número até chegarem autorizados. */
+export const CLIENTES = [
+  { nome: "Ótica Legal", nicho: "Ótica e varejo" },
+  { nome: "Branphi", nicho: "Moda e e-commerce" },
+  { nome: "CliniQ Aura", nicho: "Clínica e saúde" },
+  { nome: "Roma Inside Sales", nicho: "Vendas B2B" },
+  { nome: "Assertiva Food Service", nicho: "Food service e franquias" },
+];
+
+/* Assistentes cuja documentação oficial aceita conector MCP remoto (docs/assistentes.md). */
+export const ASSISTENTES = [
+  { nome: "Claude", icone: "/icons/claude.svg", nota: "todos os planos, inclusive no celular" },
+  { nome: "ChatGPT", icone: null, nota: "Business e Enterprise, no site" },
+  { nome: "Gemini", icone: "/icons/googlegemini.svg", nota: "conta pessoal nos EUA" },
+  { nome: "Grok", icone: null, nota: "todos os planos" },
+  { nome: "Le Chat (Mistral)", icone: "/icons/mistralai.svg", nota: "" },
+  { nome: "Perplexity", icone: "/icons/perplexity.svg", nota: "Pro e Enterprise" },
+  { nome: "Manus", icone: null, nota: "" },
+  { nome: "Cursor", icone: "/icons/cursor.svg", nota: "" },
+  { nome: "GitHub Copilot", icone: "/icons/githubcopilot.svg", nota: "no VS Code" },
+  { nome: "Windsurf", icone: "/icons/windsurf.svg", nota: "" },
+  { nome: "LM Studio", icone: "/icons/lmstudio.svg", nota: "" },
+];
+
+export const INTEGRACOES = [
+  { nome: "WhatsApp", icone: "/icons/whatsapp.svg" },
+  { nome: "ElevenLabs", icone: "/icons/elevenlabs.svg" },
+  { nome: "Fish Audio", icone: "/icons/fishaudio.svg" },
+  { nome: "Kokoro", icone: null },
+  { nome: "Whisper", icone: null },
+  { nome: "OpenRouter", icone: "/icons/openrouter.svg" },
+  { nome: "Google Agenda", icone: "/icons/googlecalendar.svg" },
+  { nome: "ByteDance Seedream", icone: "/icons/bytedance.svg" },
+  { nome: "n8n", icone: "/icons/n8n.svg" },
+  { nome: "Make", icone: "/icons/make.svg" },
+  { nome: "Zapier", icone: "/icons/zapier.svg" },
+  { nome: "Meta", icone: "/icons/meta.svg" },
+  { nome: "Instagram", icone: "/icons/instagram.svg" },
+  { nome: "Facebook", icone: "/icons/facebook.svg" },
+  { nome: "Pix", icone: "/icons/pix.svg" },
+];

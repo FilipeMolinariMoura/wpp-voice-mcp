@@ -6,3 +6,5 @@ node_modules
 
 # Pacote gerado no deploy (scripts/publicar-vps.sh)
 baixar/
+app/node_modules/
+app/dist/

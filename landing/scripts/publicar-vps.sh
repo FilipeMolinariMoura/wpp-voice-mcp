@@ -3,10 +3,8 @@
 #
 #   ./landing/scripts/publicar-vps.sh
 #
-# 1. Gera baixar/whatsapp-voice-mcp.tar.gz com o código do último commit (git archive: só o que
-#    está versionado, então os documentos internos ignorados nunca entram).
-# 2. Envia os arquivos do site e o compose.
-# 3. Constrói e sobe o contêiner na VPS. Os segredos ficam em /opt/wpp-voice-mcp/site/site.env,
+# 1. Envia os arquivos do site (inclusive o código da home em app/) e o compose.
+# 2. Constrói e sobe o contêiner na VPS. Os segredos ficam em /opt/wpp-voice-mcp/site/site.env,
 #    que já precisa existir lá (modelo em landing/.env.example).
 set -euo pipefail
 
@@ -20,18 +18,13 @@ if [ -n "$(git -C "$RAIZ_REPO" status --porcelain -- landing)" ]; then
   exit 1
 fi
 
-mkdir -p "$SITE/baixar"
-git -C "$RAIZ_REPO" archive --format=tar.gz --prefix=whatsapp-voice-mcp/ \
-  -o "$SITE/baixar/whatsapp-voice-mcp.tar.gz" HEAD -- . ':(exclude)landing' ':(exclude)assets/video'
-echo "pacote: $(du -h "$SITE/baixar/whatsapp-voice-mcp.tar.gz" | cut -f1)"
-
 ssh "$HOST" "mkdir -p $DESTINO && test -f $DESTINO/site.env" || {
   echo "Falta $DESTINO/site.env na VPS. Crie a partir de landing/.env.example." >&2
   exit 1
 }
 
 rsync -az --delete \
-  --exclude '.env' --exclude '.env.*' --exclude 'site.env' --exclude 'node_modules' \
+  --exclude '.env' --exclude '.env.*' --exclude 'site.env' --exclude 'node_modules' --exclude 'app/dist' \
   --exclude 'tests' --exclude 'deploy' --exclude '.vercel' --exclude 'docker-compose.yml' \
   "$SITE/" "$HOST:$DESTINO/"
 rsync -az "$SITE/deploy/docker-compose.yml" "$HOST:$DESTINO/docker-compose.yml"

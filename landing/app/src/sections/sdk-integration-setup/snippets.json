@@ -1,0 +1,11 @@
+{
+  "Gemini": "# Gemini · conta pessoal do Google, nos EUA e em inglês, por enquanto\ngemini.google.com > Configurações > Apps conectados\n  > Apps personalizados > Adicionar app personalizado\n\nURL: https://wpp.prismax.tech/mcp/SEU-LINK",
+  "Grok": "# Grok · todos os planos, segundo a documentação\ngrok.com/connectors > Novo conector > Personalizado\n\nURL: https://wpp.prismax.tech/mcp/SEU-LINK",
+  "Le Chat (Mistral)": "# Le Chat · quem é administrador da conta\nInteligência > Conectores > + Adicionar conector\n  > aba Conector MCP personalizado > Conectar\n\nNome: WhatsApp\nURL: https://wpp.prismax.tech/mcp/SEU-LINK",
+  "Perplexity": "# Perplexity · Pro e Enterprise\nPersonalizar > Conectores > Adicionar personalizado\n  > Conector > Adicionar conector MCP > Remoto\n\nNome: WhatsApp\nURL: https://wpp.prismax.tech/mcp/SEU-LINK",
+  "Manus": "# Manus\nConfigurações > Integrações > Servidores MCP personalizados\n  > Adicionar servidor\n\nNome: WhatsApp\nURL: https://wpp.prismax.tech/mcp/SEU-LINK",
+  "Cursor": "# Cursor\nConfigurações de MCP > servidor remoto por URL\n\nURL: https://wpp.prismax.tech/mcp/SEU-LINK",
+  "GitHub Copilot": "# GitHub Copilot · no VS Code\nComando \"MCP: Add Server\" > tipo HTTP\n\nURL: https://wpp.prismax.tech/mcp/SEU-LINK",
+  "Windsurf": "# Windsurf\nCascade > MCP > servidor remoto por URL\n\nURL: https://wpp.prismax.tech/mcp/SEU-LINK",
+  "LM Studio": "# LM Studio\nmcp.json > servidor remoto por URL\n\nURL: https://wpp.prismax.tech/mcp/SEU-LINK"
+}

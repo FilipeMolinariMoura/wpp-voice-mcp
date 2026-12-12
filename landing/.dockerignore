@@ -11,3 +11,5 @@ Dockerfile
 docker-compose.yml
 site.env
 *.env
+app/node_modules
+app/dist

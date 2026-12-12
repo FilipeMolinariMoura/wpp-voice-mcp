@@ -22,6 +22,8 @@ import { tratarAssinar } from "./api/assinar.js";
 import { tratarWebhook } from "./api/asaas-webhook.js";
 
 const RAIZ = resolve(fileURLToPath(new URL(".", import.meta.url)));
+/** Build do app React (a home). Se não existir, o site cai na index.html estática da raiz. */
+const RAIZ_APP = join(RAIZ, "app", "dist");
 
 export const TIPOS = {
   ".html": "text/html; charset=utf-8",
@@ -47,6 +49,7 @@ export const BLOQUEADOS = [
   /^\/scripts\//,
   /^\/node_modules\//,
   /^\/data\//,
+  /^\/app\//,
   /^\/(README\.md|package\.json|vercel\.json|servidor\.mjs|Dockerfile)$/,
 ];
 
@@ -57,7 +60,8 @@ function lerCabecalhos(raiz) {
   const vercel = JSON.parse(readFileSync(join(raiz, "vercel.json"), "utf8"));
   const globais = Object.fromEntries((vercel.headers.find((h) => h.source === "/(.*)")?.headers || []).map((h) => [h.key, h.value]));
   const cache = (caminho) => {
-    if (caminho.startsWith("/assets/") || caminho.startsWith("/baixar/")) return "public, max-age=604800, stale-while-revalidate=86400";
+    if (caminho.startsWith("/_app/")) return "public, max-age=31536000, immutable";
+    if (/^\/(assets|fonts|sections|brand|icons)\//.test(caminho)) return "public, max-age=604800, stale-while-revalidate=86400";
     if (/^\/(css|js)\//.test(caminho)) return "public, max-age=3600, must-revalidate";
     if (caminho === "/config.js") return "public, max-age=300, must-revalidate";
     return "no-cache";
@@ -65,7 +69,7 @@ function lerCabecalhos(raiz) {
   return { globais, cache };
 }
 
-export function criarServidor({ raiz = RAIZ, env = process.env, assinar = tratarAssinar, webhook = tratarWebhook } = {}) {
+export function criarServidor({ raiz = RAIZ, raizApp = RAIZ_APP, env = process.env, assinar = tratarAssinar, webhook = tratarWebhook } = {}) {
   const { globais, cache } = lerCabecalhos(raiz);
   if (env.NOINDEX === "true") globais["X-Robots-Tag"] = "noindex, nofollow";
   const site = (env.SITE_URL || "http://localhost").replace(/\/+$/, "");
@@ -128,11 +132,14 @@ export function criarServidor({ raiz = RAIZ, env = process.env, assinar = tratar
       caminho = ATALHOS[caminho.replace(/\/+$/, "")] || caminho;
       if (BLOQUEADOS.some((r) => r.test(caminho))) return nao(req, res);
       if (caminho.endsWith("/")) caminho += "index.html";
-      const absoluto = normalize(join(raiz, caminho));
-      if (!absoluto.startsWith(raiz + sep)) return nao(req, res);
-      const info = await stat(absoluto).catch(() => null);
-      if (!info?.isFile()) return nao(req, res);
-      return servirArquivo(req, res, absoluto, caminho);
+      // Primeiro o build do app (home e seus arquivos), depois os arquivos estáticos da raiz.
+      for (const base of [raizApp, raiz]) {
+        const absoluto = normalize(join(base, caminho));
+        if (!absoluto.startsWith(base + sep)) return nao(req, res);
+        const info = await stat(absoluto).catch(() => null);
+        if (info?.isFile()) return servirArquivo(req, res, absoluto, caminho);
+      }
+      return nao(req, res);
     } catch (err) {
       if (err?.status === 413) {
         res.writeHead(413);

@@ -13,7 +13,7 @@ window.WVM_CONFIG = {
    *   Enquanto tiver "SEU_CODIGO", o site ignora o link e usa o formulário próprio
    *   (modo avançado, função /api/assinar na Vercel).
    */
-  CHECKOUT_LINK: "https://www.asaas.com/c/SEU_CODIGO",
+  CHECKOUT_LINK: "https://www.asaas.com/c/zabh2fsjx6ns8kdo",
   API_ASSINAR: "/api/assinar",
 
   GITHUB_URL: "https://github.com/FilipeMolinariMoura/whatsapp-voice-mcp",

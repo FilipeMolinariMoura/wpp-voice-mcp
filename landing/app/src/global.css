@@ -1,0 +1,4 @@
+/* Base mínima. Cada seção traz o próprio estilo, isolado com @scope no wrapper dela. */
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fafaf9; -webkit-font-smoothing: antialiased; }
+[class$="-root"] { isolation: isolate; position: relative; }
