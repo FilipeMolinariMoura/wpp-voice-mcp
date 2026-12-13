@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="WhatsApp Voice MCP: seu WhatsApp, do seu jeito, com a sua voz" width="100%">
+  <a href="https://wpp.prismax.tech/assinar"><img src="assets/banner.png" alt="WhatsApp Voice MCP: seu WhatsApp no Claude e no ChatGPT, com a sua voz. R$ 49,90/mês" width="100%"></a>
 </p>
 
 <h1 align="center">WhatsApp Voice MCP</h1>
@@ -46,6 +46,45 @@
 > Funciona muito bem para uso pessoal e atendimento de quem já fala com você, mas existe risco de
 > bloqueio do número se usado para disparo em massa ou spam. Leia
 > [Riscos e boas práticas](#riscos-e-boas-práticas) antes de ligar o envio em massa ou o atendente automático.
+
+---
+
+## Não quer instalar nada? Assine o Tudo pronto
+
+<p align="center">
+  <a href="https://wpp.prismax.tech/assinar"><img src="assets/site-tudo-pronto.png" alt="Site do WhatsApp Voice MCP: assine o plano Tudo pronto por R$ 49,90/mês" width="100%"></a>
+</p>
+
+Rodar o código aberto pede servidor, Docker, Evolution API e chaves de voz. No **Tudo pronto** a gente cuida de tudo
+e você só usa:
+
+1. **Assina** em [wpp.prismax.tech/assinar](https://wpp.prismax.tech/assinar), com Pix, cartão ou boleto.
+2. **Lê o QR Code** com o WhatsApp do celular, como no WhatsApp Web.
+3. **Cola o link do seu conector** no Claude ou no ChatGPT e pede: _"resume minhas conversas de hoje"_.
+
+| Incluso no Tudo pronto | |
+|---|---|
+| WhatsApp conectado e mantido no nosso servidor | ✅ |
+| Sua voz clonada (20.000 caracteres de áudio por mês) | ✅ |
+| Atendente de IA com a base do seu negócio (500 respostas por mês) | ✅ |
+| Imagens (30) e vídeos curtos (2) gerados por mês | ✅ |
+| Limites de envio que protegem o seu número | ✅ |
+| Rascunho antes de enviar: nada sai sem você aprovar | ✅ |
+| Funciona no Claude, ChatGPT, Gemini, Cursor, n8n e outros | ✅ |
+| **Preço de lançamento** | ~~R$ 199~~ **R$ 49,90/mês** |
+| Garantia | 7 dias, reembolso integral |
+| Fidelidade | Nenhuma, cancela quando quiser |
+
+<p align="center">
+  <a href="https://wpp.prismax.tech/assinar"><img alt="Assinar o Tudo pronto por R$ 49,90/mês" src="https://img.shields.io/badge/Assinar%20o%20Tudo%20pronto-R%24%2049%2C90%2Fm%C3%AAs%20%E2%86%92-7C4DFF?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  Gostou do projeto? <a href="https://github.com/FilipeMolinariMoura/wpp-voice-mcp/stargazers">Deixe uma ⭐</a>, ajuda muito.
+  Feito por <a href="https://wpp.prismax.tech/sobre">Filipe Molinari</a> ·
+  <a href="https://www.instagram.com/femmolinari/">Instagram</a> ·
+  <a href="https://www.linkedin.com/in/filipe-molinari-8814b22bb/">LinkedIn</a>
+</p>
 
 ---
 
