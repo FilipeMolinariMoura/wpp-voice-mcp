@@ -200,7 +200,8 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
     const url = new URL(req.url ?? "/", "http://x");
     const path = url.pathname.replace(/\/+$/, "") || "/";
     const origin = req.headers.origin;
-    if (origin && c.corsOrigins.includes(origin)) {
+    // O painel tem o próprio CORS (com cookie); o genérico aqui responderia o pré-voo sem credenciais.
+    if (origin && c.corsOrigins.includes(origin) && !path.startsWith("/api/painel")) {
       res.setHeader("access-control-allow-origin", origin);
       res.setHeader("vary", "origin");
       res.setHeader(

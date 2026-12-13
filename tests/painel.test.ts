@@ -30,6 +30,8 @@ async function start() {
       PROVISIONING_SECRET: "segredo-de-provisionamento-123",
       PANEL_URL: `${PANEL}/painel`,
       PANEL_SECRET: "p".repeat(40),
+      // Igual à produção: o site também está no CORS genérico do /mcp.
+      CORS_ORIGINS: PANEL,
     }),
   );
   const wa = new FakeWhatsApp();
