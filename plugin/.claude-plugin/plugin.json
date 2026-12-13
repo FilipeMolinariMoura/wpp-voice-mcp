@@ -1,0 +1,19 @@
+{
+  "name": "whatsapp-voice",
+  "version": "1.0.0",
+  "description": "Seu WhatsApp no Claude, versão completa: lê e resume conversas, prepara mensagens e áudios com a sua voz clonada (com consentimento), agenda, e envia só depois que você aprovar cada envio. Precisa de assinatura em wpp.prismax.tech. Projeto independente, sem vínculo com o WhatsApp ou a Meta.",
+  "author": {
+    "name": "Filipe Molinari",
+    "url": "https://wpp.prismax.tech"
+  },
+  "homepage": "https://wpp.prismax.tech/conector",
+  "repository": "https://github.com/FilipeMolinariMoura/wpp-voice-mcp",
+  "license": "MIT",
+  "keywords": [
+    "whatsapp",
+    "voz",
+    "mensagens",
+    "agenda"
+  ],
+  "privacyPolicyUrl": "https://wpp.prismax.tech/privacidade"
+}

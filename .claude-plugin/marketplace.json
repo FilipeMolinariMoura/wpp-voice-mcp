@@ -1,0 +1,15 @@
+{
+  "name": "prismax",
+  "owner": { "name": "Filipe Molinari" },
+  "metadata": {
+    "description": "Plugins de Filipe Molinari. A versão completa do WhatsApp Voice MCP, com voz, fica aqui."
+  },
+  "plugins": [
+    {
+      "name": "whatsapp-voice",
+      "source": "./plugin",
+      "description": "Seu WhatsApp no Claude, versão completa: lê e resume conversas, prepara mensagens e áudios com a sua voz e envia só depois que você aprovar. Precisa de assinatura em wpp.prismax.tech.",
+      "category": "productivity"
+    }
+  ]
+}

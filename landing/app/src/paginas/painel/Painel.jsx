@@ -123,7 +123,9 @@ function Entrar({ onEntrou }) {
   });
   const [etapa, setEtapa] = useState("email");
   const [codigo, setCodigo] = useState("");
-  const [erro, setErro] = useState(params.get("erro") === "link" ? "Esse link já foi usado ou venceu. Peça um código novo." : "");
+  const [erro, setErro] = useState(
+    params.get("erro") === "link" ? "Esse link já foi usado ou venceu. Peça um código novo." : "",
+  );
   const [enviando, setEnviando] = useState(false);
   const campoCodigo = useRef(null);
 
@@ -171,7 +173,9 @@ function Entrar({ onEntrou }) {
           <form onSubmit={pedir} noValidate>
             <p className="pn-etapa">Painel do assinante</p>
             <h1>Entre no seu painel</h1>
-            <p className="pn-lead">Use o e-mail da assinatura. Mandamos um código de 6 números, sem senha para lembrar.</p>
+            <p className="pn-lead">
+              Use o e-mail da assinatura. Mandamos um código de 6 números, sem senha para lembrar.
+            </p>
             <label className="pn-campo">
               <span>E-mail</span>
               <input
@@ -278,7 +282,11 @@ function Dashboard({ eu, recarregar }) {
   const estado = ESTADOS[eu.cliente.estado] || ESTADOS.pago;
   const passos = [
     { feito: ativo && conectado, rotulo: "Conectar o WhatsApp", alvo: "whatsapp" },
-    { feito: ativo && (eu.conector.assistentes || []).length > 0, rotulo: "Ligar no seu assistente", alvo: "assistente" },
+    {
+      feito: ativo && (eu.conector.assistentes || []).length > 0,
+      rotulo: "Ligar no seu assistente",
+      alvo: "assistente",
+    },
     { feito: eu.voz.clonada, rotulo: "Clonar a sua voz", alvo: "voz" },
   ];
   const feitos = passos.filter((p) => p.feito).length;
@@ -350,27 +358,24 @@ function CartaoWhatsApp({ eu, recarregar, bloqueado }) {
   const [comemorar, setComemorar] = useState(false);
   const aberto = Boolean(qr || codigo);
 
-  const gerar = useCallback(
-    async (tel) => {
-      setGerando(true);
-      setErro("");
-      try {
-        const r = await api("/whatsapp/conectar", { metodo: "POST", corpo: tel ? { telefone: tel } : {} });
-        if (tel) {
-          setCodigo(r.codigo);
-          setQr(null);
-        } else {
-          setQr(r.qr);
-          setCodigo(null);
-        }
-      } catch (e) {
-        setErro(e.message);
-      } finally {
-        setGerando(false);
+  const gerar = useCallback(async (tel) => {
+    setGerando(true);
+    setErro("");
+    try {
+      const r = await api("/whatsapp/conectar", { metodo: "POST", corpo: tel ? { telefone: tel } : {} });
+      if (tel) {
+        setCodigo(r.codigo);
+        setQr(null);
+      } else {
+        setQr(r.qr);
+        setCodigo(null);
       }
-    },
-    [],
-  );
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setGerando(false);
+    }
+  }, []);
 
   // Enquanto o QR está na tela: confere a conexão a cada 3 s e troca o QR a cada 40 s.
   useEffect(() => {
@@ -418,7 +423,10 @@ function CartaoWhatsApp({ eu, recarregar, bloqueado }) {
           </span>
           <div>
             <b>{comemorar ? "Pronto! WhatsApp conectado." : "WhatsApp conectado"}</b>
-            <p>{eu.cliente.telefone ? `Número ${eu.cliente.telefone}. ` : ""}O assistente lê e prepara as mensagens daqui.</p>
+            <p>
+              {eu.cliente.telefone ? `Número ${eu.cliente.telefone}. ` : ""}O assistente lê e prepara as mensagens
+              daqui.
+            </p>
           </div>
           <button type="button" className="pn-link pn-link-discreto" onClick={desconectar}>
             Desconectar
@@ -429,7 +437,8 @@ function CartaoWhatsApp({ eu, recarregar, bloqueado }) {
       ) : !aberto ? (
         <>
           <p className="pn-texto">
-            Conecte o WhatsApp que você quer usar, do mesmo jeito que no WhatsApp Web. Seu celular continua funcionando normal.
+            Conecte o WhatsApp que você quer usar, do mesmo jeito que no WhatsApp Web. Seu celular continua funcionando
+            normal.
           </p>
           {eu.whatsapp.estado === "desconectado" && eu.cliente.estado !== "pago" && (
             <p className="pn-aviso">O WhatsApp desconectou. Leia o QR Code de novo para voltar a funcionar.</p>
@@ -452,7 +461,13 @@ function CartaoWhatsApp({ eu, recarregar, bloqueado }) {
             >
               <label className="pn-campo">
                 <span>Número do WhatsApp, com DDD</span>
-                <input type="tel" inputMode="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(21) 98888-1234" />
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  value={telefone}
+                  onChange={(e) => setTelefone(e.target.value)}
+                  placeholder="(21) 98888-1234"
+                />
               </label>
               <button type="submit" className="pn-secundario" disabled={gerando}>
                 Gerar código
@@ -479,7 +494,8 @@ function CartaoWhatsApp({ eu, recarregar, bloqueado }) {
           <ol className="pn-qr-passos">
             <li>Abra o WhatsApp no celular.</li>
             <li>
-              Toque em <b>Configurações</b> (iPhone) ou nos <b>⋮</b> (Android) e depois em <b>Dispositivos conectados</b>.
+              Toque em <b>Configurações</b> (iPhone) ou nos <b>⋮</b> (Android) e depois em{" "}
+              <b>Dispositivos conectados</b>.
             </li>
             {qr ? (
               <li>
@@ -487,7 +503,8 @@ function CartaoWhatsApp({ eu, recarregar, bloqueado }) {
               </li>
             ) : (
               <li>
-                Toque em <b>Conectar dispositivo</b>, depois em <b>Conectar com número de telefone</b>, e digite o código.
+                Toque em <b>Conectar dispositivo</b>, depois em <b>Conectar com número de telefone</b>, e digite o
+                código.
               </li>
             )}
             <li>Pronto: esta tela muda sozinha quando conectar.</li>
@@ -521,7 +538,12 @@ function CartaoAssistente({ eu, recarregar }) {
   const [aba, setAba] = useState("claude");
   return (
     <section id="assistente" className={`pn-cartao${ativo ? "" : " pn-travado"}`}>
-      <CabecalhoCartao numero={2} titulo="Ligar no seu assistente" feito={ligados.length > 0} opcional={ativo ? "uma vez só" : undefined} />
+      <CabecalhoCartao
+        numero={2}
+        titulo="Ligar no seu assistente"
+        feito={ligados.length > 0}
+        opcional={ativo ? "uma vez só" : undefined}
+      />
       {!ativo ? (
         <p className="pn-texto">Conecte o WhatsApp primeiro. Depois este passo leva um minuto.</p>
       ) : (
@@ -534,30 +556,63 @@ function CartaoAssistente({ eu, recarregar }) {
           <div className="pn-abas" role="tablist">
             {[
               ["claude", "Claude"],
+              ["code", "Claude Code"],
               ["chatgpt", "ChatGPT"],
               ["outros", "Outros"],
             ].map(([id, rotulo]) => (
-              <button key={id} type="button" role="tab" aria-selected={aba === id} className={aba === id ? "ativa" : ""} onClick={() => setAba(id)}>
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={aba === id}
+                className={aba === id ? "ativa" : ""}
+                onClick={() => setAba(id)}
+              >
                 {rotulo}
               </button>
             ))}
           </div>
           {aba === "claude" && (
+            <>
+              <ol className="pn-instrucoes">
+                <li>
+                  No Claude, abra <b>Personalizar › Conectores</b>.{" "}
+                  <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer">
+                    Abrir no Claude ↗
+                  </a>
+                </li>
+                <li>
+                  Clique em <b>+</b> › <b>Adicionar conector personalizado</b>. Nome: <b>WhatsApp</b>. URL:
+                  <Copiavel valor={MCP_URL} />
+                </li>
+                <li>
+                  Clique em <b>Adicionar</b>, depois em <b>Conectar</b> e em <b>Autorizar</b>. Como você já entrou aqui,
+                  é um clique só.
+                </li>
+                <li>
+                  Numa conversa, ligue o WhatsApp em <b>+</b> › <b>Conectores</b>. Funciona também no app do celular,
+                  inclusive por voz.
+                </li>
+              </ol>
+              <p className="pn-nota">
+                Este é o conector completo, com voz e envios. A versão do diretório do Claude é a essencial, que só lê e
+                prepara respostas.
+              </p>
+            </>
+          )}
+          {aba === "code" && (
             <ol className="pn-instrucoes">
               <li>
-                No Claude, abra <b>Personalizar › Conectores</b>.{" "}
-                <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer">
-                  Abrir no Claude ↗
-                </a>
+                No Claude Code ou no Cowork, adicione o nosso marketplace:
+                <Copiavel valor="/plugin marketplace add FilipeMolinariMoura/wpp-voice-mcp" />
               </li>
               <li>
-                Clique em <b>+</b> › <b>Adicionar conector personalizado</b>. Nome: <b>WhatsApp</b>. URL:
-                <Copiavel valor={MCP_URL} />
+                Instale o plugin com a versão completa, com voz:
+                <Copiavel valor="/plugin install whatsapp-voice@prismax" />
               </li>
               <li>
-                Clique em <b>Adicionar</b>, depois em <b>Conectar</b> e em <b>Autorizar</b>. Como você já entrou aqui, é um clique só.
+                Na primeira vez, o Claude abre a nossa página: clique em <b>Autorizar</b>.
               </li>
-              <li>Numa conversa, ligue o WhatsApp em <b>+</b> › <b>Conectores</b>. Funciona também no app do celular, inclusive por voz.</li>
             </ol>
           )}
           {aba === "chatgpt" && (
@@ -573,7 +628,8 @@ function CartaoAssistente({ eu, recarregar }) {
                 <Copiavel valor={MCP_URL} />
               </li>
               <li>
-                Na autenticação, escolha <b>OAuth</b>, sem preencher nada. Crie, instale e clique em <b>Autorizar</b> na nossa página.
+                Na autenticação, escolha <b>OAuth</b>, sem preencher nada. Crie, instale e clique em <b>Autorizar</b> na
+                nossa página.
               </li>
               <li>A OpenAI libera conector personalizado nos planos Business, Enterprise e Edu.</li>
             </ol>
@@ -592,7 +648,12 @@ function LinkPessoal({ eu, recarregar }) {
   useEffect(() => setLink(eu.conector.link), [eu.conector.link]);
 
   async function novo() {
-    if (!confirm("Gerar um link novo? O link atual para de funcionar e os assistentes já ligados precisam ser conectados de novo.")) return;
+    if (
+      !confirm(
+        "Gerar um link novo? O link atual para de funcionar e os assistentes já ligados precisam ser conectados de novo.",
+      )
+    )
+      return;
     try {
       const r = await api("/link/novo", { metodo: "POST", corpo: {} });
       setLink(r.link);
@@ -606,7 +667,8 @@ function LinkPessoal({ eu, recarregar }) {
   return (
     <div className="pn-instrucoes-solto">
       <p className="pn-texto">
-        Para Cursor, VS Code, Windsurf e outros assistentes com MCP: use o seu link pessoal. <b>Ele é como uma senha</b>: não compartilhe.
+        Para Cursor, VS Code, Windsurf e outros assistentes com MCP: use o seu link pessoal. <b>Ele é como uma senha</b>
+        : não compartilhe.
       </p>
       {link ? (
         <Copiavel valor={link} oculto={!mostrar} onMostrar={() => setMostrar(true)} />
@@ -638,7 +700,9 @@ function CartaoVoz({ eu, recarregar }) {
     <section id="voz" className={`pn-cartao${ativo ? "" : " pn-travado"}`}>
       <CabecalhoCartao numero={3} titulo="Sua voz" feito={eu.voz.clonada} />
       {!ativo ? (
-        <p className="pn-texto">Conecte o WhatsApp primeiro. Depois você grava 1 minuto e os áudios saem com a sua voz.</p>
+        <p className="pn-texto">
+          Conecte o WhatsApp primeiro. Depois você grava 1 minuto e os áudios saem com a sua voz.
+        </p>
       ) : eu.voz.clonada && !refazer ? (
         <TesteDeVoz eu={eu} onRefazer={() => setRefazer(true)} />
       ) : (
@@ -669,8 +733,13 @@ function Gravador({ onPronto, onCancelar }) {
   async function comecar() {
     setErro("");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-      const tipo = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find((t) => window.MediaRecorder?.isTypeSupported?.(t)) || "";
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true },
+      });
+      const tipo =
+        ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find((t) =>
+          window.MediaRecorder?.isTypeSupported?.(t),
+        ) || "";
       const rec = new MediaRecorder(stream, tipo ? { mimeType: tipo } : undefined);
       const partes = [];
       rec.ondataavailable = (e) => e.data.size && partes.push(e.data);
@@ -750,7 +819,8 @@ function Gravador({ onPronto, onCancelar }) {
       {fase === "inicio" && (
         <>
           <p className="pn-texto">
-            Grave cerca de <b>1 minuto</b> lendo o texto abaixo, num lugar silencioso. Os áudios que o assistente mandar vão sair com a sua voz.
+            Grave cerca de <b>1 minuto</b> lendo o texto abaixo, num lugar silencioso. Os áudios que o assistente mandar
+            vão sair com a sua voz.
           </p>
           <blockquote className="pn-roteiro">{ROTEIRO}</blockquote>
           <div className="pn-acoes">
@@ -793,14 +863,23 @@ function Gravador({ onPronto, onCancelar }) {
           <p className="pn-texto">Ouça antes de enviar. Se tiver barulho ou música ao fundo, grave de novo.</p>
           <audio className="pn-player" controls src={audio.url} />
           <label className="pn-consentimento">
-            <input type="checkbox" checked={consentimento} onChange={(e) => (setConsentimento(e.target.checked), setErro(""))} />
+            <input
+              type="checkbox"
+              checked={consentimento}
+              onChange={(e) => (setConsentimento(e.target.checked), setErro(""))}
+            />
             <span>Esta é a minha própria voz e eu autorizo a clonagem para os meus áudios no WhatsApp Voice MCP.</span>
           </label>
           <div className="pn-acoes">
             <BotaoMetal tamanho="md" onClick={enviar} desabilitado={fase === "enviando"}>
               {fase === "enviando" ? "Clonando a sua voz…" : "Clonar minha voz"}
             </BotaoMetal>
-            <button type="button" className="pn-link" onClick={() => (setAudio(null), setFase("inicio"))} disabled={fase === "enviando"}>
+            <button
+              type="button"
+              className="pn-link"
+              onClick={() => (setAudio(null), setFase("inicio"))}
+              disabled={fase === "enviando"}
+            >
               Gravar de novo
             </button>
           </div>
@@ -846,7 +925,10 @@ function TesteDeVoz({ eu, onRefazer }) {
         </span>
         <div>
           <b>Sua voz está clonada</b>
-          <p>{eu.voz.desde ? `Desde ${new Date(eu.voz.desde).toLocaleDateString("pt-BR")}. ` : ""}Os áudios do assistente saem com ela.</p>
+          <p>
+            {eu.voz.desde ? `Desde ${new Date(eu.voz.desde).toLocaleDateString("pt-BR")}. ` : ""}Os áudios do assistente
+            saem com ela.
+          </p>
         </div>
         <button type="button" className="pn-link pn-link-discreto" onClick={onRefazer}>
           Regravar
@@ -928,7 +1010,12 @@ function CartaoAgenda({ ics }) {
       <h2>Sua agenda</h2>
       <p className="pn-texto">Os compromissos que o assistente marca aparecem no seu calendário.</p>
       <div className="pn-agenda-botoes">
-        <a className="pn-secundario" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`} target="_blank" rel="noopener noreferrer">
+        <a
+          className="pn-secundario"
+          href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Google Agenda
         </a>
         <a className="pn-secundario" href={webcal}>
@@ -1071,7 +1158,16 @@ const formatarTempo = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
 
 function Check() {
   return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M5 12.5 10 17.5 19 7" />
     </svg>
   );
@@ -1079,7 +1175,16 @@ function Check() {
 
 function Microfone() {
   return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <rect x="9" y="3" width="6" height="11" rx="3" />
       <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
     </svg>

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "whatsapp-voice": {
+      "type": "http",
+      "url": "https://mcp.prismax.tech/mcp"
+    }
+  }
+}

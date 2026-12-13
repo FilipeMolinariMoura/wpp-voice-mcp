@@ -48,13 +48,23 @@
       <p>Quem prefere rodar no próprio servidor pode usar a versão de <a href="https://github.com/FilipeMolinariMoura/wpp-voice-mcp" rel="noopener">código aberto</a>, com licença MIT.</p>
 
       <h2 id="conectar">2. Conectar no Claude</h2>
+      <p>São duas versões, com a mesma assinatura e o mesmo login:</p>
+      <ul>
+        <li><strong>Completa, com voz</strong> (a que recomendamos): tudo desta página, inclusive áudios com a sua voz e envios que você aprova.
+          <ul>
+            <li>No Claude (site, computador ou celular): <strong>Personalizar</strong> &gt; <strong>Conectores</strong> &gt; <strong>Adicionar conector personalizado</strong>, com a URL <code>https://mcp.prismax.tech/mcp</code>.</li>
+            <li>No Claude Code ou no Cowork, pelo nosso plugin no GitHub: <code>/plugin marketplace add FilipeMolinariMoura/wpp-voice-mcp</code> e depois <code>/plugin install whatsapp-voice@prismax</code>.</li>
+          </ul>
+        </li>
+        <li><strong>Essencial</strong>: só lê, resume e prepara respostas, e você envia pelo seu WhatsApp, num link com o texto pronto. Não tem voz nem envio pelo assistente. É a versão enviada ao diretório de conectores do Claude, com o nome <strong>WhatsApp Inbox Assistant</strong>. URL: <code>https://mcp.prismax.tech/essencial/mcp</code>. <a href="/inbox">Detalhes em inglês</a>.</li>
+      </ul>
+      <p>Depois de adicionar:</p>
       <ol>
-        <li>No Claude, abra <strong>Personalizar</strong> &gt; <strong>Conectores</strong> e procure por <strong>WhatsApp Voice MCP</strong>.</li>
         <li>Clique em <strong>Conectar</strong>. Abre uma página nossa: entre com o e-mail da assinatura e digite o código de 6 dígitos que chega nele. Se você já entrou no painel neste navegador, nem precisa do código.</li>
         <li>Clique em <strong>Autorizar</strong>. Você volta para o Claude já conectado.</li>
       </ol>
       <p>O Claude recebe uma autorização própria, que vale por uma hora e se renova sozinha. Se você gerar um link pessoal novo no painel, todas as autorizações antigas deixam de valer. Para desconectar, use o botão de desconectar na mesma tela de conectores.</p>
-      <p>Não achou na lista? Use <strong>Adicionar conector personalizado</strong> com a URL <code>https://mcp.prismax.tech/mcp</code> e siga os mesmos passos. Para outros assistentes, o seu link pessoal fica no painel. O passo a passo está em <a href="/instalar">Como conectar</a>.</p>
+      <p>Para outros assistentes, o seu link pessoal fica no painel. O passo a passo está em <a href="/instalar">Como conectar</a>.</p>
 
       <h2 id="exemplos">3. Exemplos de pedidos</h2>
       <ul>
@@ -108,7 +118,7 @@
 
       <h2 id="english">In English</h2>
       <p><strong>WhatsApp Voice MCP</strong> connects your own WhatsApp number to Claude. Claude can read and summarize your chats, draft replies in your writing style, send voice notes in your cloned voice, schedule messages and manage a simple calendar. Every send is a draft first and goes out only after you approve it. Sending is limited to 30 messages per hour and 200 per day.</p>
-      <p><strong>Connect:</strong> subscribe at <a href="/#planos">wpp.prismax.tech</a>, link your WhatsApp with a QR code and you receive your personal connector link on WhatsApp. In Claude, open Customize &gt; Connectors, find WhatsApp Voice MCP, click Connect and paste that link on our authorization page (OAuth 2.1 with PKCE). Access tokens last one hour and refresh automatically; changing your connector link revokes every earlier authorization.</p>
+      <p><strong>Connect:</strong> subscribe at <a href="/#planos">wpp.prismax.tech</a>, link your WhatsApp with a QR code in your dashboard. In Claude, add a custom connector with <code>https://mcp.prismax.tech/mcp</code> (or, in Claude Code and Cowork, run <code>/plugin marketplace add FilipeMolinariMoura/wpp-voice-mcp</code> and <code>/plugin install whatsapp-voice@prismax</code>), click Connect and sign in with your subscription e-mail on our authorization page (OAuth 2.1 with PKCE). A read-only edition without voice or sending, WhatsApp Inbox Assistant, is described at <a href="/inbox">wpp.prismax.tech/inbox</a>. Access tokens last one hour and refresh automatically; changing your connector link revokes every earlier authorization.</p>
       <p><strong>Data:</strong> your WhatsApp session and cached messages (up to 30 days) are stored on our server in Brazil, only to run the service. We do not sell data or use your chats for advertising or model training, and we delete everything within 30 days of cancellation. The connection to WhatsApp is not Meta's official API, so there is a risk of the number being restricted under heavy or unsolicited use. Support: Instagram <a href="https://www.instagram.com/femmolinari/" target="_blank" rel="noopener noreferrer">@femmolinari</a> or <a href="https://github.com/FilipeMolinariMoura/wpp-voice-mcp/issues" rel="noopener">GitHub issues</a>.</p>
 
       <p class="acoes-pagina"><a class="botao botao-brasa" href="/#planos">Assinar agora</a> <a class="botao botao-contorno" href="/">Voltar para o site</a></p>

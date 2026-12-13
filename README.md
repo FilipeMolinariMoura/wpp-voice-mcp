@@ -60,7 +60,16 @@ e você só usa:
 
 1. **Assina** em [wpp.prismax.tech/assinar](https://wpp.prismax.tech/assinar), com Pix, cartão ou boleto.
 2. **Lê o QR Code** com o WhatsApp do celular, como no WhatsApp Web.
-3. **Cola o link do seu conector** no Claude ou no ChatGPT e pede: _"resume minhas conversas de hoje"_.
+3. **Liga no seu assistente** e pede: _"resume minhas conversas de hoje"_.
+   - **Claude (site, computador, celular):** adicione um conector personalizado com `https://mcp.prismax.tech/mcp` e entre com o e-mail da assinatura.
+   - **Claude Code ou Cowork:** instale o plugin deste repositório, com a versão completa (com voz):
+
+     ```
+     /plugin marketplace add FilipeMolinariMoura/wpp-voice-mcp
+     /plugin install whatsapp-voice@prismax
+     ```
+
+   - **Diretório do Claude:** a versão essencial (_WhatsApp Inbox Assistant_), que só lê e prepara respostas, sem voz nem envio. Detalhes em [wpp.prismax.tech/inbox](https://wpp.prismax.tech/inbox).
 
 | Incluso no Tudo pronto | |
 |---|---|
