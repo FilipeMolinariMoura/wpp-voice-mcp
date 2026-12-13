@@ -640,7 +640,16 @@ function renderPage(o: {
   const cancelar = form(
     `<button type="submit" name="acao" value="cancelar" class="sec" formnovalidate>Cancelar</button>`,
   );
-  const permissoes = `<ul class="ok">
+  // Edição essencial (diretório do Claude): só lê e prepara; quem envia é a própria pessoa.
+  const essencial = /\/essencial\/mcp\/?$/.test(o.params?.get("resource") ?? "");
+  const produto = essencial ? "WhatsApp Inbox Assistant" : "WhatsApp Voice MCP";
+  const permissoes = essencial
+    ? `<ul class="ok">
+        <li>Ler e resumir as suas conversas</li>
+        <li>Preparar respostas no seu jeito de escrever</li>
+        <li>Nunca envia nada: quem envia é você, no WhatsApp</li>
+      </ul>`
+    : `<ul class="ok">
         <li>Ler e resumir as suas conversas</li>
         <li>Preparar mensagens e áudios com a sua voz</li>
         <li>Enviar só depois que você aprovar cada envio</li>
@@ -671,7 +680,7 @@ function renderPage(o: {
       .map((x) => esc(x!))
       .join(" · ");
     corpo = `<h1>Conectar seu WhatsApp</h1>
-      <p class="lead"><b>${cliente}</b> quer acessar o seu WhatsApp Voice MCP.</p>
+      <p class="lead"><b>${cliente}</b> quer acessar o seu ${produto}.</p>
       ${permissoes}
       <div class="conta"><span class="bola">✓</span><div><small>Conectando a conta</small><b>${quem || "sua assinatura"}</b></div></div>
       ${o.erro ? `<p class="erro" role="alert">${esc(o.erro)}</p>` : ""}
@@ -680,7 +689,7 @@ function renderPage(o: {
       ${o.emailLogin ? `<details class="alt"><summary>Não é você? Entrar com outro e-mail</summary>${form(`<label for="email">Seu e-mail de assinante</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="voce@email.com"><button type="submit" name="acao" value="codigo">Receber código</button>`)}</details>` : ""}`;
   } else if (o.emailLogin) {
     corpo = `<h1>Conectar seu WhatsApp</h1>
-      <p class="lead"><b>${cliente}</b> quer acessar o seu WhatsApp Voice MCP.</p>
+      <p class="lead"><b>${cliente}</b> quer acessar o seu ${produto}.</p>
       ${permissoes}
       ${o.erro ? `<p class="erro" role="alert">${esc(o.erro)}</p>` : ""}
       ${form(`<label for="email">Seu e-mail de assinante</label>
@@ -693,7 +702,7 @@ function renderPage(o: {
       <p class="dica">Ainda não assina? <a href="https://wpp.prismax.tech/assinar" target="_blank" rel="noopener">Conheça o plano Tudo pronto</a>.</p>`;
   } else {
     corpo = `<h1>Conectar seu WhatsApp</h1>
-      <p class="lead"><b>${cliente}</b> quer acessar o seu WhatsApp Voice MCP.</p>
+      <p class="lead"><b>${cliente}</b> quer acessar o seu ${produto}.</p>
       ${permissoes}
       ${o.erro ? `<p class="erro" role="alert">${esc(o.erro)}</p>` : ""}
       ${chaveForm(true)}
@@ -701,7 +710,7 @@ function renderPage(o: {
   }
 
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Conectar · WhatsApp Voice MCP</title><meta name="robots" content="noindex">
+<title>Conectar · ${produto}</title><meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:28px 18px;color:#24212e;font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#ece4ff 0%,transparent 60%),radial-gradient(700px 400px at -10% 110%,#f1ecff 0%,transparent 60%),#fafaf9}

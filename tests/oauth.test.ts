@@ -140,6 +140,14 @@ describe("OAuth do conector", () => {
     expect(r.headers.get("www-authenticate")).toBe(
       'Bearer resource_metadata="https://mcp.ex.com/.well-known/oauth-protected-resource/essencial/mcp"',
     );
+    const page = await (
+      await fetch(
+        `${base}/oauth/authorize?${form({ response_type: "code", client_id: ((await (await fetch(`${base}/oauth/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ client_name: "Claude", redirect_uris: [REDIRECT] }) })).json()) as { client_id: string }).client_id, redirect_uri: REDIRECT, state: "s", code_challenge: pkce().challenge, code_challenge_method: "S256", resource: "https://mcp.ex.com/essencial/mcp" })}`,
+      )
+    ).text();
+    expect(page).toContain("WhatsApp Inbox Assistant");
+    expect(page).toContain("Nunca envia nada");
+    expect(page).not.toContain("áudios com a sua voz");
     const { post, client_id, verifier } = await login(base, TOKEN);
     const code = new URL(post.headers.get("location")!).searchParams.get("code")!;
     const t = (await (await exchange(base, client_id, code, verifier)).json()) as { access_token: string };
