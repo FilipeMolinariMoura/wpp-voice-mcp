@@ -45,22 +45,22 @@ export default function App() {
       <div className="revenueos-for-subscription-root"><RevenueosForSubscription /></div>
       <FaixaGarantias />
       <div className="trusted-by-app-publishers-root"><TrustedByAppPublishers /></div>
-      <div className="built-for-every-team-root"><BuiltForEveryTeam /></div>
+      <div className="agent-workspace-root"><AgentWorkspace /></div>
       <div className="the-sdk-and-backend-that-root"><TheSdkAndBackendThat /></div>
-      <div className="em-escala-root"><marcaAtScale /></div>
+      <div className="more-ways-to-grow-root"><MoreWaysToGrow /></div>
       <FaixaAssinar titulo="Comece hoje, sem instalar nada." texto="Assine, leia o QR Code com o celular e cole o link no Claude ou no ChatGPT. Em poucos minutos o seu assistente já lê e responde o seu WhatsApp." />
-      <div className="build-and-test-your-purchase-root"><BuildAndTestYourPurchase /></div>
-      <div className="pricing-call-to-action-root"><PricingCallToAction /></div>
       <div className="see-revenue-in-real-time-root"><SeeRevenueInRealTime /></div>
+      <div className="pricing-call-to-action-root"><PricingCallToAction /></div>
+      <div className="em-escala-root"><marcaAtScale /></div>
+      <div className="build-and-test-your-purchase-root"><BuildAndTestYourPurchase /></div>
       <div className="glam-ai-testimonial-root"><GlamAiTestimonial /></div>
       <div className="user-acquisition-root"><UserAcquisition /></div>
       <FaixaAssinar titulo="Seu atendimento não para às 18h." texto="Atendente de IA, voz clonada e agenda no mesmo plano. Você aprova o que sai e assume a conversa quando quiser." />
-      <div className="more-ways-to-grow-root"><MoreWaysToGrow /></div>
-      <div className="agent-workspace-root"><AgentWorkspace /></div>
       <div className="sdk-integration-setup-root"><SdkIntegrationSetup /></div>
       <div className="reliability-and-compliance-root"><ReliabilityAndCompliance /></div>
       <FaixaAssinar titulo="Seu número protegido, do primeiro dia." texto="Limite de envios, rascunho antes de mandar e dados separados por cliente. Tudo pronto por um preço de lançamento." />
       <div className="integrations-root"><Integrations /></div>
+      <div className="built-for-every-team-root"><BuiltForEveryTeam /></div>
       <QuemFaz />
       <Duvidas />
       <div className="revenueos-closing-call-to-root"><RevenueosClosingCallTo /></div>

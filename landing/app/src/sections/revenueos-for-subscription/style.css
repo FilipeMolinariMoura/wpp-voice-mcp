@@ -2084,8 +2084,12 @@
       display: flex;
       margin-left: auto;
     }
-    .accounts > a:not(.primary) {
+    .accounts > a.button {
       display: none;
+    }
+    .accounts > .github-link {
+      opacity: 0.85;
+      margin-right: 4px;
     }
     .mobile-menu {
       display: block;
@@ -2581,5 +2585,59 @@
   }
   .bm-nav {
     margin-left: 4px;
+  }
+
+  /* Selo "Novo" do hero: pílula clara com borda em degradê e etiqueta roxa do botão do Prisma. */
+  .announcement {
+    height: 36px;
+    gap: 10px;
+    padding: 4px 14px 4px 4px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: #2b1d5c;
+    font-weight: 500;
+    background:
+      linear-gradient(#fff, #fff) padding-box,
+      linear-gradient(120deg, #cdb9ff, #f3eeff 45%, #b99cff) border-box;
+    box-shadow: 0 1px 2px #17141f0d, 0 10px 28px -14px #6524ce59;
+  }
+  .announcement > span {
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: #fff;
+    background: linear-gradient(180deg, #945cec, #6524ce);
+    box-shadow: inset 0 1px 0 #ffffff47, 0 2px 6px -2px #6524ce99;
+  }
+  .announcement > i {
+    color: #7c54ff;
+    font-size: 18px;
+    line-height: 1;
+  }
+  .announcement:after {
+    border-radius: 999px;
+  }
+  .announcement:hover {
+    border-color: transparent;
+    box-shadow: 0 1px 2px #17141f0d, 0 14px 32px -14px #6524ce80;
+  }
+
+  /* CTAs do hero lado a lado no desktop: o secundário vira pílula discreta da mesma altura. */
+  .hero-actions {
+    align-items: center;
+  }
+  .hero-actions .button {
+    height: 48px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font-size: 15px;
+  }
+  @media (min-width: 901px) {
+    .intro-right {
+      min-width: 480px;
+    }
   }
 }
