@@ -1,4 +1,5 @@
-// "Conectar no Claude / no ChatGPT": título grande, um celular com o conector em uso no Claude e dois botões.
+// "Conectar no Claude / no ChatGPT": título no padrão da landing, um celular com o conector em uso no Claude e
+// uma opção para cada assistente.
 // Enquanto o conector não está nos diretórios oficiais do Claude e do ChatGPT, cada botão abre o passo a passo
 // para adicionar como conector personalizado (por URL). Passos conferidos nas docs oficiais em 13/12/2026:
 //   Claude:  claude.com/docs/connectors/custom/add-unlisted
@@ -14,6 +15,7 @@ const LINK_PROPRIO = "https://SEU_DOMINIO/mcp/SEU-TOKEN";
 const IAS = {
   claude: {
     nome: "Claude",
+    resumo: "Em todos os planos, também no app do celular",
     abrir: { href: "https://claude.ai/customize/connectors", texto: "Abrir o Claude" },
     passos: [
       <>No Claude, no site ou no app do computador, abra <b>Personalizar</b> › <b>Conectores</b>.</>,
@@ -30,6 +32,7 @@ const IAS = {
   },
   chatgpt: {
     nome: "ChatGPT",
+    resumo: "Planos Business, Enterprise e Edu, no navegador",
     abrir: { href: "https://chatgpt.com/plugins", texto: "Abrir o ChatGPT" },
     passos: [
       <>No navegador do computador, abra <b>chatgpt.com/plugins</b>. Pelo app do celular ainda não dá para adicionar.</>,
@@ -58,15 +61,6 @@ const LogoOpenAI = (p) => <Marca d={P_OPENAI} {...p} />;
 const LogoWhatsApp = (p) => <Marca d={P_WHATSAPP} {...p} />;
 const LOGO = { claude: LogoClaude, chatgpt: LogoOpenAI };
 
-function Interrogacao() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-      <circle cx="12" cy="12" r="9.6" />
-      <path d="M9.4 9.3a2.7 2.7 0 1 1 3.8 2.5c-.7.3-1.2.9-1.2 1.7v.4" strokeLinecap="round" />
-      <circle cx="12" cy="16.9" r=".95" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
 function Fechar() {
   return (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
@@ -190,7 +184,7 @@ function Guia({ ia, setIa, fechar }) {
     <div className={"ci-guia " + ia}>
       <span className="ci-alca" aria-hidden="true" />
       <div className="ci-guia-topo">
-        <span className={"ci-tile " + ia}><Logo /></span>
+        <span className="ci-tile"><Logo className={ia} /></span>
         <div className="ci-guia-titulos">
           <h2 id="ci-guia-titulo">Conectar no {dados.nome}</h2>
           <p>Leva um minuto. Até entrarmos no diretório oficial do {dados.nome}, a conexão é feita com o seu link.</p>
@@ -203,7 +197,7 @@ function Guia({ ia, setIa, fechar }) {
           const L = LOGO[chave];
           return (
             <button key={chave} type="button" role="tab" aria-selected={ia === chave} onClick={() => setIa(chave)}>
-              <span className={"ci-aba-logo " + chave}><L /></span> {v.nome}
+              <L className={"ci-aba-logo " + chave} /> {v.nome}
             </button>
           );
         })}
@@ -238,7 +232,7 @@ function Guia({ ia, setIa, fechar }) {
       <div className="ci-guia-acoes">
         {origem === 0 ? <BotaoMetal href={LINKS.assinar} tamanho="md">Assinar e receber meu link <Seta /></BotaoMetal> : null}
         <a className={"ci-abrir " + ia} href={dados.abrir.href} target="_blank" rel="noopener">
-          <Logo className="ci-abrir-logo" /> {dados.abrir.texto} <span aria-hidden="true">↗</span>
+          <Logo className={"ci-abrir-logo " + ia} /> {dados.abrir.texto} <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
@@ -256,10 +250,21 @@ export default function App() {
   useEffect(() => {
     const el = figura.current;
     if (!el) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) { setLigado(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setLigado(true); io.disconnect(); } }, { threshold: 0, rootMargin: "0px 0px -15% 0px" });
-    io.observe(el);
-    return () => io.disconnect();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setLigado(true); return; }
+    // Confere a posição na rolagem: funciona igual em página e em iframe.
+    let quadro = 0;
+    const parar = () => { cancelAnimationFrame(quadro); removeEventListener("scroll", conferir); removeEventListener("resize", conferir); };
+    function conferir() {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        if (r.top < innerHeight * 0.85 && r.bottom > 0) { setLigado(true); parar(); }
+      });
+    }
+    addEventListener("scroll", conferir, { passive: true });
+    addEventListener("resize", conferir);
+    conferir();
+    return parar;
   }, []);
 
   const abrir = (qual) => {
@@ -272,33 +277,44 @@ export default function App() {
 
   return (
     <section id="conectar" aria-labelledby="ci-titulo">
-      <header className="ci-cabeca">
-        <h2 id="ci-titulo">
-          Seu WhatsApp com <span className="ci-destaque">a sua voz</span>{" "}
-          <span className="ci-l2">
-            no
+      <div className="ci-grade">
+        <div className="ci-texto">
+          <p className="ci-etiqueta">Claude e ChatGPT</p>
+          <h2 id="ci-titulo">
+            Seu WhatsApp com <span className="ci-gradiente">a sua voz</span>
+            <br className="ci-quebra" /> no Claude e no ChatGPT{" "}
             <span className="ci-selos" aria-hidden="true">
-              <span className="ci-selo chatgpt"><LogoOpenAI /></span>
-              <span className="ci-selo claude"><LogoClaude /></span>
+              <span className="ci-selo"><LogoClaude className="claude" /></span>
+              <span className="ci-selo"><LogoOpenAI /></span>
             </span>
-            Claude e ChatGPT
-          </span>
-        </h2>
-        <button type="button" className="ci-como" onClick={() => abrir(ia)} aria-haspopup="dialog">
-          <Interrogacao /> Como conectar?
-        </button>
-      </header>
+          </h2>
+          <p className="ci-sub">Cole o link do seu conector uma vez e peça numa conversa: o assistente lê, resume e responde com a sua voz.</p>
 
-      <div className="ci-palco" ref={figura}>
-        <Celular ligado={ligado} />
-        <div className="ci-botoes">
-          <button type="button" className="ci-botao claude" onClick={() => abrir("claude")} aria-haspopup="dialog">
-            <LogoClaude className="ci-botao-logo" /> Conectar no Claude
-          </button>
-          <button type="button" className="ci-botao chatgpt" onClick={() => abrir("chatgpt")} aria-haspopup="dialog">
-            <LogoOpenAI className="ci-botao-logo" /> Conectar no ChatGPT
-          </button>
+          <div className="ci-opcoes">
+            {Object.entries(IAS).map(([chave, v]) => {
+              const L = LOGO[chave];
+              return (
+                <button key={chave} type="button" className={"ci-opcao " + chave} onClick={() => abrir(chave)} aria-haspopup="dialog">
+                  <span className="ci-opcao-logo"><L className={chave} /></span>
+                  <span className="ci-opcao-texto">
+                    <b>Conectar no {v.nome}</b>
+                    <small>{v.resumo}</small>
+                  </span>
+                  <span className="ci-opcao-seta" aria-hidden="true">›</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="ci-acoes">
+            <BotaoMetal href={LINKS.assinar} tamanho="md">Assinar e receber meu link <Seta /></BotaoMetal>
+            <button type="button" className="ci-secundario" onClick={() => abrir(ia)} aria-haspopup="dialog">Como conectar?</button>
+          </div>
           <p className="ci-rodape">O link chega depois de assinar o plano {PLANO.nome}, por {PLANO.por}{PLANO.periodo}. Ou suba no seu servidor com o código aberto.</p>
+        </div>
+
+        <div className="ci-vitrine" ref={figura}>
+          <Celular ligado={ligado} />
         </div>
       </div>
 
