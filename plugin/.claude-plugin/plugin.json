@@ -9,11 +9,6 @@
   "homepage": "https://wpp.prismax.tech/conector",
   "repository": "https://github.com/FilipeMolinariMoura/wpp-voice-mcp",
   "license": "MIT",
-  "keywords": [
-    "whatsapp",
-    "voz",
-    "mensagens",
-    "agenda"
-  ],
+  "keywords": ["whatsapp", "voz", "mensagens", "agenda"],
   "privacyPolicyUrl": "https://wpp.prismax.tech/privacidade"
 }
