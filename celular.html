@@ -6,5 +6,5 @@
 const q=new URLSearchParams(location.search),f=document.getElementById('f');if(q.get('alt'))f.style.height=q.get('alt')+'px';
 f.addEventListener('load',()=>{let n=0;const t=setInterval(()=>{const d=f.contentDocument,s=d&&d.getElementById('conectar');if(!s&&++n<80)return;clearInterval(t);if(!s)return;
 d.documentElement.style.scrollBehavior='auto';f.contentWindow.scrollTo(0,s.getBoundingClientRect().top+f.contentWindow.scrollY+(q.get('desce')?+q.get('desce'):0));
-const a=q.get('abrir');if(a)setTimeout(()=>d.querySelector('.ci-botao.'+a).click(),600);},150)});
+const a=q.get('abrir');if(a)setTimeout(()=>d.querySelector('.ci-opcao.'+a).click(),600);},150)});
 </script></html>

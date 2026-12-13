@@ -5,5 +5,7 @@
 const q=new URLSearchParams(location.search),f=document.getElementById('f');if(q.get('alt'))f.style.height=q.get('alt')+'px';
 f.addEventListener('load',()=>{let n=0;const t=setInterval(()=>{const d=f.contentDocument,s=d&&d.getElementById('conectar');if(!s&&++n<80)return;clearInterval(t);if(!s)return;
 d.documentElement.style.scrollBehavior='auto';f.contentWindow.scrollTo(0,s.getBoundingClientRect().top+f.contentWindow.scrollY+(q.get('desce')?+q.get('desce'):0));
-const a=q.get('abrir');if(a)setTimeout(()=>d.querySelector('.ci-botao.'+a).click(),600);},150)});
+const a=q.get('abrir');if(a)setTimeout(()=>d.querySelector('.ci-opcao.'+a).click(),600);},150)});
+if(q.get('dbg'))setInterval(()=>{const d=f.contentDocument;if(!d)return;const fg=d.querySelector('.ci-figura'),p=d.querySelector('.ci-passo'),c=d.querySelector('.ci-conversa');let o=document.getElementById('dbg');if(!o){o=document.createElement('pre');o.id='dbg';o.style.cssText='position:fixed;left:0;bottom:0;z-index:9;background:#ff0;color:#000;font:14px monospace;margin:0;padding:6px;max-width:100%;white-space:pre-wrap';document.body.appendChild(o)}
+const r=p&&p.getBoundingClientRect(),rc=c&&c.getBoundingClientRect();o.textContent='fig:'+(fg&&fg.className)+' | passo op:'+(p&&getComputedStyle(p).opacity)+' rect:'+(r&&[r.top|0,r.height|0])+' | conversa:'+(rc&&[rc.top|0,rc.height|0])+' sh:'+(c&&c.scrollHeight)+' n:'+d.querySelectorAll('.ci-passo').length},1000);
 </script></html>
