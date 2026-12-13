@@ -1,0 +1,12 @@
+<svg width="709.821" height="713.186" viewBox="-8 -8 709.821 713.186" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path filter="url(#glow)" id="Ellipse 47044" d="M346.91 0.336914C538.316 0.336914 693.484 156.255 693.484 348.593C693.484 540.931 538.316 696.849 346.91 696.849C155.504 696.849 0.336914 540.931 0.336914 348.593C0.336914 156.255 155.504 0.33703 346.91 0.336914Z" stroke="url(#paint0_linear_0_46)" stroke-width="1"/>
+<defs><filter id="glow" x="-8" y="-8" width="709.821" height="713.186" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="0" stdDeviation="0.75" flood-color="rgb(116,86,252)" flood-opacity="0.6" result="a"/><feDropShadow in="a" dx="0" dy="0" stdDeviation="2" flood-color="rgb(116,86,252)" flood-opacity="0.3"/></filter>
+<linearGradient id="paint0_linear_0_46" x1="346.91" y1="0" x2="346.91" y2="697.186" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="0.18" stop-color="#B7A8FF"/>
+<stop offset="0.5" stop-color="#7456FC"/>
+<stop offset="0.82" stop-color="#B7A8FF"/>
+<stop offset="1" stop-color="white"/>
+</linearGradient>
+</defs>
+</svg>
