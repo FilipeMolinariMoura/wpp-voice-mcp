@@ -9,6 +9,7 @@ import { ProvisioningEvent, verifySignature } from "../hosted/provisioning.js";
 import { inc, render } from "./metrics.js";
 import { log } from "../logger.js";
 import type { ToolOptions } from "../tools/index.js";
+import { createOAuth, OAuthStore, resourceMetadataUrl } from "./oauth.js";
 
 export function safeEqual(a: string, b: string): boolean {
   const ha = createHash("sha256").update(a).digest();
@@ -57,6 +58,7 @@ export interface HttpOptions {
 
 export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Server {
   const c = rt.config;
+  const oauth = createOAuth({ rt, store: new OAuthStore(c.DATA_DIR), send, readBody, safeEqual });
 
   async function resolveMcpContext(
     req: IncomingMessage,
@@ -64,6 +66,10 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
   ): Promise<AppContext | { status: number; message: string }> {
     const token = pathToken ?? bearer(req);
     if (!token) return { status: 401, message: "Falta o token do conector." };
+    if (!pathToken) {
+      const viaOAuth = await oauth.resolveAccess(token);
+      if (viaOAuth) return viaOAuth;
+    }
     if (c.MODE === "local") {
       return c.MCP_AUTH_TOKEN && safeEqual(token, c.MCP_AUTH_TOKEN)
         ? rt.localContext()
@@ -77,11 +83,20 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
 
   async function handleMcp(req: IncomingMessage, res: ServerResponse, pathToken?: string): Promise<void> {
     if (req.method !== "POST") {
+      if (!pathToken && !bearer(req)) {
+        res.setHeader("www-authenticate", `Bearer resource_metadata="${resourceMetadataUrl(oauth.base(req))}"`);
+        return jsonRpcError(res, 401, "Falta o token do conector.");
+      }
       res.setHeader("allow", "POST");
       return jsonRpcError(res, 405, "Use POST (servidor sem sessão).");
     }
     const ctx = await resolveMcpContext(req, pathToken);
-    if ("status" in ctx) return jsonRpcError(res, ctx.status, ctx.message);
+    if ("status" in ctx) {
+      // Sem link pessoal: avisa o assistente onde fica o login OAuth (RFC 9728).
+      if (ctx.status === 401 && !pathToken)
+        res.setHeader("www-authenticate", `Bearer resource_metadata="${resourceMetadataUrl(oauth.base(req))}"`);
+      return jsonRpcError(res, ctx.status, ctx.message);
+    }
     const raw = await readBody(req, c.MAX_BODY_BYTES);
     let body: unknown;
     try {
@@ -186,8 +201,8 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
         "access-control-allow-headers",
         "authorization, content-type, mcp-protocol-version, mcp-session-id",
       );
+      res.setHeader("access-control-expose-headers", "mcp-session-id, www-authenticate");
       res.setHeader("access-control-allow-methods", "POST, GET, OPTIONS");
-      res.setHeader("access-control-expose-headers", "mcp-session-id");
       if (req.method === "OPTIONS") {
         res.writeHead(204).end();
         return;
@@ -205,6 +220,7 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
     );
 
     const run = async () => {
+      if (await oauth.route(req, res, path, url)) return;
       if (path === "/healthz") return send(res, 200, { ok: true, versao: VERSION, modo: c.MODE });
       if (path === "/metrics") {
         if (c.METRICS_TOKEN && !(bearer(req) && safeEqual(bearer(req)!, c.METRICS_TOKEN)))

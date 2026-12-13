@@ -3,8 +3,8 @@
 {$DOMAIN} {
 	encode zstd gzip
 
-	# Só o que precisa ficar público: o conector, os webhooks, a agenda e o healthz.
-	@publico path /mcp /mcp/* /webhook/* /provisionamento/webhook /agenda/* /healthz
+	# Só o que precisa ficar público: o conector, o login OAuth, os webhooks, a agenda e o healthz.
+	@publico path /mcp /mcp/* /oauth/* /.well-known/oauth-* /webhook/* /provisionamento/webhook /agenda/* /healthz
 	handle @publico {
 		reverse_proxy mcp:8787
 	}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Documentação do conector · WhatsApp Voice MCP</title>
+  <meta name="description" content="Como o conector do WhatsApp Voice MCP funciona no Claude: login, ações disponíveis, aprovação de envios, limites, dados e suporte.">
+  <meta name="theme-color" content="#0E0D14">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/logo-tile.png" type="image/png" sizes="512x512">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="nav nav-simples">
+    <div class="envoltorio nav-linha">
+      <a class="nav-marca" href="/"><img src="assets/logo-wordmark.svg" alt="WhatsApp Voice MCP, voltar ao início" width="180" height="28"></a>
+      <a class="botao botao-brasa botao-pequeno" href="/#planos">Assinar</a>
+    </div>
+  </header>
+
+  <main id="conteudo" class="pagina">
+    <div class="envoltorio">
+      <p class="etiqueta">documentação</p>
+      <h1>O conector do WhatsApp Voice MCP</h1>
+      <p class="atualizado">Última atualização: 13 de dezembro de 2026</p>
+      <p>O WhatsApp Voice MCP liga o seu próprio número de WhatsApp ao seu assistente de IA. O assistente lê e resume as suas conversas, escreve do seu jeito, grava áudios com a sua voz e agenda mensagens. <strong>Nada sai em seu nome sem a sua aprovação.</strong></p>
+
+      <nav class="sumario" aria-label="Sumário">
+        <ol>
+          <li><a href="#requisitos">O que você precisa</a></li>
+          <li><a href="#conectar">Conectar no Claude</a></li>
+          <li><a href="#exemplos">Exemplos de pedidos</a></li>
+          <li><a href="#acoes">Ações do conector</a></li>
+          <li><a href="#seguranca">Aprovação, limites e riscos</a></li>
+          <li><a href="#dados">Seus dados</a></li>
+          <li><a href="#problemas">Se algo der errado</a></li>
+          <li><a href="#suporte">Suporte</a></li>
+          <li><a href="#english">In English</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="requisitos">1. O que você precisa</h2>
+      <ul>
+        <li>Uma assinatura do plano <a href="/#planos">Tudo pronto</a>. Depois do pagamento, você conecta o seu WhatsApp lendo um QR Code no celular e recebe, no próprio WhatsApp, o <strong>link do seu conector</strong>.</li>
+        <li>Uma conta no Claude (site, app de computador ou celular).</li>
+      </ul>
+      <p>Quem prefere rodar no próprio servidor pode usar a versão de <a href="https://github.com/FilipeMolinariMoura/wpp-voice-mcp" rel="noopener">código aberto</a>, com licença MIT.</p>
+
+      <h2 id="conectar">2. Conectar no Claude</h2>
+      <ol>
+        <li>No Claude, abra <strong>Personalizar</strong> &gt; <strong>Conectores</strong> e procure por <strong>WhatsApp Voice MCP</strong>.</li>
+        <li>Clique em <strong>Conectar</strong>. Abre uma página nossa pedindo o link do seu conector.</li>
+        <li>Cole o link que chegou no seu WhatsApp e clique em <strong>Autorizar</strong>. Você volta para o Claude já conectado.</li>
+      </ol>
+      <p>O Claude recebe uma autorização própria, que vale por uma hora e se renova sozinha. Se você trocar o link do conector, todas as autorizações antigas deixam de valer. Para desconectar, use o botão de desconectar na mesma tela de conectores.</p>
+      <p>Ainda dá para usar do jeito antigo: <strong>Adicionar conector personalizado</strong> e colar o link inteiro. O passo a passo está em <a href="/instalar">Como conectar</a>.</p>
+
+      <h2 id="exemplos">3. Exemplos de pedidos</h2>
+      <ul>
+        <li>"Resume as conversas de hoje e me diz quem está esperando resposta."</li>
+        <li>"Responde a Ana dizendo que chego às 8, do meu jeito."</li>
+        <li>"Manda um áudio com a minha voz pro grupo da família desejando bom fim de semana."</li>
+        <li>"Agenda pra amanhã às 9 uma mensagem lembrando o Carlos da reunião."</li>
+        <li>"Marca na agenda um corte com a Júlia sexta às 15h e avisa ela."</li>
+      </ul>
+
+      <h2 id="acoes">4. Ações do conector</h2>
+      <p>Cada ação diz ao assistente se só lê, se muda algo ou se envia algo, para ele pedir a sua confirmação quando precisa.</p>
+      <div class="tabela-pagina">
+        <table>
+          <thead><tr><th scope="col">Grupo</th><th scope="col">Ações</th><th scope="col">Tipo</th></tr></thead>
+          <tbody>
+            <tr><td>Conversas</td><td>Conversas recentes, ler conversa, ver mídia (áudio transcrito, foto, vídeo, PDF), buscar contato</td><td>Só leitura</td></tr>
+            <tr><td>Envio</td><td>Enviar texto, enviar áudio com voz, enviar arquivo, enviar em massa, confirmar envio</td><td>Envia, sempre com rascunho e aprovação</td></tr>
+            <tr><td>Rascunhos e agendados</td><td>Listar rascunhos, descartar rascunho, listar agendados, cancelar agendado</td><td>Leitura e mudança</td></tr>
+            <tr><td>Estilo e anotações</td><td>Aprender meu estilo, meu estilo de escrita, anotar sobre contato, ver anotações, definir meu perfil</td><td>Leitura e mudança</td></tr>
+            <tr><td>Voz</td><td>Listar vozes, escolher voz, clonar minha voz (com o seu consentimento)</td><td>Leitura e mudança</td></tr>
+            <tr><td>Agenda</td><td>Criar, listar, mover e cancelar compromisso</td><td>Leitura e mudança</td></tr>
+            <tr><td>Atendente automático</td><td>Configurar, ver status e pausar o atendente; base de conhecimento (adicionar, buscar, listar, remover)</td><td>Leitura e mudança</td></tr>
+            <tr><td>Imagem e vídeo</td><td>Gerar imagem, gerar vídeo, modelos disponíveis</td><td>Gera conteúdo</td></tr>
+            <tr><td>Conta</td><td>Status, listar números de WhatsApp, conectar WhatsApp</td><td>Só leitura</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="seguranca">5. Aprovação, limites e riscos</h2>
+      <ul>
+        <li><strong>Você sempre aprova.</strong> Todo envio vira rascunho primeiro. O assistente mostra para quem vai e o conteúdo exato, e só envia depois do seu "pode mandar".</li>
+        <li><strong>Limites de envio:</strong> até 30 envios por hora e 200 por dia, para proteger o seu número.</li>
+        <li><strong>Limites do plano:</strong> 20.000 caracteres de áudio, 500 respostas do atendente, 30 imagens e 2 vídeos por mês.</li>
+        <li><strong>Risco honesto:</strong> a conexão com o WhatsApp não é a API oficial da Meta. Existe risco de bloqueio do número, principalmente com volume alto ou mensagens para quem não te conhece. Use para conversar com quem já fala com você.</li>
+      </ul>
+
+      <h2 id="dados">6. Seus dados</h2>
+      <p>O conector lê só o que o assistente precisa para atender o seu pedido. A sessão do seu WhatsApp, as mensagens em cache (até 30 dias), o seu perfil de estilo, rascunhos e agenda ficam no nosso servidor, no Brasil. Não vendemos dados, não usamos as suas conversas para publicidade nem para treinar modelos, e apagamos tudo em até 30 dias depois do cancelamento. O conteúdo que você pede ao Claude é tratado pela Anthropic conforme a política dela. Os detalhes, com a lista de fornecedores e prazos, estão na <a href="/privacidade">política de privacidade</a> e nos <a href="/termos">termos de uso</a>.</p>
+
+      <h2 id="problemas">7. Se algo der errado</h2>
+      <ul>
+        <li><strong>"Essa chave não confere":</strong> copie de novo o link inteiro da mensagem de boas-vindas, sem espaços.</li>
+        <li><strong>"Autorização expirada":</strong> o link do conector foi trocado. Desconecte e conecte de novo com o link novo.</li>
+        <li><strong>Assinatura suspensa:</strong> o conector avisa e para de funcionar até o pagamento ser regularizado.</li>
+        <li><strong>WhatsApp desconectado:</strong> peça ao assistente "conecta meu WhatsApp" e leia o QR Code de novo.</li>
+      </ul>
+
+      <h2 id="suporte">8. Suporte</h2>
+      <p>Fale com a gente por mensagem direta no Instagram <a href="https://www.instagram.com/femmolinari/" target="_blank" rel="noopener noreferrer">@femmolinari</a> ou abra uma <a href="https://github.com/FilipeMolinariMoura/wpp-voice-mcp/issues" rel="noopener">issue no GitHub</a>.</p>
+
+      <h2 id="english">In English</h2>
+      <p><strong>WhatsApp Voice MCP</strong> connects your own WhatsApp number to Claude. Claude can read and summarize your chats, draft replies in your writing style, send voice notes in your cloned voice, schedule messages and manage a simple calendar. Every send is a draft first and goes out only after you approve it. Sending is limited to 30 messages per hour and 200 per day.</p>
+      <p><strong>Connect:</strong> subscribe at <a href="/#planos">wpp.prismax.tech</a>, link your WhatsApp with a QR code and you receive your personal connector link on WhatsApp. In Claude, open Customize &gt; Connectors, find WhatsApp Voice MCP, click Connect and paste that link on our authorization page (OAuth 2.1 with PKCE). Access tokens last one hour and refresh automatically; changing your connector link revokes every earlier authorization.</p>
+      <p><strong>Data:</strong> your WhatsApp session and cached messages (up to 30 days) are stored on our server in Brazil, only to run the service. We do not sell data or use your chats for advertising or model training, and we delete everything within 30 days of cancellation. The connection to WhatsApp is not Meta's official API, so there is a risk of the number being restricted under heavy or unsolicited use. Support: Instagram <a href="https://www.instagram.com/femmolinari/" target="_blank" rel="noopener noreferrer">@femmolinari</a> or <a href="https://github.com/FilipeMolinariMoura/wpp-voice-mcp/issues" rel="noopener">GitHub issues</a>.</p>
+
+      <p class="acoes-pagina"><a class="botao botao-brasa" href="/#planos">Assinar agora</a> <a class="botao botao-contorno" href="/">Voltar para o site</a></p>
+    </div>
+  </main>
+
+  <footer class="rodape">
+    <div class="envoltorio">
+      <ul class="rodape-links">
+        <li><a href="/">Início</a></li>
+        <li><a href="termos.html">Termos de uso</a></li>
+        <li><a href="privacidade.html">Política de privacidade</a></li>
+        <li><a href="https://github.com/FilipeMolinariMoura/wpp-voice-mcp" rel="noopener">GitHub ★</a></li>
+      </ul>
+      <p class="rodape-legal">Projeto independente, sem vínculo com o WhatsApp, a Meta ou qualquer empresa de IA. © 2026 Filipe Molinari.</p>
+    </div>
+  </footer>
+</body>
+</html>
