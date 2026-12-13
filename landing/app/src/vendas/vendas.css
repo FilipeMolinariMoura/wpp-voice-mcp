@@ -57,7 +57,7 @@
   transform: translateY(-1px);
   box-shadow: 0 12px 28px -8px #00000066;
 }
-.faixa-assinar-acao span {
+.faixa-assinar-acao > span {
   font-size: 13px;
   color: #ffffffcc;
 }

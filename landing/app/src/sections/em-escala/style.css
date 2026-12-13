@@ -2,7 +2,7 @@
 @font-face{font-family:Manrope;src:url('/fonts/manrope_latin.p.71e1367e.woff2') format('woff2');font-weight:600;font-display:swap}
 @scope (.em-escala-root) {
 *{box-sizing:border-box}
-:scope{-webkit-font-smoothing:antialiased;margin:0;background:#fafaf9;color:#fff;font-family:Inter,sans-serif}
+:scope{-webkit-font-smoothing:antialiased;margin:0;background:#070706;color:#fff;font-family:Inter,sans-serif}
 p,h2{margin:0}
 #scale{padding:60px 0}
 .band{position:relative;isolation:isolate;background:#070706;overflow:clip;padding:109px 0 115px}
