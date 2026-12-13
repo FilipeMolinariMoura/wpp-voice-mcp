@@ -56,7 +56,7 @@ export const BLOQUEADOS = [
 ];
 
 /** Endereços curtos: /instalar abre instalar.html, e assim por diante. */
-const ATALHOS = { "/assinar": "/assinar.html", "/sobre": "/sobre.html", "/conectar": "/instalar.html", "/instalar": "/instalar.html", "/conector": "/conector.html", "/painel": "/painel.html", "/entrar": "/painel.html", "/docs": "/conector.html", "/termos": "/termos.html", "/privacidade": "/privacidade.html", "/obrigado": "/obrigado.html" };
+const ATALHOS = { "/assinar": "/assinar.html", "/sobre": "/sobre.html", "/conectar": "/instalar.html", "/instalar": "/instalar.html", "/conector": "/conector.html", "/painel": "/painel.html", "/entrar": "/painel.html", "/docs": "/conector.html", "/inbox": "/inbox.html", "/termos": "/termos.html", "/privacidade": "/privacidade.html", "/obrigado": "/obrigado.html" };
 
 function lerCabecalhos(raiz) {
   const vercel = JSON.parse(readFileSync(join(raiz, "vercel.json"), "utf8"));

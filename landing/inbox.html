@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WhatsApp Inbox Assistant (unofficial) · Documentation</title>
+  <meta name="description" content="How the WhatsApp Inbox Assistant connector works in Claude: what it reads, how replies are prepared, what it never does, your data and support.">
+  <meta name="theme-color" content="#0E0D14">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/logo-tile.png" type="image/png" sizes="512x512">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a class="pular" href="#content">Skip to content</a>
+  <header class="nav nav-simples">
+    <div class="envoltorio nav-linha">
+      <a class="nav-marca" href="/"><img src="assets/logo-wordmark.svg" alt="Back to home" width="180" height="28"></a>
+      <a class="botao botao-brasa botao-pequeno" href="/#planos">Subscribe</a>
+    </div>
+  </header>
+
+  <main id="content" class="pagina">
+    <div class="envoltorio">
+      <p class="etiqueta">documentation</p>
+      <h1>WhatsApp Inbox Assistant (unofficial)</h1>
+      <p class="atualizado">Last updated: 13 December 2026 · by Filipe Molinari · not affiliated with WhatsApp or Meta</p>
+      <p>WhatsApp Inbox Assistant lets Claude read your own WhatsApp chats so you can catch up, understand what people asked and prepare answers in your own writing style. <strong>It never sends anything.</strong> When you want to reply, Claude gives you the text and a link that opens the chat in your WhatsApp with the message ready; you review it and tap send yourself.</p>
+
+      <nav class="sumario" aria-label="Contents">
+        <ol>
+          <li><a href="#requirements">What you need</a></li>
+          <li><a href="#connect">Connect in Claude</a></li>
+          <li><a href="#tools">What each tool does</a></li>
+          <li><a href="#never">What it never does</a></li>
+          <li><a href="#data">Your data</a></li>
+          <li><a href="#support">Support</a></li>
+        </ol>
+      </nav>
+
+      <h2 id="requirements">1. What you need</h2>
+      <ul>
+        <li>A subscription at <a href="/#planos">wpp.prismax.tech</a>.</li>
+        <li>Your WhatsApp linked by QR code in your dashboard (<a href="/painel">wpp.prismax.tech/painel</a>), the same way you link WhatsApp Web.</li>
+      </ul>
+
+      <h2 id="connect">2. Connect in Claude</h2>
+      <ol>
+        <li>In Claude, add the connector and click <strong>Connect</strong>.</li>
+        <li>On our authorization page, sign in with your subscription e-mail and the one-time code we send you, then click <strong>Authorize</strong>. There are no keys to copy.</li>
+        <li>Disconnect any time in Claude's connector settings. Access tokens last one hour and refresh automatically.</li>
+      </ol>
+      <p>Server address: <code>https://mcp.prismax.tech/essencial/mcp</code> (OAuth 2.1 with PKCE and dynamic client registration).</p>
+
+      <h2 id="tools">3. What each tool does</h2>
+      <p><strong>Read only</strong> (nothing changes anywhere):</p>
+      <ul>
+        <li><code>conversas_recentes</code>: lists your recent chats, with unread counts and the last message.</li>
+        <li><code>ler_conversa</code>: reads the latest messages of one chat. Recent voice notes come transcribed and recent photos as images.</li>
+        <li><code>ver_midia</code>: opens one older photo, voice note, video or PDF from a chat by its code.</li>
+        <li><code>buscar_contato</code>: finds a contact or group by name or number.</li>
+        <li><code>listar_numeros</code>: shows which WhatsApp numbers are linked and connected.</li>
+        <li><code>meu_estilo</code>, <code>ver_anotacoes</code>, <code>base_buscar</code>, <code>base_listar</code>: show your writing style, your notes about contacts and your knowledge base.</li>
+        <li><code>aprender_meu_estilo</code>: reads the messages <em>you</em> sent and saves statistics about how you write (length, emojis, greetings). It does not store the messages.</li>
+        <li><code>preparar_resposta</code>: returns the recipient, the text and a <code>wa.me</code> link that opens the chat in your WhatsApp with the text ready. It does not send.</li>
+      </ul>
+      <p><strong>Change data stored on our server only</strong> (never on WhatsApp):</p>
+      <ul>
+        <li><code>anotar_contato</code>: saves a note about a contact.</li>
+        <li><code>definir_meu_perfil</code>: saves who you are and how your business works, so prepared replies match your tone.</li>
+        <li><code>base_adicionar</code>: adds a text, web page or PDF to your knowledge base.</li>
+        <li><code>base_remover</code>: deletes one document from your knowledge base. This is the only tool that deletes anything.</li>
+      </ul>
+
+      <h2 id="never">4. What it never does</h2>
+      <ul>
+        <li>It does not send, forward, delete or edit any WhatsApp message, and it has no bulk messaging.</li>
+        <li>It does not generate audio, images or video, and it does not clone voices.</li>
+        <li>It does not post, pay, invite or change account settings.</li>
+      </ul>
+      <p>Honest note: reading works through a linked-device session (like WhatsApp Web), not through Meta's official Business API. It only reads chats from the number you linked yourself.</p>
+
+      <h2 id="data">5. Your data</h2>
+      <p>Your WhatsApp session and cached messages (up to 30 days) are stored on our server in Brazil only to run the service. Voice notes are transcribed by ElevenLabs only when Claude reads a chat. We do not sell data or use your chats for advertising or model training, and we delete everything within 30 days of cancellation. Full policy: <a href="/privacidade">privacy policy</a> (Portuguese).</p>
+
+      <h2 id="support">6. Support</h2>
+      <p>Instagram <a href="https://www.instagram.com/femmolinari/" target="_blank" rel="noopener noreferrer">@femmolinari</a> or <a href="https://github.com/FilipeMolinariMoura/wpp-voice-mcp/issues" rel="noopener">GitHub issues</a>.</p>
+
+      <p class="acoes-pagina"><a class="botao botao-brasa" href="/#planos">Subscribe</a> <a class="botao botao-contorno" href="/">Back to the site</a></p>
+    </div>
+  </main>
+
+  <footer class="rodape">
+    <div class="envoltorio">
+      <ul class="rodape-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="termos.html">Terms</a></li>
+        <li><a href="privacidade.html">Privacy</a></li>
+      </ul>
+      <p class="rodape-legal">Independent project, not affiliated with WhatsApp, Meta or any AI company. © 2026 Filipe Molinari.</p>
+    </div>
+  </footer>
+</body>
+</html>

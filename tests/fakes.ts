@@ -6,6 +6,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { loadConfig, type Config } from "../src/config.js";
 import { createContext, type AppContext, type Providers } from "../src/context.js";
 import { buildServer } from "../src/server.js";
+import type { Edition } from "../src/tools/index.js";
 import { KeyedQueue } from "../src/util/async.js";
 import type {
   Chat,
@@ -231,8 +232,8 @@ export function msg(p: Partial<WaMessage> & { id: string; chatJid: string }): Wa
   return { fromMe: false, timestamp: 1_765_700_000, kind: "texto", ...p };
 }
 
-export async function connectClient(ctx: AppContext): Promise<Client> {
-  const server = buildServer(ctx, { sleep: async () => {} });
+export async function connectClient(ctx: AppContext, edition: Edition = "completa"): Promise<Client> {
+  const server = buildServer(ctx, { sleep: async () => {} }, edition);
   const [a, b] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "teste", version: "1.0.0" });
   await Promise.all([server.connect(a), client.connect(b)]);

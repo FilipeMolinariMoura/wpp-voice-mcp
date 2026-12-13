@@ -230,8 +230,8 @@ export function publicBase(req: IncomingMessage, configured?: string): string {
   return `${proto}://${host}`;
 }
 
-export function resourceMetadataUrl(base: string): string {
-  return `${base}/.well-known/oauth-protected-resource`;
+export function resourceMetadataUrl(base: string, resourcePath = ""): string {
+  return `${base}/.well-known/oauth-protected-resource${resourcePath}`;
 }
 
 export function createOAuth(deps: OAuthDeps) {
@@ -245,14 +245,14 @@ export function createOAuth(deps: OAuthDeps) {
     res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
   }
 
-  function protectedResource(req: IncomingMessage, res: ServerResponse): void {
+  function protectedResource(req: IncomingMessage, res: ServerResponse, essencial = false): void {
     const b = base(req);
     send(res, 200, {
-      resource: `${b}/mcp`,
+      resource: essencial ? `${b}/essencial/mcp` : `${b}/mcp`,
       authorization_servers: [b],
       bearer_methods_supported: ["header"],
       scopes_supported: ["whatsapp"],
-      resource_name: "WhatsApp Voice MCP",
+      resource_name: essencial ? "WhatsApp Inbox Assistant (unofficial)" : "WhatsApp Voice MCP",
       resource_documentation: "https://wpp.prismax.tech/conector",
     });
   }
@@ -584,6 +584,7 @@ export function createOAuth(deps: OAuthDeps) {
     }
     if (path === "/.well-known/oauth-protected-resource" || path === "/.well-known/oauth-protected-resource/mcp")
       protectedResource(req, res);
+    else if (path === "/.well-known/oauth-protected-resource/essencial/mcp") protectedResource(req, res, true);
     else if (path === "/.well-known/oauth-authorization-server") authServer(req, res);
     else if (path === "/oauth/register") {
       if (req.method !== "POST") send(res, 405, { error: "invalid_request" });

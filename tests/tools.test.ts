@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { connectClient, harness, msg, OWNER, textOf, type Harness } from "./fakes.js";
+import { ESSENCIAL_TOOLS, waLink } from "../src/tools/edition.js";
 
 const ANA = "5511911111111@s.whatsapp.net";
 const ANA2 = "5511922222222@s.whatsapp.net";
@@ -29,6 +30,55 @@ async function setup(env: Record<string, string> = {}): Promise<{
 }
 
 const draftId = (t: string) => /r-[0-9a-f]{6}/.exec(t)![0];
+
+describe("edição essencial (diretório)", () => {
+  it("só lê e prepara: nada de envio, voz, mídia gerada ou atendente", async () => {
+    const h = harness();
+    h.wa.contacts = [
+      { jid: ANA, name: "Ana Souza" },
+      { jid: ANA2, name: "Ana Lima" },
+      { jid: BETO, name: "Beto Carvalho" },
+    ];
+    const c = await connectClient(h.ctx, "essencial");
+    const { tools } = await c.listTools();
+    const names = tools.map((t) => t.name).sort();
+    expect(names).toEqual([...ESSENCIAL_TOOLS].sort());
+    for (const n of [
+      "enviar_texto",
+      "enviar_audio",
+      "enviar_arquivo",
+      "enviar_em_massa",
+      "confirmar_envio",
+      "clonar_minha_voz",
+      "gerar_imagem",
+      "gerar_video",
+      "configurar_atendente",
+      "conectar_whatsapp",
+      "criar_compromisso",
+    ])
+      expect(names).not.toContain(n);
+    const all = JSON.stringify(tools);
+    expect(all).not.toMatch(/atendente|confirmar_envio|clonad/i);
+    expect(c.getInstructions()).toContain("não envia mensagens");
+
+    const r = await c.callTool({
+      name: "preparar_resposta",
+      arguments: { para: "Beto", texto: "Bora amanhã às 10h?" },
+    });
+    const t = textOf(r);
+    expect(t).toContain("Beto Carvalho");
+    expect(t).toContain(`https://wa.me/5521933333333?text=${encodeURIComponent("Bora amanhã às 10h?")}`);
+    expect(t).toContain("Nada foi enviado");
+    expect(h.wa.sent).toHaveLength(0);
+    const blocked = await c.callTool({ name: "enviar_texto", arguments: { para: "Beto", texto: "x" } });
+    expect((blocked as { isError?: boolean }).isError).toBe(true);
+    expect(h.wa.sent).toHaveLength(0);
+  });
+
+  it("waLink limpa o telefone e codifica o texto", () => {
+    expect(waLink("+55 (21) 93333-3333", "a & b")).toBe("https://wa.me/5521933333333?text=a%20%26%20b");
+  });
+});
 
 describe("ferramentas MCP", () => {
   it("lista as 38 ferramentas com anotações", async () => {

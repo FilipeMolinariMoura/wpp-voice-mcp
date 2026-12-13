@@ -8,12 +8,21 @@ import { registerAgendaTools } from "./agenda.js";
 import { registerKnowledgeTools } from "./knowledge.js";
 import { registerAttendantTools } from "./attendant.js";
 import { registerMediaGenTools } from "./media-gen.js";
+import { registerEssencialTools, serverForEdition, type Edition } from "./edition.js";
 
 export interface ToolOptions {
   sleep?: (ms: number) => Promise<void>;
 }
 
-export function registerAllTools(server: McpServer, ctx: AppContext, opts: ToolOptions = {}): void {
+export type { Edition };
+
+export function registerAllTools(
+  base: McpServer,
+  ctx: AppContext,
+  opts: ToolOptions = {},
+  edition: Edition = "completa",
+): void {
+  const server = serverForEdition(base, edition);
   registerWhatsAppTools(server, ctx);
   registerSendTools(server, ctx);
   registerProfileTools(server, ctx);
@@ -22,4 +31,5 @@ export function registerAllTools(server: McpServer, ctx: AppContext, opts: ToolO
   registerKnowledgeTools(server, ctx);
   registerAttendantTools(server, ctx);
   registerMediaGenTools(server, ctx, opts);
+  if (edition === "essencial") registerEssencialTools(server, ctx);
 }

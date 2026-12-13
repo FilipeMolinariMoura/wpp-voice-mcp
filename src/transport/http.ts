@@ -8,7 +8,7 @@ import { STATE_MESSAGE } from "../hosted/tenants.js";
 import { ProvisioningEvent, verifySignature } from "../hosted/provisioning.js";
 import { inc, render } from "./metrics.js";
 import { log } from "../logger.js";
-import type { ToolOptions } from "../tools/index.js";
+import type { Edition, ToolOptions } from "../tools/index.js";
 import { createOAuth, OAuthStore, resourceMetadataUrl } from "./oauth.js";
 import { createPanel } from "../hosted/panel.js";
 
@@ -87,10 +87,16 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
     return rt.tenantContext(t);
   }
 
-  async function handleMcp(req: IncomingMessage, res: ServerResponse, pathToken?: string): Promise<void> {
+  async function handleMcp(
+    req: IncomingMessage,
+    res: ServerResponse,
+    pathToken?: string,
+    edition: Edition = "completa",
+  ): Promise<void> {
+    const metadata = resourceMetadataUrl(oauth.base(req), edition === "essencial" ? "/essencial/mcp" : "");
     if (req.method !== "POST") {
       if (!pathToken && !bearer(req)) {
-        res.setHeader("www-authenticate", `Bearer resource_metadata="${resourceMetadataUrl(oauth.base(req))}"`);
+        res.setHeader("www-authenticate", `Bearer resource_metadata="${metadata}"`);
         return jsonRpcError(res, 401, "Falta o token do conector.");
       }
       res.setHeader("allow", "POST");
@@ -99,8 +105,7 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
     const ctx = await resolveMcpContext(req, pathToken);
     if ("status" in ctx) {
       // Sem link pessoal: avisa o assistente onde fica o login OAuth (RFC 9728).
-      if (ctx.status === 401 && !pathToken)
-        res.setHeader("www-authenticate", `Bearer resource_metadata="${resourceMetadataUrl(oauth.base(req))}"`);
+      if (ctx.status === 401 && !pathToken) res.setHeader("www-authenticate", `Bearer resource_metadata="${metadata}"`);
       return jsonRpcError(res, ctx.status, ctx.message);
     }
     const raw = await readBody(req, c.MAX_BODY_BYTES);
@@ -111,7 +116,7 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
       return jsonRpcError(res, 400, "JSON inválido.");
     }
     inc("wvm_mcp_requests_total");
-    const server = buildServer(ctx, opts.toolOptions);
+    const server = buildServer(ctx, opts.toolOptions, edition);
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on("close", () => {
       void transport.close();
@@ -217,7 +222,7 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
     }
     const route = path.startsWith("/api/painel")
       ? "/api/painel"
-      : path.startsWith("/mcp")
+      : path.startsWith("/mcp") || path.startsWith("/essencial/mcp")
         ? "/mcp"
         : path.startsWith("/webhook")
           ? "/webhook"
@@ -231,6 +236,12 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
     const run = async () => {
       if (await oauth.route(req, res, path, url)) return;
       if (panel && (await panel.route(req, res, path, url))) return;
+      // Ícone que o Claude mostra ao lado do conector (favicon do endereço do servidor).
+      if (path === "/favicon.ico" && c.SITE_URL) {
+        res.writeHead(302, { location: `${c.SITE_URL}/brand/logo-tile.png`, "cache-control": "public, max-age=86400" });
+        res.end();
+        return;
+      }
       if (path === "/healthz") return send(res, 200, { ok: true, versao: VERSION, modo: c.MODE });
       if (path === "/metrics") {
         if (c.METRICS_TOKEN && !(bearer(req) && safeEqual(bearer(req)!, c.METRICS_TOKEN)))
@@ -240,6 +251,9 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
       if (path === "/mcp") return handleMcp(req, res);
       const mcpPath = /^\/mcp\/([A-Za-z0-9_\-.~]+)$/.exec(path);
       if (mcpPath) return handleMcp(req, res, mcpPath[1]);
+      if (path === "/essencial/mcp") return handleMcp(req, res, undefined, "essencial");
+      const essencialPath = /^\/essencial\/mcp\/([A-Za-z0-9_\-.~]+)$/.exec(path);
+      if (essencialPath) return handleMcp(req, res, essencialPath[1], "essencial");
       const hook = /^\/webhook\/whatsapp\/([A-Za-z0-9_\-.]+)(?:\/[a-z-]+)?$/.exec(path);
       if (hook) return handleWebhook(req, res, hook[1]!);
       if (path === "/provisionamento/webhook") return handleProvisioning(req, res);

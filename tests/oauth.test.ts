@@ -125,6 +125,41 @@ describe("OAuth do conector", () => {
     );
   });
 
+  it("edição essencial: metadados próprios e o mesmo login dá acesso a /essencial/mcp", async () => {
+    const { base } = await start({ PUBLIC_URL: "https://mcp.ex.com" });
+    const pr = (await (await fetch(`${base}/.well-known/oauth-protected-resource/essencial/mcp`)).json()) as Record<
+      string,
+      unknown
+    >;
+    expect(pr).toMatchObject({
+      resource: "https://mcp.ex.com/essencial/mcp",
+      authorization_servers: ["https://mcp.ex.com"],
+    });
+    const r = await fetch(`${base}/essencial/mcp`, { method: "POST", headers: mcpHeaders, body: listTools });
+    expect(r.status).toBe(401);
+    expect(r.headers.get("www-authenticate")).toBe(
+      'Bearer resource_metadata="https://mcp.ex.com/.well-known/oauth-protected-resource/essencial/mcp"',
+    );
+    const { post, client_id, verifier } = await login(base, TOKEN);
+    const code = new URL(post.headers.get("location")!).searchParams.get("code")!;
+    const t = (await (await exchange(base, client_id, code, verifier)).json()) as { access_token: string };
+    const ok = await fetch(`${base}/essencial/mcp`, {
+      method: "POST",
+      headers: { ...mcpHeaders, authorization: `Bearer ${t.access_token}` },
+      body: listTools,
+    });
+    expect(ok.status).toBe(200);
+    const body = JSON.stringify(await ok.json());
+    expect(body).toContain("preparar_resposta");
+    expect(body).not.toContain("enviar_texto");
+    const full = await fetch(`${base}/mcp`, {
+      method: "POST",
+      headers: { ...mcpHeaders, authorization: `Bearer ${t.access_token}` },
+      body: listTools,
+    });
+    expect(JSON.stringify(await full.json())).toContain("enviar_texto");
+  });
+
   it("modo local: login completo, uso no /mcp e renovação com rotação", async () => {
     const { base } = await start();
     const { post, client_id, verifier } = await login(base, `https://meu.servidor/mcp/${TOKEN}`);

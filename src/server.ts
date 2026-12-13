@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { AppContext } from "./context.js";
-import { registerAllTools, type ToolOptions } from "./tools/index.js";
+import { registerAllTools, type Edition, type ToolOptions } from "./tools/index.js";
 import { registerResources } from "./resources.js";
 
 export const VERSION = "1.0.0";
@@ -21,12 +21,30 @@ export function instructions(ownerName: string): string {
   ].join("\n");
 }
 
-export function buildServer(ctx: AppContext, opts: ToolOptions = {}): McpServer {
+/** Edição do diretório: só lê e prepara; o envio é sempre do próprio usuário, no WhatsApp dele. */
+export function instructionsEssencial(ownerName: string): string {
+  return [
+    `Este conector lê o WhatsApp de ${ownerName} para ajudar a organizar as conversas. Ele não envia mensagens.`,
+    "",
+    "Ler: conversas_recentes mostra quem escreveu; ler_conversa traz as mensagens, com áudios recentes transcritos e fotos recentes como imagem; o resto vem com código (#abc123) para abrir com ver_midia.",
+    "Responder: preparar_resposta devolve o texto e um link que abre o WhatsApp do usuário com a mensagem pronta. Quem revisa e envia é o próprio usuário.",
+    "Como escrever: em primeira pessoa, como o próprio dono escreveria. Consulte meu_estilo e imite tamanho, emojis, saudações e abreviações.",
+    "Contatos: se a ferramenta devolver mais de uma pessoa com o nome, pergunte qual antes de seguir.",
+  ].join("\n");
+}
+
+export function buildServer(ctx: AppContext, opts: ToolOptions = {}, edition: Edition = "completa"): McpServer {
+  const owner = ctx.tenantName ?? ctx.config.OWNER_NAME;
   const server = new McpServer(
-    { name: "whatsapp-voice-mcp", title: "WhatsApp Voice MCP", version: VERSION },
-    { instructions: instructions(ctx.tenantName ?? ctx.config.OWNER_NAME), capabilities: { tools: {}, resources: {} } },
+    edition === "essencial"
+      ? { name: "whatsapp-inbox-assistant", title: "WhatsApp Inbox Assistant (unofficial)", version: VERSION }
+      : { name: "whatsapp-voice-mcp", title: "WhatsApp Voice MCP", version: VERSION },
+    {
+      instructions: edition === "essencial" ? instructionsEssencial(owner) : instructions(owner),
+      capabilities: { tools: {}, resources: {} },
+    },
   );
-  registerAllTools(server, ctx, opts);
+  registerAllTools(server, ctx, opts, edition);
   registerResources(server, ctx);
   return server;
 }
