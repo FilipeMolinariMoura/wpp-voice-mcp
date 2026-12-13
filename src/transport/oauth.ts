@@ -253,7 +253,7 @@ export function createOAuth(deps: OAuthDeps) {
       bearer_methods_supported: ["header"],
       scopes_supported: ["whatsapp"],
       resource_name: essencial ? "WhatsApp Inbox Assistant (unofficial)" : "WhatsApp Voice MCP",
-      resource_documentation: "https://wpp.prismax.tech/conector",
+      resource_documentation: essencial ? "https://wpp.prismax.tech/inbox" : "https://wpp.prismax.tech/conector",
     });
   }
 
