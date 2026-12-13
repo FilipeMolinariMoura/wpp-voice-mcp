@@ -517,7 +517,7 @@ function renderPage(o: {
         <label for="chave">Link do seu conector</label>
         <input id="chave" name="chave" type="password" required placeholder="Cole aqui o link que chegou no seu WhatsApp" ${o.erro ? 'aria-invalid="true" aria-describedby="erro"' : ""}>
         ${o.erro ? `<p id="erro" class="erro" role="alert">${esc(o.erro)}</p>` : ""}
-        <p class="dica">Ele chegou na mensagem de boas-vindas, quando você assinou. Perdeu? Responda aquela conversa pedindo um novo.</p>
+        <p class="dica">Ele chegou na mensagem de boas-vindas, quando você assinou. Perdeu? Fale com o suporte em wpp.prismax.tech/conector.</p>
         <button type="submit" name="acao" value="autorizar">Autorizar</button>
         <button type="submit" name="acao" value="cancelar" class="sec" formnovalidate>Cancelar</button>
       </form>
