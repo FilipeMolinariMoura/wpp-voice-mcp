@@ -74,6 +74,8 @@ async function login(base: string, key: string) {
   const html = await pageRes.text();
   expect(html).toContain("Conectar seu WhatsApp");
   expect(html).not.toMatch(/uazapi|evolution/i);
+  // O navegador aplica form-action ao redirecionamento depois do POST: a origem do cliente precisa estar liberada.
+  expect(pageRes.headers.get("content-security-policy")).toContain(`form-action 'self' ${new URL(REDIRECT).origin}`);
   const csrf = /wvm_csrf=([^;]+)/.exec(pageRes.headers.get("set-cookie") ?? "")![1]!;
   const post = await fetch(`${base}/oauth/authorize`, {
     method: "POST",

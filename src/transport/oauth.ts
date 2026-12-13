@@ -355,15 +355,32 @@ export function createOAuth(deps: OAuthDeps) {
     return { tenantId: t.id, keyHash: t.tokenHash };
   }
 
-  function page(res: ServerResponse, status: number, html: string, csrf?: string, extraCookies: string[] = []): void {
+  /** Origem do redirect_uri para o CSP: o navegador aplica form-action também ao redirecionamento depois do POST. */
+  function formTarget(redirectUri: string): string {
+    try {
+      const u = new URL(redirectUri);
+      return u.protocol === "https:" || u.protocol === "http:" ? u.origin : u.protocol;
+    } catch {
+      return "";
+    }
+  }
+
+  function page(
+    res: ServerResponse,
+    status: number,
+    html: string,
+    csrf?: string,
+    extraCookies: string[] = [],
+    redirectUri?: string,
+  ): void {
+    const target = redirectUri ? formTarget(redirectUri) : "";
     const headers: Record<string, string> = {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
       "x-content-type-options": "nosniff",
       "x-frame-options": "DENY",
       "referrer-policy": "no-referrer",
-      "content-security-policy":
-        "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+      "content-security-policy": `default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'${target ? ` ${target}` : ""}; frame-ancestors 'none'; base-uri 'none'`,
     };
     const cookies = [...extraCookies];
     if (csrf)
@@ -405,6 +422,8 @@ export function createOAuth(deps: OAuthDeps) {
           emailLogin: Boolean(rt.sessions),
         }),
         csrf,
+        [],
+        chk.redirectUri,
       );
     }
     if (req.method !== "POST") return send(res, 405, { error: "invalid_request" });
@@ -439,6 +458,7 @@ export function createOAuth(deps: OAuthDeps) {
         }),
         csrf,
         cookies,
+        chk.redirectUri,
       );
     };
 
