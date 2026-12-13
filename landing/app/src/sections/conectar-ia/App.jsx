@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LINKS, MARCA, PLANO } from "../../site.js";
 import { BotaoMetal, Seta } from "../../vendas/BotaoMetal.jsx";
+import { P_CLAUDE, P_OPENAI, P_WHATSAPP } from "./icones.js";
 
 const LINK_PAGO = "https://wpp.prismax.tech/mcp/SEU-LINK";
 const LINK_PROPRIO = "https://SEU_DOMINIO/mcp/SEU-TOKEN";
@@ -13,61 +14,80 @@ const LINK_PROPRIO = "https://SEU_DOMINIO/mcp/SEU-TOKEN";
 const IAS = {
   claude: {
     nome: "Claude",
-    abrir: { href: "https://claude.ai/customize/connectors", texto: "Abrir os conectores do Claude" },
+    abrir: { href: "https://claude.ai/customize/connectors", texto: "Abrir o Claude" },
     passos: [
-      <>No site ou no app do Claude no computador, abra <b>Personalizar › Conectores</b>.</>,
-      <>Clique em <b>Adicionar conector personalizado</b> (em alguns menus, primeiro no <b>+</b>).</>,
-      <>Cole o link do seu conector no campo da URL e continue.</>,
-      <>Na autenticação, escolha <b>sem login</b>: o seu link já é a sua chave. Clique em <b>Adicionar</b>.</>,
-      <>Numa conversa, ligue o WhatsApp no <b>+ › Conectores</b> e peça: “resume minhas conversas de hoje”.</>,
+      <>No Claude, no site ou no app do computador, abra <b>Personalizar</b> › <b>Conectores</b>.</>,
+      <>Clique em <b>+</b> e depois em <b>Adicionar conector personalizado</b>.</>,
+      <>Dê o nome <b>WhatsApp</b> e cole o link do seu conector no campo da URL.</>,
+      <>Na autenticação, deixe <b>sem login</b>: o seu link já é a sua chave. Clique em <b>Adicionar</b>.</>,
+      <>Numa conversa, ligue o WhatsApp em <b>+</b> › <b>Conectores</b> e peça: “resume minhas conversas de hoje”.</>,
     ],
     notas: [
       "Funciona em todos os planos do Claude. No grátis, cabe um conector personalizado.",
       "Depois de adicionado, funciona também no app do celular, inclusive por voz.",
-      "Nos planos Team e Enterprise, quem adiciona é o dono da conta da empresa, em Configurações da organização › Conectores.",
+      "Nos planos Team e Enterprise, quem adiciona é o dono da conta, em Configurações da organização › Conectores.",
     ],
   },
   chatgpt: {
     nome: "ChatGPT",
-    abrir: { href: "https://chatgpt.com/plugins", texto: "Abrir os plugins do ChatGPT" },
+    abrir: { href: "https://chatgpt.com/plugins", texto: "Abrir o ChatGPT" },
     passos: [
       <>No navegador do computador, abra <b>chatgpt.com/plugins</b>. Pelo app do celular ainda não dá para adicionar.</>,
-      <>Clique no <b>+</b> e depois em <b>Adicionar servidor MCP personalizado</b>.</>,
+      <>Clique em <b>+</b> e depois em <b>Adicionar servidor MCP personalizado</b>.</>,
       <>Dê o nome <b>WhatsApp</b> e, em <b>Conexão</b>, cole o link do seu conector.</>,
-      <>Na autenticação, escolha <b>sem autenticação</b>: o seu link já é a sua chave.</>,
-      <>Marque o aviso, clique em <b>Criar como plugin</b> e instale o plugin. Depois é só pedir numa conversa.</>,
+      <>Na autenticação, escolha <b>Sem autenticação</b>: o seu link já é a sua chave.</>,
+      <>Marque o aviso, clique em <b>Criar como plugin</b> e instale. Depois é só pedir numa conversa.</>,
     ],
     notas: [
-      "A OpenAI libera conector personalizado nos planos Business, Enterprise e Edu. Na empresa, pode ser preciso o administrador liberar.",
+      "A OpenAI libera conector personalizado nos planos Business, Enterprise e Edu. Na empresa, o administrador pode precisar liberar.",
       "No Pro, o ChatGPT só deixa usar ações de leitura: ele resume, mas não envia.",
       "Usa o Plus ou o grátis? O Claude aceita o conector em qualquer plano.",
     ],
   },
 };
 
-function Asterisco() {
-  return <img className="ci-claude" src="/icons/claude.svg" alt="" />;
-}
-function Balao() {
+function Marca({ d, className }) {
   return (
-    <svg className="ci-balao" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2Z" />
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d={d} fillRule="evenodd" />
     </svg>
   );
 }
+const LogoClaude = (p) => <Marca d={P_CLAUDE} {...p} />;
+const LogoOpenAI = (p) => <Marca d={P_OPENAI} {...p} />;
+const LogoWhatsApp = (p) => <Marca d={P_WHATSAPP} {...p} />;
+const LOGO = { claude: LogoClaude, chatgpt: LogoOpenAI };
+
 function Interrogacao() {
   return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-      <circle cx="10" cy="10" r="8.3" />
-      <path d="M7.7 7.6a2.4 2.4 0 1 1 3.3 2.2c-.6.3-1 .8-1 1.5v.6" strokeLinecap="round" />
-      <circle cx="10" cy="14.3" r=".6" fill="currentColor" stroke="none" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.6" />
+      <path d="M9.4 9.3a2.7 2.7 0 1 1 3.8 2.5c-.7.3-1.2.9-1.2 1.7v.4" strokeLinecap="round" />
+      <circle cx="12" cy="16.9" r=".95" fill="currentColor" stroke="none" />
     </svg>
   );
 }
 function Fechar() {
   return (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
       <path d="m4 4 8 8M12 4l-8 8" />
+    </svg>
+  );
+}
+function Relogio() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+      <path d="M2.6 5.2A6 6 0 1 1 2 8" strokeLinecap="round" />
+      <path d="M2 3v2.6h2.6M8 4.8V8l2 1.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+function Info() {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      <circle cx="10" cy="10" r="8" />
+      <path d="M10 9v5" strokeLinecap="round" />
+      <circle cx="10" cy="6.3" r=".9" fill="currentColor" stroke="none" />
     </svg>
   );
 }
@@ -77,7 +97,7 @@ function Copiar({ texto }) {
   return (
     <button
       type="button"
-      className="ci-copiar"
+      className={"ci-copiar" + (ok ? " ok" : "")}
       aria-label={ok ? "Copiado" : "Copiar o formato do link"}
       onClick={async () => {
         try { await navigator.clipboard.writeText(texto); } catch { /* sem área de transferência: só mostra */ }
@@ -86,60 +106,77 @@ function Copiar({ texto }) {
         t.current = setTimeout(() => setOk(false), 2000);
       }}
     >
-      {ok ? "Copiado" : "Copiar"}
+      {ok ? "Copiado ✓" : "Copiar"}
     </button>
   );
 }
 
-// O celular: uma conversa no Claude usando o conector. Só ilustração (aria-hidden), com a descrição no figcaption.
+const ONDA = [5, 9, 14, 8, 17, 12, 7, 15, 10, 19, 9, 13, 6, 11, 16, 8, 12, 7, 10, 5, 12, 8, 6, 4];
+
+// O celular: uma conversa no app do Claude usando o conector. Só ilustração (aria-hidden), descrita no figcaption.
 function Celular({ ligado }) {
-  const onda = [6, 11, 17, 9, 20, 14, 8, 18, 12, 22, 10, 16, 7, 13, 19, 10, 15, 8, 12, 6, 14, 9];
   return (
     <figure className={"ci-figura" + (ligado ? " on" : "")}>
       <div className="ci-celular" aria-hidden="true">
+        <span className="ci-lado ci-lado-a" /><span className="ci-lado ci-lado-b" /><span className="ci-lado ci-lado-c" />
         <div className="ci-tela">
-          <div className="ci-ilha" />
-          <div className="ci-topo">
-            <span className="ci-menu"><i /><i /><i /></span>
-            <span className="ci-app"><Asterisco /> Claude</span>
-            <span className="ci-acoes"><span>＋</span><span>···</span></span>
+          <div className="ci-status">
+            <b>9:41</b>
+            <span className="ci-ilha" />
+            <span className="ci-sinais"><span className="ci-barras"><i /><i /><i /><i /></span><span className="ci-bateria"><i /></span></span>
           </div>
+          <div className="ci-topo">
+            <span className="ci-redondo"><span className="ci-menu"><i /><i /></span><span className="ci-ponto" /></span>
+            <span className="ci-app"><LogoClaude className="ci-asterisco" /> Claude</span>
+            <span className="ci-pilula"><span>+</span><span className="ci-tres"><i /><i /><i /></span></span>
+          </div>
+
           <div className="ci-conversa">
             <div className="ci-pedido ci-passo" style={{ "--i": 0 }}>
-              <span className="ci-mencao">@WhatsApp</span> Resume minhas conversas de hoje e responde a Ana com um áudio na minha voz: o orçamento sai amanhã cedo.
+              <span className="ci-mencao"><LogoWhatsApp /> WhatsApp</span> Resume minhas conversas de hoje e responde a Ana com um áudio na minha voz
             </div>
             <div className="ci-pensando ci-passo" style={{ "--i": 1 }}>
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2"><circle cx="8" cy="8" r="6" /><path d="M8 4.5V8l2.2 1.4" strokeLinecap="round" /></svg>
-              Lendo as conversas de hoje e o seu jeito de escrever…
-              <span className="ci-chevron">›</span>
+              <Relogio /> <span>Li as 14 conversas de hoje</span><span className="ci-chevron">›</span>
             </div>
-            <div className="ci-fonte ci-passo" style={{ "--i": 2 }}>
-              <img src={MARCA.logo} alt="" /> WhatsApp Voice MCP <span className="ci-tag">Conector</span>
+            <div className="ci-resumo ci-passo" style={{ "--i": 2 }}>
+              Três pedem resposta. A mais urgente é a da <b>Ana</b>, que quer o orçamento hoje.
             </div>
-            <div className="ci-cartao ci-passo" style={{ "--i": 3 }}>
-              <div className="ci-numeros"><b>14</b> conversas hoje · <em>3 sem resposta</em></div>
-              <ul>
-                <li><span className="ci-av a">A</span>Ana <small>orçamento</small></li>
-                <li><span className="ci-av b">B</span>Bruno <small>entrega</small></li>
-                <li><span className="ci-av j">J</span>Júlia <small>quer marcar reunião</small></li>
-              </ul>
+            <div className="ci-ferramenta ci-passo" style={{ "--i": 3 }}>
+              <img src={MARCA.logo} alt="" /> <span>WhatsApp Voice MCP</span> <em>áudio pronto</em>
             </div>
-            <div className="ci-audio ci-passo" style={{ "--i": 4 }}>
-              <div className="ci-audio-topo">Rascunho para a Ana · com a sua voz</div>
-              <div className="ci-audio-linha">
-                <span className="ci-play" />
-                <span className="ci-onda">{onda.map((h, i) => <i key={i} style={{ height: h }} />)}</span>
-                <small>0:06</small>
+
+            <div className="ci-zap ci-passo" style={{ "--i": 4 }}>
+              <div className="ci-zap-topo">
+                <span className="ci-av">A</span>
+                <span className="ci-zap-nome">Ana<small>online</small></span>
+                <LogoWhatsApp className="ci-zap-logo" />
               </div>
-              <p>“Oi Ana! Amanhã cedinho te mando o orçamento, tá?”</p>
+              <div className="ci-zap-corpo">
+                <div className="ci-balao-in">Consegue me mandar o orçamento hoje? <small>14:02</small></div>
+                <div className="ci-balao-out">
+                  <span className="ci-foto">F<i /></span>
+                  <span className="ci-play" />
+                  <span className="ci-onda">{ONDA.map((h, i) => <i key={i} style={{ height: h }} />)}</span>
+                  <small className="ci-dur">0:06</small>
+                  <small className="ci-hora">14:05 <b>✓✓</b></small>
+                </div>
+              </div>
             </div>
-            <div className="ci-resposta ci-passo" style={{ "--i": 5 }}>Gravei com a sua voz. Posso mandar para a Ana?</div>
+
+            <div className="ci-resposta ci-passo" style={{ "--i": 5 }}>
+              Gravei com a sua voz: <i>“Oi Ana! Te mando o orçamento ainda hoje, tá?”</i> Posso enviar?
+            </div>
+            <div className="ci-chips ci-passo" style={{ "--i": 6 }}><span>Pode enviar</span><span>Ajustar</span></div>
           </div>
-          <div className="ci-entrada"><span>Responder ao Claude…</span><i /></div>
+
+          <div className="ci-caixa">
+            <span>Responder ao Claude</span>
+            <span className="ci-caixa-acoes"><i className="ci-caixa-mais">+</i><i className="ci-caixa-mic" /></span>
+          </div>
         </div>
       </div>
       <figcaption className="ci-oculto">
-        Exemplo: no Claude, a pessoa pede para resumir o WhatsApp do dia e responder a Ana com um áudio. O conector lê as conversas, mostra quem ficou sem resposta e prepara o áudio com a voz da pessoa, que só é enviado depois do ok dela.
+        Exemplo: no Claude, a pessoa pede para resumir o WhatsApp do dia e responder a Ana com um áudio. O conector lê as conversas e prepara o áudio com a voz da pessoa, que só é enviado depois do ok dela.
       </figcaption>
     </figure>
   );
@@ -148,58 +185,61 @@ function Celular({ ligado }) {
 function Guia({ ia, setIa, fechar }) {
   const [origem, setOrigem] = useState(0);
   const dados = IAS[ia];
+  const Logo = LOGO[ia];
   return (
-    <div className="ci-guia">
+    <div className={"ci-guia " + ia}>
+      <span className="ci-alca" aria-hidden="true" />
       <div className="ci-guia-topo">
-        <h2 id="ci-guia-titulo">Como conectar no {dados.nome}</h2>
+        <span className={"ci-tile " + ia}><Logo /></span>
+        <div className="ci-guia-titulos">
+          <h2 id="ci-guia-titulo">Conectar no {dados.nome}</h2>
+          <p>Leva um minuto. Até entrarmos no diretório oficial do {dados.nome}, a conexão é feita com o seu link.</p>
+        </div>
         <button type="button" className="ci-x" onClick={fechar} aria-label="Fechar"><Fechar /></button>
       </div>
 
       <div className="ci-abas" role="tablist" aria-label="Assistente">
-        {Object.entries(IAS).map(([chave, v]) => (
-          <button key={chave} type="button" role="tab" aria-selected={ia === chave} onClick={() => setIa(chave)}>
-            {chave === "claude" ? <Asterisco /> : <Balao />} {v.nome}
-          </button>
-        ))}
+        {Object.entries(IAS).map(([chave, v]) => {
+          const L = LOGO[chave];
+          return (
+            <button key={chave} type="button" role="tab" aria-selected={ia === chave} onClick={() => setIa(chave)}>
+              <span className={"ci-aba-logo " + chave}><L /></span> {v.nome}
+            </button>
+          );
+        })}
       </div>
 
-      <section className="ci-bloco" aria-labelledby="ci-link-titulo">
-        <h3 id="ci-link-titulo"><span className="ci-num">1</span>Tenha o link do seu conector</h3>
-        <div className="ci-origem" role="radiogroup" aria-label="Qual versão você usa">
-          <button type="button" role="radio" aria-checked={origem === 0} onClick={() => setOrigem(0)}>Tudo pronto</button>
-          <button type="button" role="radio" aria-checked={origem === 1} onClick={() => setOrigem(1)}>Código aberto</button>
-        </div>
-        {origem === 0 ? (
-          <>
-            <p>Assine, leia o QR Code com o seu WhatsApp e receba o seu link pessoal. Nós temos as nossas próprias instâncias de WhatsApp e cuidamos de tudo com segurança: servidor, conexão e atualizações. Guarde o link como uma senha.</p>
-            <div className="ci-link"><code>{LINK_PAGO}</code><Copiar texto={LINK_PAGO} /></div>
-          </>
-        ) : (
-          <>
-            <p>Suba o conector no seu próprio servidor seguindo o passo a passo do GitHub. O link fica no formato abaixo, com o token que você mesmo cria.</p>
-            <div className="ci-link"><code>{LINK_PROPRIO}</code><Copiar texto={LINK_PROPRIO} /></div>
-            <a className="ci-texto-link" href={LINKS.github} rel="noopener" target="_blank">Ver o código no GitHub ›</a>
-          </>
-        )}
-      </section>
+      <ol className="ci-linha">
+        <li className="ci-etapa ci-etapa-link">
+          <h3 id="ci-link-titulo">Pegue o link do seu conector</h3>
+          <div className="ci-origem" role="radiogroup" aria-labelledby="ci-link-titulo">
+            <button type="button" role="radio" aria-checked={origem === 0} onClick={() => setOrigem(0)}>Tudo pronto</button>
+            <button type="button" role="radio" aria-checked={origem === 1} onClick={() => setOrigem(1)}>Código aberto</button>
+          </div>
+          {origem === 0 ? (
+            <p>Assine, leia o QR Code com o seu WhatsApp e receba o seu link pessoal. Nós temos as nossas próprias instâncias de WhatsApp e cuidamos de tudo com segurança: servidor, conexão e atualizações.</p>
+          ) : (
+            <p>Suba o conector no seu próprio servidor com o passo a passo do <a href={LINKS.github} rel="noopener" target="_blank">GitHub</a>. O token do link é você quem cria.</p>
+          )}
+          <div className="ci-link">
+            <code>{origem === 0 ? LINK_PAGO : LINK_PROPRIO}</code>
+            <Copiar texto={origem === 0 ? LINK_PAGO : LINK_PROPRIO} />
+          </div>
+          <small className="ci-dica">Guarde o link como uma senha: quem tem o link usa o seu WhatsApp.</small>
+        </li>
+        {dados.passos.map((p, i) => <li key={ia + i} className="ci-etapa"><p>{p}</p></li>)}
+      </ol>
 
-      <section className="ci-bloco" aria-labelledby="ci-passos-titulo">
-        <h3 id="ci-passos-titulo"><span className="ci-num">2</span>Adicione no {dados.nome}</h3>
-        <ol className="ci-passos">
-          {dados.passos.map((p, i) => <li key={ia + i}>{p}</li>)}
-        </ol>
-        <ul className="ci-notas">
-          {dados.notas.map((n, i) => <li key={ia + "n" + i}>{n}</li>)}
-        </ul>
-      </section>
-
-      <p className="ci-diretorio">Ainda não estamos no diretório oficial do {dados.nome}, por isso a conexão é pelo link. Leva um minuto.</p>
+      <div className="ci-notas">
+        <Info />
+        <ul>{dados.notas.map((n, i) => <li key={ia + "n" + i}>{n}</li>)}</ul>
+      </div>
 
       <div className="ci-guia-acoes">
-        {origem === 0 ? (
-          <BotaoMetal href={LINKS.assinar} tamanho="md">Assinar e receber meu link <Seta /></BotaoMetal>
-        ) : null}
-        <a className="ci-secundario" href={dados.abrir.href} target="_blank" rel="noopener">{dados.abrir.texto} ↗</a>
+        {origem === 0 ? <BotaoMetal href={LINKS.assinar} tamanho="md">Assinar e receber meu link <Seta /></BotaoMetal> : null}
+        <a className={"ci-abrir " + ia} href={dados.abrir.href} target="_blank" rel="noopener">
+          <Logo className="ci-abrir-logo" /> {dados.abrir.texto} <span aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
   );
@@ -217,7 +257,7 @@ export default function App() {
     const el = figura.current;
     if (!el) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) { setLigado(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setLigado(true); io.disconnect(); } }, { threshold: 0.35 });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setLigado(true); io.disconnect(); } }, { threshold: 0, rootMargin: "0px 0px -15% 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -232,14 +272,19 @@ export default function App() {
 
   return (
     <section id="conectar" aria-labelledby="ci-titulo">
-      <div className="ci-brilho" aria-hidden="true" />
       <header className="ci-cabeca">
         <h2 id="ci-titulo">
-          Seu WhatsApp com <span className="ci-destaque">a sua voz</span>
-          <br />
-          dentro do <span className="ci-selos" aria-hidden="true"><span className="ci-selo chatgpt"><Balao /></span><span className="ci-selo claude"><Asterisco /></span></span> Claude e do ChatGPT
+          Seu WhatsApp com <span className="ci-destaque">a sua voz</span>{" "}
+          <span className="ci-l2">
+            no
+            <span className="ci-selos" aria-hidden="true">
+              <span className="ci-selo chatgpt"><LogoOpenAI /></span>
+              <span className="ci-selo claude"><LogoClaude /></span>
+            </span>
+            Claude e ChatGPT
+          </span>
         </h2>
-        <button type="button" className="ci-como" onClick={() => abrir(ia)}>
+        <button type="button" className="ci-como" onClick={() => abrir(ia)} aria-haspopup="dialog">
           <Interrogacao /> Como conectar?
         </button>
       </header>
@@ -248,12 +293,12 @@ export default function App() {
         <Celular ligado={ligado} />
         <div className="ci-botoes">
           <button type="button" className="ci-botao claude" onClick={() => abrir("claude")} aria-haspopup="dialog">
-            <Asterisco /> Conectar no Claude
+            <LogoClaude className="ci-botao-logo" /> Conectar no Claude
           </button>
           <button type="button" className="ci-botao chatgpt" onClick={() => abrir("chatgpt")} aria-haspopup="dialog">
-            <Balao /> Conectar no ChatGPT
+            <LogoOpenAI className="ci-botao-logo" /> Conectar no ChatGPT
           </button>
-          <p className="ci-rodape">Você recebe o link depois de assinar o plano {PLANO.nome}, de {PLANO.por}{PLANO.periodo}. Ou suba no seu servidor com o código aberto.</p>
+          <p className="ci-rodape">O link chega depois de assinar o plano {PLANO.nome}, por {PLANO.por}{PLANO.periodo}. Ou suba no seu servidor com o código aberto.</p>
         </div>
       </div>
 

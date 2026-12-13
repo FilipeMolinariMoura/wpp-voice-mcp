@@ -83,6 +83,10 @@ para indicar compatibilidade. A lista de assistentes, com a documentação ofici
 `docs/assistentes.md`. Antes de incluir um assistente novo na parede, confirme na documentação
 oficial que ele aceita conector MCP remoto (URL).
 
+Exceção: a seção "Conectar no Claude / ChatGPT" (`app/src/sections/conectar-ia/icones.js`) usa o
+símbolo oficial da OpenAI, tirado do pacote `@lobehub/icons-static-svg` (licença MIT), a pedido do
+Filipe. O título dessa seção usa a fonte Anton (licença OFL), em `app/public/fonts/`.
+
 ## Dois jeitos de cobrar
 
 | | Modo link (principal) | Modo integrado (avançado) |
