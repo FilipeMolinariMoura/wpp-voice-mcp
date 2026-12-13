@@ -24,7 +24,7 @@ export default function App() {
       <AnimatedRing/>
       <div className="cta-content">
         <BrandTile/>
-        <div className="cta-copy"><h2 id="cta-heading">Seu WhatsApp no seu assistente. Hoje.</h2><p>Assine, leia o QR Code e cole o link no Claude ou no ChatGPT.<br/> Depois de conectado, o próprio assistente explica o resto.</p></div>
+        <div className="cta-copy"><h2 id="cta-heading">Seu WhatsApp no seu assistente. Hoje.</h2><p>Assine, leia o QR Code no seu painel e conecte no Claude ou no ChatGPT.<br/> Depois de conectado, o próprio assistente explica o resto.</p></div>
         <div className="cta-actions"><BotaoMetal href={LINKS.assinar} tamanho="lg">Assinar por {PLANO.por}{PLANO.periodo} <Seta /></BotaoMetal><a className="button secondary" href={LINKS.conectar}>Ver como conectar</a></div>
       </div>
     </div></div>

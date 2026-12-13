@@ -93,6 +93,8 @@ export interface WhatsAppProvider {
   connect(inst: InstanceRef, phone?: string): Promise<ConnectResult>;
   createInstance(name: string, phone?: string): Promise<{ name: string; token?: string }>;
   setWebhook(inst: InstanceRef, url: string): Promise<void>;
+  /** Desconecta o aparelho (o cliente lê um QR Code novo depois). Opcional. */
+  disconnect?(inst: InstanceRef): Promise<void>;
   /** Traduz o corpo de um webhook de mensagem recebida. Lista vazia se não for mensagem. */
   parseWebhook(body: unknown): IncomingMessage[];
 }

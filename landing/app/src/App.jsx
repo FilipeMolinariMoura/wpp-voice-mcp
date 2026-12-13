@@ -55,7 +55,7 @@ export default function App() {
       <div className="pricing-call-to-action-root"><PricingCallToAction /></div>
       <div className="more-ways-to-grow-root"><MoreWaysToGrow /></div>
       <div className="see-revenue-in-real-time-root"><SeeRevenueInRealTime /></div>
-      <FaixaAssinar titulo="Comece hoje, sem instalar nada." texto="Assine, leia o QR Code com o celular e cole o link no Claude ou no ChatGPT. Em poucos minutos o seu assistente já lê e responde o seu WhatsApp." />
+      <FaixaAssinar titulo="Comece hoje, sem instalar nada." texto="Assine, leia o QR Code no seu painel e conecte no Claude ou no ChatGPT com o seu e-mail. Em poucos minutos o seu assistente já lê e responde o seu WhatsApp." />
       <div className="build-and-test-your-purchase-root"><BuildAndTestYourPurchase /></div>
       <div className="glam-ai-testimonial-root"><GlamAiTestimonial /></div>
       <div className="user-acquisition-root"><UserAcquisition /></div>

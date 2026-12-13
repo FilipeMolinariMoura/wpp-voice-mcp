@@ -10,6 +10,7 @@ import { inc, render } from "./metrics.js";
 import { log } from "../logger.js";
 import type { ToolOptions } from "../tools/index.js";
 import { createOAuth, OAuthStore, resourceMetadataUrl } from "./oauth.js";
+import { createPanel } from "../hosted/panel.js";
 
 export function safeEqual(a: string, b: string): boolean {
   const ha = createHash("sha256").update(a).digest();
@@ -58,7 +59,12 @@ export interface HttpOptions {
 
 export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Server {
   const c = rt.config;
-  const oauth = createOAuth({ rt, store: new OAuthStore(c.DATA_DIR), send, readBody, safeEqual });
+  const oauthStore = new OAuthStore(c.DATA_DIR);
+  const oauth = createOAuth({ rt, store: oauthStore, send, readBody, safeEqual });
+  const panel =
+    rt.sessions && rt.provisioning
+      ? createPanel({ rt, sessions: rt.sessions, send, readBody, oauth: oauthStore })
+      : undefined;
 
   async function resolveMcpContext(
     req: IncomingMessage,
@@ -208,19 +214,22 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
         return;
       }
     }
-    const route = path.startsWith("/mcp")
-      ? "/mcp"
-      : path.startsWith("/webhook")
-        ? "/webhook"
-        : path.startsWith("/agenda")
-          ? "/agenda"
-          : path;
+    const route = path.startsWith("/api/painel")
+      ? "/api/painel"
+      : path.startsWith("/mcp")
+        ? "/mcp"
+        : path.startsWith("/webhook")
+          ? "/webhook"
+          : path.startsWith("/agenda")
+            ? "/agenda"
+            : path;
     res.on("finish", () =>
       inc("wvm_http_requests_total", { rota: route.length > 30 ? "outra" : route, status: String(res.statusCode) }),
     );
 
     const run = async () => {
       if (await oauth.route(req, res, path, url)) return;
+      if (panel && (await panel.route(req, res, path, url))) return;
       if (path === "/healthz") return send(res, 200, { ok: true, versao: VERSION, modo: c.MODE });
       if (path === "/metrics") {
         if (c.METRICS_TOKEN && !(bearer(req) && safeEqual(bearer(req)!, c.METRICS_TOKEN)))

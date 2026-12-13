@@ -68,7 +68,7 @@ function Conectar() {
         </div>
       </section>
 
-      <FaixaAssinar titulo="Pronto para conectar?" texto="Assine o plano Tudo pronto e receba o link do seu conector em minutos. Pix, cartão ou boleto." />
+      <FaixaAssinar titulo="Pronto para conectar?" texto="Assine o plano Tudo pronto e conecte em minutos, sem instalar nada. Pix, cartão ou boleto." />
     </Pagina>
   );
 }

@@ -1,6 +1,6 @@
 // Peças de confiança: garantias, formas de pagamento, quem faz e dúvidas.
 // Regra: só fatos verificáveis. Nada de número de cliente, depoimento ou selo inventado.
-import { AUTOR, LIMITES, LINKS, PLANO, PRAZO_ATIVACAO_HORAS } from "../site.js";
+import { AUTOR, LIMITES, LINKS, PLANO } from "../site.js";
 import { BotaoMetal, Seta } from "./BotaoMetal.jsx";
 
 const Icone = {
@@ -127,7 +127,7 @@ const DUVIDAS = [
   {
     p: "Em quanto tempo fica pronto?",
     r: [
-      `Em até ${PRAZO_ATIVACAO_HORAS} horas depois do pagamento confirmado, normalmente bem antes. Você recebe o QR Code para conectar o seu número e, em seguida, o link do seu conector com o passo a passo.`,
+      "Na hora. Assim que o pagamento é confirmado, chega um e-mail com o acesso ao seu painel: você lê o QR Code com o celular e conecta no Claude ou no ChatGPT em poucos minutos. Pelo Pix, a confirmação sai em segundos.",
     ],
   },
   {

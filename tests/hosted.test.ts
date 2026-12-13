@@ -72,7 +72,7 @@ describe("clientes e provisionamento", () => {
     const r1 = await prov.handleEvent(event("ativar", "evt_1"));
     expect(r1.estado).toBe("aguardando_instancia");
     expect(wa.sent[0]).toMatchObject({ inst: "admin", to: OWNER });
-    expect(wa.sent[0]!.text).toContain("criar-instancia");
+    expect(wa.sent[0]!.text).toContain("painel");
     expect((await prov.handleEvent(event("ativar", "evt_1"))).ignorado).toBe("evento repetido");
     const id = r1.cliente!;
     const inst = await prov.createInstance(id);
@@ -108,7 +108,7 @@ describe("clientes e provisionamento", () => {
     expect(await prov.checkPendingConnections()).toBe(0);
     wa.state = "conectado";
     expect(await prov.checkPendingConnections()).toBe(1);
-    expect(wa.sent.some((s) => s.to === "5521988881234" && s.text?.includes("/mcp/wvm_"))).toBe(true);
+    expect((await prov.tenants.list())[0]!.estado).toBe("ativo");
   });
 
   it("modelos de mensagem em pt-BR sem travessão", () => {

@@ -42,7 +42,7 @@
 
       <h2 id="requisitos">1. O que você precisa</h2>
       <ul>
-        <li>Uma assinatura do plano <a href="/#planos">Tudo pronto</a>. Depois do pagamento, você conecta o seu WhatsApp lendo um QR Code no celular e recebe, no próprio WhatsApp, o <strong>link do seu conector</strong>.</li>
+        <li>Uma assinatura do plano <a href="/#planos">Tudo pronto</a>. Depois do pagamento, você entra no <a href="/painel">seu painel</a> com o e-mail da assinatura e conecta o seu WhatsApp lendo um QR Code no celular.</li>
         <li>Uma conta no Claude (site, app de computador ou celular).</li>
       </ul>
       <p>Quem prefere rodar no próprio servidor pode usar a versão de <a href="https://github.com/FilipeMolinariMoura/wpp-voice-mcp" rel="noopener">código aberto</a>, com licença MIT.</p>
@@ -50,11 +50,11 @@
       <h2 id="conectar">2. Conectar no Claude</h2>
       <ol>
         <li>No Claude, abra <strong>Personalizar</strong> &gt; <strong>Conectores</strong> e procure por <strong>WhatsApp Voice MCP</strong>.</li>
-        <li>Clique em <strong>Conectar</strong>. Abre uma página nossa pedindo o link do seu conector.</li>
-        <li>Cole o link que chegou no seu WhatsApp e clique em <strong>Autorizar</strong>. Você volta para o Claude já conectado.</li>
+        <li>Clique em <strong>Conectar</strong>. Abre uma página nossa: entre com o e-mail da assinatura e digite o código de 6 dígitos que chega nele. Se você já entrou no painel neste navegador, nem precisa do código.</li>
+        <li>Clique em <strong>Autorizar</strong>. Você volta para o Claude já conectado.</li>
       </ol>
-      <p>O Claude recebe uma autorização própria, que vale por uma hora e se renova sozinha. Se você trocar o link do conector, todas as autorizações antigas deixam de valer. Para desconectar, use o botão de desconectar na mesma tela de conectores.</p>
-      <p>Ainda dá para usar do jeito antigo: <strong>Adicionar conector personalizado</strong> e colar o link inteiro. O passo a passo está em <a href="/instalar">Como conectar</a>.</p>
+      <p>O Claude recebe uma autorização própria, que vale por uma hora e se renova sozinha. Se você gerar um link pessoal novo no painel, todas as autorizações antigas deixam de valer. Para desconectar, use o botão de desconectar na mesma tela de conectores.</p>
+      <p>Não achou na lista? Use <strong>Adicionar conector personalizado</strong> com a URL <code>https://mcp.prismax.tech/mcp</code> e siga os mesmos passos. Para outros assistentes, o seu link pessoal fica no painel. O passo a passo está em <a href="/instalar">Como conectar</a>.</p>
 
       <h2 id="exemplos">3. Exemplos de pedidos</h2>
       <ul>
@@ -97,10 +97,10 @@
 
       <h2 id="problemas">7. Se algo der errado</h2>
       <ul>
-        <li><strong>"Essa chave não confere":</strong> copie de novo o link inteiro da mensagem de boas-vindas, sem espaços.</li>
-        <li><strong>"Autorização expirada":</strong> o link do conector foi trocado. Desconecte e conecte de novo com o link novo.</li>
+        <li><strong>"Código errado ou vencido":</strong> peça outro código na mesma página. Ele vale 15 minutos; olhe também a caixa de spam.</li>
+        <li><strong>"Autorização expirada":</strong> o link pessoal foi trocado no painel. Desconecte e conecte de novo.</li>
         <li><strong>Assinatura suspensa:</strong> o conector avisa e para de funcionar até o pagamento ser regularizado.</li>
-        <li><strong>WhatsApp desconectado:</strong> peça ao assistente "conecta meu WhatsApp" e leia o QR Code de novo.</li>
+        <li><strong>WhatsApp desconectado:</strong> abra o <a href="/painel">seu painel</a> e leia o QR Code de novo.</li>
       </ul>
 
       <h2 id="suporte">8. Suporte</h2>

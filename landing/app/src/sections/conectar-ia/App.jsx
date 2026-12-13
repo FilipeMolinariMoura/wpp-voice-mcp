@@ -9,7 +9,7 @@ import { LINKS, MARCA, PLANO } from "../../site.js";
 import { BotaoMetal, Seta } from "../../vendas/BotaoMetal.jsx";
 import { P_CLAUDE, P_OPENAI, P_WHATSAPP } from "./icones.js";
 
-const LINK_PAGO = "https://wpp.prismax.tech/mcp/SEU-LINK";
+const LINK_PAGO = "https://mcp.prismax.tech/mcp";
 const LINK_PROPRIO = "https://SEU_DOMINIO/mcp/SEU-TOKEN";
 
 const IAS = {
@@ -20,8 +20,8 @@ const IAS = {
     passos: [
       <>No Claude, no site ou no app do computador, abra <b>Personalizar</b> › <b>Conectores</b>.</>,
       <>Clique em <b>+</b> e depois em <b>Adicionar conector personalizado</b>.</>,
-      <>Dê o nome <b>WhatsApp</b> e cole o link do seu conector no campo da URL.</>,
-      <>Na autenticação, deixe <b>sem login</b>: o seu link já é a sua chave. Clique em <b>Adicionar</b>.</>,
+      <>Dê o nome <b>WhatsApp</b>, cole o endereço do conector no campo da URL e clique em <b>Adicionar</b>.</>,
+      <>Clique em <b>Conectar</b>. Abre a nossa página: entre com o e-mail da assinatura e clique em <b>Autorizar</b>.</>,
       <>Numa conversa, ligue o WhatsApp em <b>+</b> › <b>Conectores</b> e peça: “resume minhas conversas de hoje”.</>,
     ],
     notas: [
@@ -37,8 +37,8 @@ const IAS = {
     passos: [
       <>No navegador do computador, abra <b>chatgpt.com/plugins</b>. Pelo app do celular ainda não dá para adicionar.</>,
       <>Clique em <b>+</b> e depois em <b>Adicionar servidor MCP personalizado</b>.</>,
-      <>Dê o nome <b>WhatsApp</b> e, em <b>Conexão</b>, cole o link do seu conector.</>,
-      <>Na autenticação, escolha <b>Sem autenticação</b>: o seu link já é a sua chave.</>,
+      <>Dê o nome <b>WhatsApp</b> e, em <b>Conexão</b>, cole o endereço do conector.</>,
+      <>Na autenticação, escolha <b>OAuth</b>, sem preencher nada. Na nossa página, entre com o seu e-mail e autorize.</>,
       <>Marque o aviso, clique em <b>Criar como plugin</b> e instale. Depois é só pedir numa conversa.</>,
     ],
     notas: [
@@ -205,13 +205,13 @@ function Guia({ ia, setIa, fechar }) {
 
       <ol className="ci-linha">
         <li className="ci-etapa ci-etapa-link">
-          <h3 id="ci-link-titulo">Pegue o link do seu conector</h3>
+          <h3 id="ci-link-titulo">O endereço do conector</h3>
           <div className="ci-origem" role="radiogroup" aria-labelledby="ci-link-titulo">
             <button type="button" role="radio" aria-checked={origem === 0} onClick={() => setOrigem(0)}>Tudo pronto</button>
             <button type="button" role="radio" aria-checked={origem === 1} onClick={() => setOrigem(1)}>Código aberto</button>
           </div>
           {origem === 0 ? (
-            <p>Assine, leia o QR Code com o seu WhatsApp e receba o seu link pessoal. Nós temos as nossas próprias instâncias de WhatsApp e cuidamos de tudo com segurança: servidor, conexão e atualizações.</p>
+            <p>Assine e leia o QR Code no seu painel. O endereço é o mesmo para todo mundo: quem entra é você, com um código no seu e-mail. Nós cuidamos de servidor, conexão e atualizações.</p>
           ) : (
             <p>Suba o conector no seu próprio servidor com o passo a passo do <a href={LINKS.github} rel="noopener" target="_blank">GitHub</a>. O token do link é você quem cria.</p>
           )}
@@ -219,7 +219,7 @@ function Guia({ ia, setIa, fechar }) {
             <code>{origem === 0 ? LINK_PAGO : LINK_PROPRIO}</code>
             <Copiar texto={origem === 0 ? LINK_PAGO : LINK_PROPRIO} />
           </div>
-          <small className="ci-dica">Guarde o link como uma senha: quem tem o link usa o seu WhatsApp.</small>
+          <small className="ci-dica">{origem === 0 ? "Sem chave para guardar: cada assistente só entra depois que você autoriza." : "Guarde o link como uma senha: quem tem o link usa o seu WhatsApp."}</small>
         </li>
         {dados.passos.map((p, i) => <li key={ia + i} className="ci-etapa"><p>{p}</p></li>)}
       </ol>
@@ -230,7 +230,7 @@ function Guia({ ia, setIa, fechar }) {
       </div>
 
       <div className="ci-guia-acoes">
-        {origem === 0 ? <BotaoMetal href={LINKS.assinar} tamanho="md">Assinar e receber meu link <Seta /></BotaoMetal> : null}
+        {origem === 0 ? <BotaoMetal href={LINKS.assinar} tamanho="md">Assinar e conectar <Seta /></BotaoMetal> : null}
         <a className={"ci-abrir " + ia} href={dados.abrir.href} target="_blank" rel="noopener">
           <Logo className={"ci-abrir-logo " + ia} /> {dados.abrir.texto} <span aria-hidden="true">↗</span>
         </a>
@@ -288,7 +288,7 @@ export default function App() {
               <span className="ci-selo"><LogoOpenAI /></span>
             </span>
           </h2>
-          <p className="ci-sub">Cole o link do seu conector uma vez e peça numa conversa: o assistente lê, resume e responde com a sua voz.</p>
+          <p className="ci-sub">Conecte uma vez, com o seu e-mail, e peça numa conversa: o assistente lê, resume e responde com a sua voz.</p>
 
           <div className="ci-opcoes">
             {Object.entries(IAS).map(([chave, v]) => {
@@ -307,7 +307,7 @@ export default function App() {
           </div>
 
           <div className="ci-acoes">
-            <BotaoMetal href={LINKS.assinar} tamanho="md">Assinar e receber meu link <Seta /></BotaoMetal>
+            <BotaoMetal href={LINKS.assinar} tamanho="md">Assinar e conectar <Seta /></BotaoMetal>
             <button type="button" className="ci-secundario" onClick={() => abrir(ia)} aria-haspopup="dialog">Como conectar?</button>
           </div>
           <p className="ci-rodape">O link chega depois de assinar o plano {PLANO.nome}, por {PLANO.por}{PLANO.periodo}. Ou suba no seu servidor com o código aberto.</p>

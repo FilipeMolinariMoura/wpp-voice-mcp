@@ -9,6 +9,8 @@ import { normalizePhone, formatPhone } from "../domain/phone.js";
 import { log, maskPhone } from "../logger.js";
 import { type TenantRegistry, type Tenant } from "./tenants.js";
 import { avisoOperador, boasVindas, cancelamento, cobrancaAtraso, conectorPronto } from "./templates.js";
+import { type Mailer, emailAtraso, emailBoasVindas, emailCancelado, emailOperador, emailPronto } from "./email.js";
+import type { SessionStore } from "./sessions.js";
 
 /**
  * Confere a assinatura do evento vindo da landing (landing/api/_lib/provisionamento.js):
@@ -79,12 +81,38 @@ export class ProvisioningService {
     readonly tenants: TenantRegistry,
     private readonly wa: WhatsAppProvider,
     private readonly fetchImpl: typeof fetch = fetch,
+    readonly mailer?: Mailer,
+    readonly sessions?: SessionStore,
   ) {
     this.events = new JsonStore(join(config.DATA_DIR, "hosted", "eventos.json"), () => ({ ids: [] }));
   }
 
   connectorUrl(token: string): string {
     return `${this.config.PUBLIC_URL!.replace(/\/+$/, "")}/mcp/${token}`;
+  }
+
+  /** Endereço do painel do cliente. */
+  panelUrl(): string {
+    if (this.config.PANEL_URL) return this.config.PANEL_URL.replace(/\/+$/, "");
+    if (this.config.SITE_URL) return `${this.config.SITE_URL.replace(/\/+$/, "")}/painel`;
+    return `${this.config.PUBLIC_URL!.replace(/\/+$/, "")}/painel`;
+  }
+
+  siteUrl(): string {
+    return (this.config.SITE_URL ?? "https://wpp.prismax.tech").replace(/\/+$/, "");
+  }
+
+  /** Link de entrada direta no painel (uso único), para mandar por e-mail. */
+  async loginUrl(tenantId: string, ttlMs?: number): Promise<string> {
+    if (!this.sessions) return this.panelUrl();
+    const token = await this.sessions.issueLink(tenantId, ttlMs);
+    return `${this.config.PUBLIC_URL!.replace(/\/+$/, "")}/api/painel/entrar/link?t=${token}`;
+  }
+
+  /** E-mail ao cliente. Devolve se saiu. */
+  async emailClient(t: Tenant, mail: { subject: string; html: string; text: string }): Promise<boolean> {
+    if (!t.email || !this.mailer?.enabled) return false;
+    return this.mailer.send({ to: t.email, ...mail });
   }
 
   /** Avisa o operador (OWNER_PHONE via ADMIN_INSTANCE) e o webhook genérico, se houver. */
@@ -113,6 +141,8 @@ export class ProvisioningService {
         log.warn("webhook de avisos falhou", { erro: (err as Error).message });
       }
     }
+    if (this.config.OPERATOR_EMAIL && this.mailer?.enabled)
+      await this.mailer.send({ to: this.config.OPERATOR_EMAIL, ...emailOperador({ titulo, linhas }) });
     log.info("aviso ao operador", { titulo });
   }
 
@@ -155,12 +185,13 @@ export class ProvisioningService {
           `pagamento confirmado (${evt.evento})`,
         );
         t = await this.tenants.transition(t.id, "aguardando_instancia", "aguardando criação da instância");
+        const welcomed = await this.emailClient(t, emailBoasVindas({ nome: t.nome, link: await this.loginUrl(t.id) }));
         await this.notifyOperator("Novo cliente pago", [
           `Cliente: ${t.nome ?? "(sem nome)"} · ${t.telefone ? formatPhone(t.telefone) : "sem telefone"} · ${t.email ?? "sem e-mail"}`,
           `Id: ${t.id}`,
-          this.config.AUTO_PROVISION
-            ? "Criando a instância automaticamente."
-            : `Próximo passo: npm run admin -- criar-instancia ${t.id}`,
+          welcomed
+            ? "Boas-vindas enviadas por e-mail: o cliente conecta sozinho pelo painel."
+            : `Não consegui mandar o e-mail. Link do painel: ${this.panelUrl()}`,
         ]);
         if (this.config.AUTO_PROVISION)
           await this.autoProvision(t.id).catch((err) =>
@@ -179,7 +210,11 @@ export class ProvisioningService {
       if (t.estado === "desativado") return { ok: true, cliente: t.id, estado: t.estado };
       t = await this.tenants.transition(t.id, "suspenso", "inadimplente");
       const text = cobrancaAtraso({ nome: t.nome, linkFatura: evt.pagamento?.invoiceUrl ?? undefined });
-      const sent = this.config.AUTO_PROVISION ? await this.messageClient(t, text) : false;
+      const sent =
+        (await this.emailClient(
+          t,
+          emailAtraso({ nome: t.nome, fatura: evt.pagamento?.invoiceUrl ?? undefined, painel: this.panelUrl() }),
+        )) || (this.config.AUTO_PROVISION ? await this.messageClient(t, text) : false);
       await this.notifyOperator("Pagamento em atraso", [
         `${t.nome ?? t.id}: conector suspenso.`,
         sent ? "Aviso enviado ao cliente." : `Mensagem sugerida:\n${text}`,
@@ -188,12 +223,63 @@ export class ProvisioningService {
     }
     t = await this.tenants.transition(t.id, "desativado", `cancelado (${evt.evento})`);
     const text = cancelamento({ nome: t.nome });
-    const sent = this.config.AUTO_PROVISION ? await this.messageClient(t, text) : false;
+    const sent =
+      (await this.emailClient(t, emailCancelado({ nome: t.nome, assinar: `${this.siteUrl()}/assinar` }))) ||
+      (this.config.AUTO_PROVISION ? await this.messageClient(t, text) : false);
+    await this.sessions?.destroyAll(t.id);
     await this.notifyOperator("Assinatura cancelada", [
       `${t.nome ?? t.id}: conector desligado.`,
       sent ? "Aviso enviado ao cliente." : `Mensagem sugerida:\n${text}`,
     ]);
     return { ok: true, cliente: t.id, estado: t.estado };
+  }
+
+  /** Garante a instância do cliente (cria e liga o webhook na primeira vez). Não pede pareamento. */
+  async prepareInstance(id: string): Promise<Tenant> {
+    let t = await this.tenants.get(id);
+    if (!t.instancia) {
+      const created = await this.wa.createInstance(`wvm-${t.id}`, t.telefone);
+      t = await this.tenants.update(id, (x) => {
+        x.instancia = created.name;
+        if (created.token) x.instanciaToken = created.token;
+      });
+      if (this.config.PUBLIC_URL) {
+        try {
+          await this.wa.setWebhook(
+            { name: t.instancia!, token: t.instanciaToken },
+            `${this.config.PUBLIC_URL.replace(/\/+$/, "")}/webhook/whatsapp/${t.id}.${t.webhookSegredo}`,
+          );
+        } catch (err) {
+          log.warn("não consegui ligar o webhook da instância", { cliente: t.id, erro: (err as Error).message });
+        }
+      }
+    }
+    if (t.estado === "pago") t = await this.tenants.transition(id, "aguardando_instancia", "preparando a instância");
+    if (t.estado === "aguardando_instancia")
+      t = await this.tenants.transition(id, "aguardando_conexao", "instância pronta, aguardando o QR Code");
+    return t;
+  }
+
+  /** QR Code (ou código de pareamento, se vier o telefone) para o painel. */
+  async connectFor(id: string, phone?: string) {
+    const t = await this.prepareInstance(id);
+    const tel = phone ? (normalizePhone(phone) ?? undefined) : undefined;
+    return this.wa.connect({ name: t.instancia!, token: t.instanciaToken }, tel);
+  }
+
+  /** Confere a conexão; se o WhatsApp acabou de conectar, ativa o conector e avisa o cliente. */
+  async syncConnection(id: string): Promise<{ tenant: Tenant; whatsapp: string; ativou: boolean }> {
+    let t = await this.tenants.get(id);
+    if (!t.instancia) return { tenant: t, whatsapp: "sem_instancia", ativou: false };
+    const state = await this.wa.connectionState({ name: t.instancia, token: t.instanciaToken });
+    let ativou = false;
+    if (state === "conectado" && t.estado === "aguardando_conexao") {
+      t = (await this.activate(id)).tenant;
+      ativou = true;
+      await this.emailClient(t, emailPronto({ nome: t.nome, painel: this.panelUrl() }));
+      await this.notifyOperator("Cliente ativo", [`${t.nome ?? t.id} conectou o WhatsApp pelo painel.`]);
+    }
+    return { tenant: t, whatsapp: state, ativou };
   }
 
   /** Cria a instância na Evolution, liga o webhook e devolve o código de pareamento. */
@@ -256,21 +342,14 @@ export class ProvisioningService {
 
   /** AUTO_PROVISION=true: quem conectou o WhatsApp recebe o conector pronto. */
   async checkPendingConnections(): Promise<number> {
-    if (!this.config.AUTO_PROVISION) return 0;
     let activated = 0;
     for (const t of await this.tenants.list()) {
       if (t.estado !== "aguardando_conexao" || !t.instancia) continue;
-      const state = await this.wa.connectionState({ name: t.instancia, token: t.instanciaToken });
-      if (state !== "conectado") continue;
-      const r = await this.activate(t.id);
-      const sent = await this.messageClient(r.tenant, r.mensagem);
-      await this.notifyOperator("Cliente ativo", [
-        `${r.tenant.nome ?? r.tenant.id} conectou o WhatsApp.`,
-        sent
-          ? "Conector enviado ao cliente."
-          : "Não consegui mandar o conector ao cliente: rode ativar de novo pelo admin para gerar outro token.",
-      ]);
-      activated++;
+      try {
+        if ((await this.syncConnection(t.id)).ativou) activated++;
+      } catch (err) {
+        log.warn("conferência de conexão falhou", { cliente: t.id, erro: (err as Error).message });
+      }
     }
     return activated;
   }

@@ -24,6 +24,8 @@ export interface TtsProvider {
   synthesize(text: string, voiceId?: string): Promise<{ audio: Buffer; mimetype: string }>;
   listVoices(): Promise<Voice[]>;
   cloneVoice(name: string, files: AudioFile[], description?: string): Promise<CloneResult>;
+  /** Apaga uma voz clonada (libera a vaga na conta). Opcional. */
+  deleteVoice?(voiceId: string): Promise<void>;
 }
 
 export interface SttProvider {

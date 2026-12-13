@@ -4,7 +4,9 @@ import { JsonStore } from "../util/store.js";
 import { randomToken, sha256Hex } from "../util/ids.js";
 import type { Runtime } from "../runtime.js";
 import type { AppContext } from "../context.js";
-import { STATE_MESSAGE } from "../hosted/tenants.js";
+import { STATE_MESSAGE, type Tenant } from "../hosted/tenants.js";
+import { SESSION_COOKIE, readCookie, sessionCookie } from "../hosted/sessions.js";
+import { emailCodigo } from "../hosted/email.js";
 
 /**
  * Login OAuth 2.1 do conector (Authorization Code + PKCE S256, com registro dinâmico de cliente).
@@ -174,6 +176,18 @@ export class OAuthStore {
     });
   }
 
+  /** Assistentes com autorização válida (renovação ainda viva) para o cliente, pelo nome que se registraram. */
+  async connectedClients(tenantId: string, keyHash?: string): Promise<string[]> {
+    const d = await this.store.read();
+    const now = this.clock();
+    const ids = new Set(
+      Object.values(d.refresh)
+        .filter((g) => g.sub.tenantId === tenantId && g.expires > now && (!keyHash || g.sub.keyHash === keyHash))
+        .map((g) => g.clientId),
+    );
+    return [...new Set([...ids].map((id) => d.clients[id]?.name ?? "Assistente"))];
+  }
+
   async lookupAccess(token: string): Promise<Subject | undefined> {
     const g = (await this.store.read()).access[sha256Hex(token)];
     return g && g.expires > this.clock() ? g.sub : undefined;
@@ -303,14 +317,45 @@ export function createOAuth(deps: OAuthDeps) {
     return { client, redirectUri, state, challenge };
   }
 
-  function redirectWith(res: ServerResponse, uri: string, params: Record<string, string | undefined>): void {
+  function redirectWith(
+    res: ServerResponse,
+    uri: string,
+    params: Record<string, string | undefined>,
+    cookies: string[] = [],
+  ): void {
     const u = new URL(uri);
     for (const [k, v] of Object.entries(params)) if (v !== undefined) u.searchParams.set(k, v);
-    res.writeHead(302, { location: u.toString(), "cache-control": "no-store" });
+    res.writeHead(302, {
+      location: u.toString(),
+      "cache-control": "no-store",
+      ...(cookies.length ? { "set-cookie": cookies } : {}),
+    });
     res.end();
   }
 
-  function page(res: ServerResponse, status: number, html: string, csrf?: string): void {
+  const secure = Boolean(c.PUBLIC_URL?.startsWith("https"));
+
+  /** Cliente da sessão do painel (mesmo domínio do conector), se houver e se puder autorizar. */
+  async function sessionTenant(req: IncomingMessage): Promise<Tenant | undefined> {
+    if (!rt.sessions) return undefined;
+    const id = await rt.sessions.get(readCookie(req.headers.cookie, SESSION_COOKIE));
+    return id ? (await rt.tenants!.list()).find((t) => t.id === id) : undefined;
+  }
+
+  function subjectFromTenant(t: Tenant): Subject | { erro: string } {
+    if (t.estado !== "ativo" || !t.tokenHash) {
+      const painel = rt.provisioning?.panelUrl() ?? "o seu painel";
+      return {
+        erro:
+          t.estado === "suspenso" || t.estado === "desativado"
+            ? STATE_MESSAGE[t.estado]
+            : `Falta conectar o seu WhatsApp. Abra ${painel}, leia o QR Code e volte aqui.`,
+      };
+    }
+    return { tenantId: t.id, keyHash: t.tokenHash };
+  }
+
+  function page(res: ServerResponse, status: number, html: string, csrf?: string, extraCookies: string[] = []): void {
     const headers: Record<string, string> = {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
@@ -320,10 +365,12 @@ export function createOAuth(deps: OAuthDeps) {
       "content-security-policy":
         "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
     };
+    const cookies = [...extraCookies];
     if (csrf)
-      headers["set-cookie"] =
-        `wvm_csrf=${csrf}; Path=/oauth; HttpOnly; SameSite=Lax; Max-Age=1800${c.PUBLIC_URL?.startsWith("https") ? "; Secure" : ""}`;
-    res.writeHead(status, headers);
+      cookies.push(
+        `wvm_csrf=${csrf}; Path=/oauth; HttpOnly; SameSite=Lax; Max-Age=1800${c.PUBLIC_URL?.startsWith("https") ? "; Secure" : ""}`,
+      );
+    res.writeHead(status, cookies.length ? { ...headers, "set-cookie": cookies } : headers);
     res.end(html);
   }
 
@@ -345,10 +392,18 @@ export function createOAuth(deps: OAuthDeps) {
       if ("page" in chk) return page(res, 400, renderPage({ erroFatal: chk.page }));
       if ("error" in chk) return redirectWith(res, chk.redirect!, { error: chk.error, state: chk.state });
       const csrf = randomToken(24);
+      const st = await sessionTenant(req);
       return page(
         res,
         200,
-        renderPage({ params: url.searchParams, clientName: chk.client.name, redirectUri: chk.redirectUri, csrf }),
+        renderPage({
+          params: url.searchParams,
+          clientName: chk.client.name,
+          redirectUri: chk.redirectUri,
+          csrf,
+          sessao: st ? { nome: st.nome, email: st.email } : undefined,
+          emailLogin: Boolean(rt.sessions),
+        }),
         csrf,
       );
     }
@@ -365,20 +420,65 @@ export function createOAuth(deps: OAuthDeps) {
     const chk = await checkAuthorize(form);
     if ("page" in chk) return page(res, 400, renderPage({ erroFatal: chk.page }));
     if ("error" in chk) return redirectWith(res, chk.redirect!, { error: chk.error, state: chk.state });
-    if (form.get("acao") === "cancelar")
-      return redirectWith(res, chk.redirectUri, { error: "access_denied", state: chk.state });
-    const key = extractKey(form.get("chave") ?? "");
-    const sub = key
-      ? await subjectFromKey(key)
-      : { erro: "Cole o link do conector (ele termina com /mcp/ e uma sequência de letras)." };
-    if ("erro" in sub) {
+    const acao = form.get("acao");
+    if (acao === "cancelar") return redirectWith(res, chk.redirectUri, { error: "access_denied", state: chk.state });
+    const st = await sessionTenant(req);
+    const again = (status: number, extra: Partial<Parameters<typeof renderPage>[0]>, cookies: string[] = []) => {
       const csrf = randomToken(24);
       return page(
         res,
-        401,
-        renderPage({ params: form, clientName: chk.client.name, redirectUri: chk.redirectUri, csrf, erro: sub.erro }),
+        status,
+        renderPage({
+          params: form,
+          clientName: chk.client.name,
+          redirectUri: chk.redirectUri,
+          csrf,
+          sessao: st ? { nome: st.nome, email: st.email } : undefined,
+          emailLogin: Boolean(rt.sessions),
+          ...extra,
+        }),
         csrf,
+        cookies,
       );
+    };
+
+    // Entrar com e-mail: manda o código e mostra o campo para digitar.
+    if (acao === "codigo" && rt.sessions) {
+      const email = (form.get("email") ?? "").trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200)
+        return again(400, { erroEmail: "Confira o e-mail." });
+      const r = await rt.sessions.startLogin(email);
+      if (!("motivo" in r) && rt.provisioning?.mailer?.enabled) {
+        const link = `${base(req)}/api/painel/entrar/link?t=${r.linkToken}`;
+        await rt.provisioning.mailer.send({
+          to: r.tenant.email!,
+          ...emailCodigo({ nome: r.tenant.nome, codigo: r.code, link }),
+        });
+      }
+      if ("motivo" in r && r.motivo === "limite")
+        return again(429, { erroEmail: "Já mandamos vários códigos. Espere um pouco e tente de novo." });
+      return again(200, { etapaCodigo: email });
+    }
+
+    let sub: Subject | { erro: string };
+    const cookies: string[] = [];
+    if (acao === "confirmar" && rt.sessions) {
+      const email = (form.get("email") ?? "").trim();
+      const id = await rt.sessions.verifyCode(email, form.get("codigo") ?? "");
+      if (!id)
+        return again(401, { etapaCodigo: email, erroCodigo: "Código errado ou vencido. Confira ou peça outro." });
+      cookies.push(sessionCookie(await rt.sessions.create(id), secure));
+      const t = await rt.tenants!.get(id);
+      sub = subjectFromTenant(t);
+      if ("erro" in sub) return again(403, { erro: sub.erro, sessao: { nome: t.nome, email: t.email } }, cookies);
+    } else {
+      const key = extractKey(form.get("chave") ?? "");
+      sub = key
+        ? await subjectFromKey(key)
+        : st
+          ? subjectFromTenant(st)
+          : { erro: "Entre com o seu e-mail ou cole o link do conector." };
+      if ("erro" in sub) return again(401, { erro: sub.erro });
     }
     const code = await store.issueCode({
       clientId: chk.client.id,
@@ -386,7 +486,7 @@ export function createOAuth(deps: OAuthDeps) {
       challenge: chk.challenge,
       sub,
     });
-    return redirectWith(res, chk.redirectUri, { code, state: chk.state, iss: base(req) });
+    return redirectWith(res, chk.redirectUri, { code, state: chk.state, iss: base(req) }, cookies);
   }
 
   async function token(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -497,42 +597,115 @@ function renderPage(o: {
   csrf?: string;
   erro?: string;
   erroFatal?: string;
+  /** Quem já entrou no painel neste navegador. */
+  sessao?: { nome?: string; email?: string };
+  /** Modo hospedado: oferece entrar com e-mail. */
+  emailLogin?: boolean;
+  /** E-mail para o qual o código foi mandado (mostra o campo do código). */
+  etapaCodigo?: string;
+  erroEmail?: string;
+  erroCodigo?: string;
 }): string {
   const host = o.redirectUri ? new URL(o.redirectUri).host : "";
-  const hidden = HIDDEN.map((k) => {
-    const v = o.params?.get(k);
-    return v == null ? "" : `<input type="hidden" name="${k}" value="${esc(v)}">`;
-  }).join("");
-  const body = o.erroFatal
-    ? `<h1>Não deu para conectar</h1><p class="lead">${esc(o.erroFatal)}</p>`
-    : `<h1>Conectar seu WhatsApp</h1>
-      <p class="lead"><b>${esc(o.clientName ?? "Seu assistente")}</b> quer acessar o seu WhatsApp Voice MCP.</p>
-      <ul class="ok">
+  const hidden =
+    HIDDEN.map((k) => {
+      const v = o.params?.get(k);
+      return v == null ? "" : `<input type="hidden" name="${k}" value="${esc(v)}">`;
+    }).join("") + `<input type="hidden" name="csrf" value="${esc(o.csrf ?? "")}">`;
+  const form = (inner: string, extra = "") =>
+    `<form method="post" action="/oauth/authorize" autocomplete="off"${extra}>${hidden}${inner}</form>`;
+  const cliente = esc(o.clientName ?? "Seu assistente");
+  const inicial = esc((o.clientName ?? "A").trim().charAt(0).toUpperCase() || "A");
+  const cancelar = form(
+    `<button type="submit" name="acao" value="cancelar" class="sec" formnovalidate>Cancelar</button>`,
+  );
+  const permissoes = `<ul class="ok">
         <li>Ler e resumir as suas conversas</li>
         <li>Preparar mensagens e áudios com a sua voz</li>
         <li>Enviar só depois que você aprovar cada envio</li>
-      </ul>
-      <form method="post" action="/oauth/authorize" autocomplete="off">
-        ${hidden}<input type="hidden" name="csrf" value="${esc(o.csrf ?? "")}">
-        <label for="chave">Link do seu conector</label>
-        <input id="chave" name="chave" type="password" required placeholder="Cole aqui o link que chegou no seu WhatsApp" ${o.erro ? 'aria-invalid="true" aria-describedby="erro"' : ""}>
-        ${o.erro ? `<p id="erro" class="erro" role="alert">${esc(o.erro)}</p>` : ""}
-        <p class="dica">Ele chegou na mensagem de boas-vindas, quando você assinou. Perdeu? Fale com o suporte em wpp.prismax.tech/conector.</p>
-        <button type="submit" name="acao" value="autorizar">Autorizar</button>
-        <button type="submit" name="acao" value="cancelar" class="sec" formnovalidate>Cancelar</button>
-      </form>
-      <p class="rodape">Você volta para <b>${esc(host)}</b> depois de autorizar. Pode desconectar quando quiser, no próprio assistente.</p>`;
+      </ul>`;
+  const chaveForm = (
+    aberto: boolean,
+  ) => `<details class="alt"${aberto ? " open" : ""}><summary>Tenho o link do conector</summary>
+        ${form(`<label for="chave">Link do seu conector</label>
+        <input id="chave" name="chave" type="password" required placeholder="https://mcp.prismax.tech/mcp/…">
+        <button type="submit" name="acao" value="autorizar">Autorizar com o link</button>`)}
+      </details>`;
+
+  let corpo: string;
+  if (o.erroFatal) {
+    corpo = `<h1>Não deu para conectar</h1><p class="lead">${esc(o.erroFatal)}</p>`;
+  } else if (o.etapaCodigo) {
+    corpo = `<h1>Confira o seu e-mail</h1>
+      <p class="lead">Se <b>${esc(o.etapaCodigo)}</b> for de um assinante, chegou um código de 6 dígitos. Digite aqui para conectar.</p>
+      ${form(`<input type="hidden" name="email" value="${esc(o.etapaCodigo)}">
+        <label for="codigo">Código</label>
+        <input id="codigo" name="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus placeholder="000000" ${o.erroCodigo ? 'aria-invalid="true" aria-describedby="erro"' : ""}>
+        ${o.erroCodigo ? `<p id="erro" class="erro" role="alert">${esc(o.erroCodigo)}</p>` : ""}
+        <button type="submit" name="acao" value="confirmar">Confirmar e autorizar</button>`)}
+      ${form(`<input type="hidden" name="email" value="${esc(o.etapaCodigo)}"><button type="submit" name="acao" value="codigo" class="sec" formnovalidate>Mandar outro código</button>`)}`;
+  } else if (o.sessao) {
+    const quem = [o.sessao.nome, o.sessao.email]
+      .filter(Boolean)
+      .map((x) => esc(x!))
+      .join(" · ");
+    corpo = `<h1>Conectar seu WhatsApp</h1>
+      <p class="lead"><b>${cliente}</b> quer acessar o seu WhatsApp Voice MCP.</p>
+      ${permissoes}
+      <div class="conta"><span class="bola">✓</span><div><small>Conectando a conta</small><b>${quem || "sua assinatura"}</b></div></div>
+      ${o.erro ? `<p class="erro" role="alert">${esc(o.erro)}</p>` : ""}
+      ${form(`<button type="submit" name="acao" value="autorizar">Autorizar</button>`)}
+      ${cancelar}
+      ${o.emailLogin ? `<details class="alt"><summary>Não é você? Entrar com outro e-mail</summary>${form(`<label for="email">Seu e-mail de assinante</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="voce@email.com"><button type="submit" name="acao" value="codigo">Receber código</button>`)}</details>` : ""}`;
+  } else if (o.emailLogin) {
+    corpo = `<h1>Conectar seu WhatsApp</h1>
+      <p class="lead"><b>${cliente}</b> quer acessar o seu WhatsApp Voice MCP.</p>
+      ${permissoes}
+      ${o.erro ? `<p class="erro" role="alert">${esc(o.erro)}</p>` : ""}
+      ${form(`<label for="email">Seu e-mail de assinante</label>
+        <input id="email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="voce@email.com" ${o.erroEmail ? 'aria-invalid="true" aria-describedby="erro-email"' : ""}>
+        ${o.erroEmail ? `<p id="erro-email" class="erro" role="alert">${esc(o.erroEmail)}</p>` : ""}
+        <p class="dica">Mandamos um código de 6 dígitos para confirmar que é você.</p>
+        <button type="submit" name="acao" value="codigo">Receber código</button>`)}
+      ${cancelar}
+      ${chaveForm(false)}
+      <p class="dica">Ainda não assina? <a href="https://wpp.prismax.tech/assinar" target="_blank" rel="noopener">Conheça o plano Tudo pronto</a>.</p>`;
+  } else {
+    corpo = `<h1>Conectar seu WhatsApp</h1>
+      <p class="lead"><b>${cliente}</b> quer acessar o seu WhatsApp Voice MCP.</p>
+      ${permissoes}
+      ${o.erro ? `<p class="erro" role="alert">${esc(o.erro)}</p>` : ""}
+      ${chaveForm(true)}
+      ${cancelar}`;
+  }
+
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Conectar · WhatsApp Voice MCP</title><meta name="robots" content="noindex">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#fafaf9;color:#17141f;font:16px/1.5 Manrope,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-main{width:100%;max-width:440px;background:#fff;border:1px solid #ece9f3;border-radius:20px;padding:32px;box-shadow:0 10px 30px rgba(111,66,255,.08)}
-.marca{display:flex;align-items:center;gap:10px;font-weight:800;margin-bottom:20px}.marca svg{flex:none}
-h1{font-size:24px;line-height:1.2;margin:0 0 8px}.lead{color:#4a4458;margin:0 0 16px}
-.ok{list-style:none;padding:0;margin:0 0 20px}.ok li{padding-left:26px;position:relative;margin:6px 0;color:#2b2638}.ok li:before{content:"";position:absolute;left:0;top:6px;width:14px;height:14px;border-radius:50%;background:#6f42ff;opacity:.9}
-label{display:block;font-weight:700;margin-bottom:6px}input[type=password]{width:100%;padding:12px 14px;border:1px solid #d9d4e6;border-radius:12px;font:inherit}input:focus{outline:2px solid #8056ff;outline-offset:1px}
-.dica{font-size:14px;color:#6b6479;margin:8px 0 20px}.erro{color:#b42318;font-size:14px;margin:8px 0 0}
-button{width:100%;border:0;border-radius:999px;padding:13px 18px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(135deg,#6f42ff,#8056ff);cursor:pointer}
-button.sec{background:transparent;color:#4a4458;margin-top:8px;font-weight:600}.rodape{font-size:13px;color:#6b6479;margin:20px 0 0}
-</style></head><body><main><div class="marca"><svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0E0D14"/><g transform="translate(77 77) scale(.7)"><path fill="#FF5A1F" d="M56 184A128 128 0 0 1 184 56H328A128 128 0 0 1 456 184V276A128 128 0 0 1 328 404H136L56 456Z"/><rect x="108" y="188" width="40" height="84" rx="20" fill="#0E0D14"/><rect x="172" y="146" width="40" height="168" rx="20" fill="#0E0D14"/><rect x="236" y="118" width="40" height="224" rx="20" fill="#0E0D14"/><rect x="300" y="164" width="40" height="132" rx="20" fill="#0E0D14"/><rect x="364" y="196" width="40" height="68" rx="20" fill="#0E0D14"/></g></svg>WhatsApp Voice MCP</div>${body}</main></body></html>`;
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:28px 18px;color:#24212e;font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#ece4ff 0%,transparent 60%),radial-gradient(700px 400px at -10% 110%,#f1ecff 0%,transparent 60%),#fafaf9}
+main{width:100%;max-width:440px;background:#fff;border:1px solid #ebe8f2;border-radius:24px;padding:30px 30px 26px;box-shadow:0 30px 60px -40px rgba(59,31,154,.35)}
+.par{display:flex;align-items:center;gap:10px;margin-bottom:22px}.par .fio{flex:1;height:2px;background:repeating-linear-gradient(90deg,#d9cffd 0 6px,transparent 6px 11px)}
+.par .app{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}.par .ia{background:#f3efff;color:#5b2fd6;font-weight:800;font-size:18px;border:1px solid #e4dcff}
+h1{font-family:Manrope,Inter,system-ui,sans-serif;font-weight:700;font-size:25px;line-height:1.2;letter-spacing:-.4px;margin:0 0 8px;color:#17141f}
+.lead{color:#4a4656;margin:0 0 14px}
+.ok{list-style:none;padding:14px 16px;margin:0 0 18px;background:#faf8ff;border:1px solid #efeaff;border-radius:16px}.ok li{padding-left:26px;position:relative;margin:5px 0;color:#2b2638;font-size:14px}
+.ok li:before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border-radius:50%;background:#7243ec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E") center/10px no-repeat}
+.conta{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #e6f4ea;background:#f4fbf6;border-radius:14px;margin:0 0 16px}.conta .bola{width:28px;height:28px;border-radius:50%;background:#1f9d55;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.conta small{display:block;color:#5d6b62;font-size:12px}.conta b{display:block;font-size:14px;color:#17141f;word-break:break-word}
+label{display:block;font-weight:600;font-size:13px;color:#4a4656;margin:2px 0 6px}
+input[type=password],input[type=email],input.codigo{width:100%;height:48px;padding:0 14px;border:1px solid #dedae8;border-radius:12px;font:inherit;background:#fff;color:#17141f}
+input.codigo{font-size:24px;letter-spacing:10px;text-align:center;font-weight:700}
+input:focus{outline:none;border-color:#7243ec;box-shadow:0 0 0 4px rgba(114,67,236,.14)}
+.dica{font-size:13px;color:#6b6479;margin:8px 0 14px}.dica a{color:#6232e0}.erro{color:#b42318;font-size:14px;margin:8px 0 6px}
+button{width:100%;margin-top:6px;border:0;border-radius:999px;padding:14px 18px;font:inherit;font-weight:700;font-size:15px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#945cec,#6524ce);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 3px #e9e4f6,0 10px 24px -10px rgba(101,36,206,.7)}
+button:hover{filter:brightness(1.06)}button:focus-visible{outline:3px solid #b9a2ff;outline-offset:3px}
+button.sec{background:transparent;color:#4a4656;box-shadow:none;font-weight:600;margin-top:2px}
+details.alt{margin-top:14px;border-top:1px solid #f0edf5;padding-top:12px}details.alt summary{cursor:pointer;color:#6232e0;font-size:14px;font-weight:600}details.alt form{margin-top:12px}
+.rodape{font-size:12.5px;color:#7a7588;margin:18px 0 0;text-align:center}
+</style></head><body><main>
+<div class="par" aria-hidden="true"><span class="app"><svg width="44" height="44" viewBox="0 0 512 512"><rect width="512" height="512" rx="120" fill="#0E0D14"/><g transform="translate(77 77) scale(.7)"><path fill="#FF5A1F" d="M56 184A128 128 0 0 1 184 56H328A128 128 0 0 1 456 184V276A128 128 0 0 1 328 404H136L56 456Z"/><rect x="108" y="188" width="40" height="84" rx="20" fill="#0E0D14"/><rect x="172" y="146" width="40" height="168" rx="20" fill="#0E0D14"/><rect x="236" y="118" width="40" height="224" rx="20" fill="#0E0D14"/><rect x="300" y="164" width="40" height="132" rx="20" fill="#0E0D14"/><rect x="364" y="196" width="40" height="68" rx="20" fill="#0E0D14"/></g></svg></span><span class="fio"></span><span class="app ia">${inicial}</span></div>
+${corpo}
+${host ? `<p class="rodape">Depois de autorizar, você volta para <b>${esc(host)}</b>. Dá para desconectar quando quiser, no próprio assistente.</p>` : ""}
+</main></body></html>`;
 }

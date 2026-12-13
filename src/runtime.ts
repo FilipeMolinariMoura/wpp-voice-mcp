@@ -7,6 +7,9 @@ import { OpenRouterClient } from "./providers/ai/openrouter.js";
 import { parseNumbersEnv } from "./services/numbers.js";
 import { TenantRegistry, type Tenant } from "./hosted/tenants.js";
 import { ProvisioningService } from "./hosted/provisioning.js";
+import { Cipher } from "./hosted/cipher.js";
+import { Mailer } from "./hosted/email.js";
+import { SessionStore } from "./hosted/sessions.js";
 
 export function createProviders(config: Config): Providers {
   const or = new OpenRouterClient({
@@ -32,6 +35,8 @@ export function createProviders(config: Config): Providers {
 export class Runtime {
   readonly tenants?: TenantRegistry;
   readonly provisioning?: ProvisioningService;
+  readonly sessions?: SessionStore;
+  readonly mailer?: Mailer;
   private local?: AppContext;
   private cache = new Map<string, { stamp: string; ctx: AppContext }>();
 
@@ -43,8 +48,18 @@ export class Runtime {
     > = {},
   ) {
     if (config.MODE === "hosted") {
-      this.tenants = new TenantRegistry(resolve(config.DATA_DIR));
-      this.provisioning = new ProvisioningService(config, this.tenants, providers.wa);
+      const cipher = config.PANEL_SECRET ? new Cipher(config.PANEL_SECRET) : undefined;
+      this.tenants = new TenantRegistry(resolve(config.DATA_DIR), undefined, cipher);
+      this.mailer = new Mailer(config);
+      this.sessions = new SessionStore(resolve(config.DATA_DIR), this.tenants);
+      this.provisioning = new ProvisioningService(
+        config,
+        this.tenants,
+        providers.wa,
+        fetch,
+        this.mailer,
+        this.sessions,
+      );
     }
   }
 

@@ -31,7 +31,7 @@ export class UazapiProvider implements WhatsAppProvider {
 
   private call<T>(
     inst: InstanceRef | null,
-    method: "GET" | "POST",
+    method: "GET" | "POST" | "DELETE",
     path: string,
     json?: unknown,
     timeoutMs?: number,
@@ -178,6 +178,10 @@ export class UazapiProvider implements WhatsAppProvider {
   async createInstance(name: string): Promise<{ name: string; token?: string }> {
     const r = await this.call<Record<string, unknown>>(null, "POST", "/instance/init", { name });
     return { name, token: str(r.token) ?? str(obj(r.instance).token) };
+  }
+
+  async disconnect(inst: InstanceRef): Promise<void> {
+    await this.call(inst, "POST", "/instance/disconnect", {});
   }
 
   async setWebhook(inst: InstanceRef, url: string): Promise<void> {

@@ -4,6 +4,7 @@ import { JsonStore } from "../util/store.js";
 import { randomToken, sha256Hex, shortId } from "../util/ids.js";
 import { UserFacingError } from "../errors.js";
 import type { Metric } from "../services/usage.js";
+import type { Cipher } from "./cipher.js";
 
 export type TenantState = "pago" | "aguardando_instancia" | "aguardando_conexao" | "ativo" | "suspenso" | "desativado";
 
@@ -18,6 +19,8 @@ export interface Tenant {
   /** SHA-256 do token do conector. O token em si nunca fica guardado. */
   tokenHash?: string;
   tokenCriadoEm?: string;
+  /** O link do conector cifrado com o PANEL_SECRET, para o painel mostrar de novo. */
+  tokenCifrado?: string;
   webhookSegredo: string;
   assinaturaId?: string;
   clienteId?: string;
@@ -57,6 +60,7 @@ export class TenantRegistry {
   constructor(
     private readonly rootDir: string,
     private readonly clock: () => Date = () => new Date(),
+    private readonly cipher?: Cipher,
   ) {
     this.store = new JsonStore<TenantData>(join(rootDir, "hosted", "clientes.json"), () => ({ clientes: [] }));
   }
@@ -146,12 +150,18 @@ export class TenantRegistry {
     });
   }
 
+  /** O token atual em texto (só se foi guardado cifrado). */
+  revealToken(t: Tenant): string | undefined {
+    return t.tokenCifrado && this.cipher ? this.cipher.open(t.tokenCifrado) : undefined;
+  }
+
   /** Gera um token novo para o conector (o anterior deixa de valer). Devolve o token em texto uma única vez. */
   async issueToken(id: string): Promise<string> {
     const token = `wvm_${randomToken(32)}`;
     await this.update(id, (t) => {
       t.tokenHash = sha256Hex(token);
       t.tokenCriadoEm = this.clock().toISOString();
+      t.tokenCifrado = this.cipher?.seal(token);
     });
     return token;
   }

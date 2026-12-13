@@ -5,6 +5,7 @@
 export const LINKS = {
   // Checkout próprio (Pix, cartão ou boleto na nossa página).
   assinar: "/assinar",
+  painel: "/painel",
   sobre: "/sobre",
   // Página que ensina a adicionar o conector no Claude ou no ChatGPT. Só isso.
   conectar: "/instalar",

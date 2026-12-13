@@ -379,6 +379,12 @@ function Resultado({ r, email, onVoltar }) {
   }
 
   if (pago) {
+    // O painel já abre com o e-mail preenchido (fica só nesta aba, fora da URL).
+    try {
+      if (email) sessionStorage.setItem("wvm_email", email);
+    } catch {
+      // navegação privada sem armazenamento: o cliente digita o e-mail
+    }
     return (
       <div className="ck-resultado ck-sucesso">
         <div className="ck-selo" aria-hidden="true">
@@ -388,17 +394,17 @@ function Resultado({ r, email, onVoltar }) {
         </div>
         <h1>Pagamento confirmado. Bem-vindo!</h1>
         <p>
-          Sua assinatura do plano {PLANO.nome} está ativa. Agora a gente prepara o seu conector e manda as instruções para <b>{email}</b> e
-          para o seu WhatsApp: conectar pelo QR Code e colar o link no seu assistente.
+          Sua assinatura do plano {PLANO.nome} está ativa. Mandamos para <b>{email}</b> o acesso ao seu painel, onde você termina tudo
+          sozinho, agora mesmo:
         </p>
         <ol className="ck-passos">
-          <li>Leia o QR Code com o WhatsApp do celular, em Aparelhos conectados.</li>
-          <li>Cole o link do conector no Claude ou no ChatGPT.</li>
+          <li>Leia o QR Code com o WhatsApp do celular, em Dispositivos conectados.</li>
+          <li>Adicione o conector no Claude ou no ChatGPT e autorize com o seu e-mail.</li>
           <li>Peça: "resume minhas conversas de hoje".</li>
         </ol>
         <div className="ck-acoes">
-          <BotaoMetal href="/obrigado" tamanho="md">
-            Ver os próximos passos
+          <BotaoMetal href="/painel" tamanho="md">
+            Abrir meu painel
           </BotaoMetal>
           <a className="ck-link" href={LINKS.conectar}>
             Como conectar no Claude e no ChatGPT

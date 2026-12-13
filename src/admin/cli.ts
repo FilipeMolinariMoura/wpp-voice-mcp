@@ -6,6 +6,8 @@
  *   npm run admin -- criar-instancia <id>
  *   npm run admin -- codigo-pareamento <id> [telefone]
  *   npm run admin -- ativar <id>
+ *   npm run admin -- entrar <id>          (link de uso único para o painel do cliente)
+ *   npm run admin -- boas-vindas <id>     (reenvia o e-mail com o link do painel)
  *   npm run admin -- suspender <id> [motivo]
  *   npm run admin -- desativar <id> [motivo]
  *   npm run admin -- ver <id>
@@ -114,6 +116,22 @@ export async function runAdmin(
         out((await prov.messageClient(r.tenant, r.mensagem)) ? "\n(enviada ao cliente)" : "\n(não consegui enviar)");
       return 0;
     }
+    case "entrar": {
+      // Link de uso único para entrar no painel do cliente (suporte). Vale 30 minutos.
+      if (!id) throw new Error("Informe o id do cliente.");
+      await tenants.get(id);
+      out(await prov.loginUrl(id, 30 * 60_000));
+      return 0;
+    }
+    case "boas-vindas": {
+      // Manda de novo o e-mail de boas-vindas com o link do painel.
+      if (!id) throw new Error("Informe o id do cliente.");
+      const t = await tenants.get(id);
+      const { emailBoasVindas } = await import("../hosted/email.js");
+      const ok = await prov.emailClient(t, emailBoasVindas({ nome: t.nome, link: await prov.loginUrl(id) }));
+      out(ok ? `E-mail enviado para ${t.email}.` : "Não consegui enviar (sem e-mail ou sem Resend).");
+      return 0;
+    }
     case "suspender":
     case "desativar": {
       if (!id) throw new Error("Informe o id do cliente.");
@@ -124,7 +142,7 @@ export async function runAdmin(
     }
     default:
       out(
-        "Comandos: listar | ver <id> | criar-cliente --nome --telefone [--email] | criar-instancia <id> [--enviar] | codigo-pareamento <id> [telefone] [--enviar] | ativar <id> [--enviar] | suspender <id> [motivo] | desativar <id> [motivo]",
+        "Comandos: listar | ver <id> | criar-cliente --nome --telefone [--email] | criar-instancia <id> [--enviar] | codigo-pareamento <id> [telefone] [--enviar] | ativar <id> [--enviar] | entrar <id> | boas-vindas <id> | suspender <id> [motivo] | desativar <id> [motivo]",
       );
       return cmd ? 1 : 0;
   }

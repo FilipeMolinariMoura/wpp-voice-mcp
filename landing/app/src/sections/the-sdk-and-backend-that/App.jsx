@@ -29,7 +29,7 @@ const cards = [
   { title: 'Você aprova, ele envia', desc: 'Cada pedido vira um rascunho. Só sai quando você diz “pode mandar”, e você vê quando foi entregue.', url: '#como-funciona', art: <StateArt />, dark: true },
   { title: 'Eventos em tempo real', desc: 'Mensagens enviadas, áudios gerados e rascunhos aprovados aparecem na hora. A auditoria não guarda o texto.', url: '#seguranca', art: <EventsArt /> },
   { title: 'Limites que protegem o seu número', desc: <>Até 30 envios por hora e 200 por dia.<br />Intervalo variável e “digitando...” para parecer gente.</>, url: '#seguranca', art: <LimitArt /> },
-  { title: 'Assistentes mudam. O conector continua o mesmo.', desc: <>No Claude, no Cursor ou em outro assistente MCP: as mesmas 38 ações.<br />Trocou de assistente? É só colar o mesmo link.</>, url: '#instalar', art: <ConnectorArt /> },
+  { title: 'Assistentes mudam. O conector continua o mesmo.', desc: <>No Claude, no Cursor ou em outro assistente MCP: as mesmas 38 ações.<br />Trocou de assistente? É só conectar o mesmo endereço.</>, url: '#instalar', art: <ConnectorArt /> },
   { title: 'Follow-up no seu tom, só quando você aprovar', desc: 'Pergunte “quem ficou sem resposta desde ontem?”. O assistente escreve o lembrete no seu estilo e deixa como rascunho. Você revisa, aprova e ele envia.', url: '#produto', art: <FollowUpArt /> },
 ];
 

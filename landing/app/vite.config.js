@@ -15,6 +15,7 @@ export default defineConfig({
         assinar: "assinar.html",
         instalar: "instalar.html",
         sobre: "sobre.html",
+        painel: "painel.html",
       },
     },
   },

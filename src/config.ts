@@ -110,6 +110,20 @@ const EnvSchema = z.object({
   AUTO_PROVISION: bool.default(false),
   NOTIFY_WEBHOOK_URL: z.string().url().optional(),
 
+  // Painel do cliente e e-mail (modo hosted)
+  /** Endereço do painel do cliente (ex.: https://wpp.prismax.tech/painel). Libera CORS com cookie para essa origem. */
+  PANEL_URL: z.string().url().optional(),
+  /** Segredo do painel: cifra o link do conector guardado e assina sessões. 32+ caracteres. */
+  PANEL_SECRET: z.string().min(32, "PANEL_SECRET precisa de 32+ caracteres (use: openssl rand -hex 32)").optional(),
+  /** Endereço do site que vende o plano, para pedir o cancelamento da assinatura (ex.: https://wpp.prismax.tech). */
+  SITE_URL: z.string().url().optional(),
+  /** Resend: e-mails de acesso, boas-vindas e avisos. Sem chave, nada é enviado. */
+  RESEND_API_KEY: z.string().optional(),
+  EMAIL_FROM: z.string().default("WhatsApp Voice MCP <conector@avisos.prismax.tech>"),
+  EMAIL_REPLY_TO: z.string().optional(),
+  /** Recebe por e-mail os avisos de operação (novo cliente, atraso, cancelamento). */
+  OPERATOR_EMAIL: z.string().email().optional(),
+
   DATA_DIR: z.string().default("./data"),
   TZ: z.string().default("America/Sao_Paulo"),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),

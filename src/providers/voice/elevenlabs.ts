@@ -64,6 +64,14 @@ export class ElevenLabsTts implements TtsProvider {
     if (!r.voice_id) throw new Error("A ElevenLabs não devolveu o id da voz.");
     return { voiceId: r.voice_id, requiresVerification: r.requires_verification === true };
   }
+
+  async deleteVoice(voiceId: string): Promise<void> {
+    await request("ElevenLabs", `${BASE}/voices/${encodeURIComponent(voiceId)}`, {
+      method: "DELETE",
+      headers: { "xi-api-key": this.apiKey },
+      retries: 0,
+    });
+  }
 }
 
 export class ElevenLabsStt implements SttProvider {

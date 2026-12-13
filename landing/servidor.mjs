@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { tratarAssinar } from "./api/assinar.js";
 import { tratarWebhook } from "./api/asaas-webhook.js";
 import { tratarPagamento } from "./api/pagamento.js";
+import { tratarCancelamento } from "./api/cancelar-assinatura.js";
 
 const RAIZ = resolve(fileURLToPath(new URL(".", import.meta.url)));
 /** Build do app React (a home). Se não existir, o site cai na index.html estática da raiz. */
@@ -55,7 +56,7 @@ export const BLOQUEADOS = [
 ];
 
 /** Endereços curtos: /instalar abre instalar.html, e assim por diante. */
-const ATALHOS = { "/assinar": "/assinar.html", "/sobre": "/sobre.html", "/conectar": "/instalar.html", "/instalar": "/instalar.html", "/conector": "/conector.html", "/docs": "/conector.html", "/termos": "/termos.html", "/privacidade": "/privacidade.html", "/obrigado": "/obrigado.html" };
+const ATALHOS = { "/assinar": "/assinar.html", "/sobre": "/sobre.html", "/conectar": "/instalar.html", "/instalar": "/instalar.html", "/conector": "/conector.html", "/painel": "/painel.html", "/entrar": "/painel.html", "/docs": "/conector.html", "/termos": "/termos.html", "/privacidade": "/privacidade.html", "/obrigado": "/obrigado.html" };
 
 function lerCabecalhos(raiz) {
   const vercel = JSON.parse(readFileSync(join(raiz, "vercel.json"), "utf8"));
@@ -70,7 +71,7 @@ function lerCabecalhos(raiz) {
   return { globais, cache };
 }
 
-export function criarServidor({ raiz = RAIZ, raizApp = RAIZ_APP, env = process.env, assinar = tratarAssinar, webhook = tratarWebhook, pagamento = tratarPagamento } = {}) {
+export function criarServidor({ raiz = RAIZ, raizApp = RAIZ_APP, env = process.env, assinar = tratarAssinar, webhook = tratarWebhook, pagamento = tratarPagamento, cancelar = tratarCancelamento } = {}) {
   const { globais, cache } = lerCabecalhos(raiz);
   if (env.NOINDEX === "true") globais["X-Robots-Tag"] = "noindex, nofollow";
   const site = (env.SITE_URL || "http://localhost").replace(/\/+$/, "");
@@ -120,6 +121,7 @@ export function criarServidor({ raiz = RAIZ, raizApp = RAIZ_APP, env = process.e
       if (url.pathname === "/api/assinar") return responder(res, await assinar(await paraRequest(req)));
       if (url.pathname === "/api/asaas-webhook") return responder(res, await webhook(await paraRequest(req)));
       if (url.pathname === "/api/pagamento") return responder(res, await pagamento(await paraRequest(req)));
+      if (url.pathname === "/api/cancelar-assinatura") return responder(res, await cancelar(await paraRequest(req)));
       if (req.method !== "GET" && req.method !== "HEAD") {
         res.writeHead(405, { Allow: "GET, HEAD" });
         return res.end();
