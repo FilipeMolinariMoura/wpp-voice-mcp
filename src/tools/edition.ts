@@ -37,6 +37,10 @@ const ESSENCIAL_DESCRIPTIONS: Record<string, string> = {
   buscar_contato: "Procura contatos e grupos por nome ou telefone. Use para ter certeza de quem é a pessoa.",
   definir_meu_perfil:
     "Guarda quem você é e como é o seu negócio, para as respostas preparadas saírem no seu tom. Só os campos enviados mudam.",
+  meu_estilo: "Mostra o guia do seu jeito de escrever: tamanho das mensagens, emojis, saudações e abreviações.",
+  ler_conversa:
+    "Lê as últimas mensagens com uma pessoa ou grupo. Áudios recentes vêm transcritos e fotos recentes vêm como imagem. " +
+    "Vídeos, PDFs e mídias mais antigas vêm com um código (#abc123), que ver_midia abre.",
   anotar_contato:
     'Guarda uma anotação sobre um contato ("prefere ligação", "aniversário 12/03", "cliente desde 2022"). Usada nas próximas conversas.',
 };
@@ -76,8 +80,7 @@ export function registerEssencialTools(server: McpServer, ctx: AppContext): void
       title: "Preparar resposta",
       description:
         "Prepara uma mensagem para você enviar do seu próprio WhatsApp. Não envia nada: devolve o destinatário, o texto " +
-        "e um link que abre a conversa no WhatsApp com o texto pronto, para você revisar e tocar em enviar. " +
-        "Escreva no estilo do usuário (veja meu_estilo).",
+        "e um link que abre a conversa no WhatsApp com o texto pronto, para você revisar e tocar em enviar.",
       input: {
         para: z.string().min(1).describe('Nome, telefone ou grupo. "eu" para o seu próprio número.'),
         texto: z.string().min(1).max(4000),

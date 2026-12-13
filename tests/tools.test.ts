@@ -58,7 +58,7 @@ describe("edição essencial (diretório)", () => {
     ])
       expect(names).not.toContain(n);
     const all = JSON.stringify(tools);
-    expect(all).not.toMatch(/atendente|confirmar_envio|clonad/i);
+    expect(all).not.toMatch(/atendente|confirmar_envio|clonad|veja meu_estilo|consulte antes/i);
     expect(c.getInstructions()).toContain("não envia mensagens");
 
     const r = await c.callTool({
