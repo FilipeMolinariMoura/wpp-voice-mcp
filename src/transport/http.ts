@@ -55,6 +55,8 @@ function bearer(req: IncomingMessage): string | undefined {
 
 export interface HttpOptions {
   toolOptions?: ToolOptions;
+  /** Para testes: fetch usado com o Google no "Entrar com Google". */
+  googleFetch?: typeof fetch;
 }
 
 export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Server {
@@ -63,7 +65,7 @@ export function createHttpServer(rt: Runtime, opts: HttpOptions = {}): http.Serv
   const oauth = createOAuth({ rt, store: oauthStore, send, readBody, safeEqual });
   const panel =
     rt.sessions && rt.provisioning
-      ? createPanel({ rt, sessions: rt.sessions, send, readBody, oauth: oauthStore })
+      ? createPanel({ rt, sessions: rt.sessions, send, readBody, oauth: oauthStore, googleFetch: opts.googleFetch })
       : undefined;
 
   async function resolveMcpContext(

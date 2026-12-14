@@ -5,8 +5,7 @@
   flex-direction: column;
   background:
     radial-gradient(900px 520px at 88% -12%, #ece4ff 0%, transparent 60%),
-    radial-gradient(700px 420px at -10% 105%, #f1ecff 0%, transparent 60%),
-    #fafaf9;
+    radial-gradient(700px 420px at -10% 105%, #f1ecff 0%, transparent 60%), #fafaf9;
   color: #24212e;
   font-family: Inter, Arial, sans-serif;
   font-size: 15px;
@@ -295,6 +294,52 @@
 .pn-entrar-cartao .pn-lead {
   font-size: 15px;
   margin-bottom: 22px;
+}
+.pn-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 18px;
+  border: 1px solid #dadce0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f1f1f;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+.pn-google:hover {
+  background: #f8f8fb;
+  border-color: #c9c4d6;
+}
+.pn-google:active {
+  transform: scale(0.98);
+}
+.pn-google:focus-visible {
+  outline: 3px solid #b9a6ff;
+  outline-offset: 2px;
+}
+.pn-ou {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  color: #8a8597;
+  font-size: 13px;
+}
+.pn-ou::before,
+.pn-ou::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #eeebf3;
 }
 .pn-selo-marca {
   display: inline-grid;

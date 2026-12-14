@@ -121,6 +121,9 @@ const EnvSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("WhatsApp Voice MCP <conector@avisos.prismax.tech>"),
   EMAIL_REPLY_TO: z.string().optional(),
+  /** Entrar com Google no painel e na autorização (Google Cloud > Credenciais > ID do cliente OAuth, tipo Web). */
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
   /** Recebe por e-mail os avisos de operação (novo cliente, atraso, cancelamento). */
   OPERATOR_EMAIL: z.string().email().optional(),
 

@@ -8,6 +8,15 @@ import { signBody } from "./provisioning.js";
 import { emailCodigo } from "./email.js";
 import { SESSION_COOKIE, readCookie, sessionCookie, type SessionStore } from "./sessions.js";
 import type { OAuthStore } from "../transport/oauth.js";
+import {
+  emailFromCode,
+  googleAuthUrl,
+  newState,
+  readStateCookie,
+  safeReturn,
+  stateCookie,
+  type GoogleConfig,
+} from "./google.js";
 
 /**
  * API do painel do cliente (/api/painel/*). A tela fica no site (wpp.prismax.tech/painel) e fala com
@@ -24,6 +33,8 @@ export interface PanelDeps {
   send: Send;
   readBody: ReadBody;
   oauth?: OAuthStore;
+  /** Para testes: troca o fetch usado com o Google. */
+  googleFetch?: typeof fetch;
 }
 
 const MAX_VOICE_BYTES = 12_000_000;
@@ -60,13 +71,32 @@ function maskEmail(e?: string): string | undefined {
 }
 
 export function createPanel(deps: PanelDeps) {
-  const { rt, sessions, send, readBody, oauth } = deps;
+  const { rt, sessions, send, readBody, oauth, googleFetch } = deps;
   const c = rt.config;
   const prov = rt.provisioning!;
   const throttle = new Throttle();
   const panelOrigin = c.PANEL_URL ? new URL(c.PANEL_URL).origin : undefined;
   const publicBase = c.PUBLIC_URL!.replace(/\/+$/, "");
   const secure = publicBase.startsWith("https");
+  const google: GoogleConfig | undefined =
+    c.GOOGLE_CLIENT_ID && c.GOOGLE_CLIENT_SECRET
+      ? {
+          clientId: c.GOOGLE_CLIENT_ID,
+          clientSecret: c.GOOGLE_CLIENT_SECRET,
+          redirectUri: `${publicBase}/api/painel/google/retorno`,
+        }
+      : undefined;
+
+  function redirect(res: ServerResponse, location: string, cookies: string[] = []): void {
+    const h: Record<string, string | string[]> = {
+      location,
+      "cache-control": "no-store",
+      "referrer-policy": "no-referrer",
+    };
+    if (cookies.length) h["set-cookie"] = cookies;
+    res.writeHead(302, h);
+    res.end();
+  }
 
   function cors(req: IncomingMessage, res: ServerResponse): void {
     const origin = req.headers.origin;
@@ -170,6 +200,44 @@ export function createPanel(deps: PanelDeps) {
       await startSession(res, r.tenantId);
       res.writeHead(302, { location: dest, "cache-control": "no-store", "referrer-policy": "no-referrer" });
       return void res.end();
+    }
+
+    // Quais jeitos de entrar estão ligados (o painel mostra o botão do Google só se houver).
+    if (sub === "/entrar/opcoes" && req.method === "GET") return send(res, 200, { ok: true, google: Boolean(google) });
+
+    // Entrar com Google: vai ao Google e volta para o painel ou para a página de autorização.
+    if (sub === "/google/inicio" && req.method === "GET") {
+      if (!google) return send(res, 404, { ok: false, erro: "Entrar com Google está desligado." });
+      if (!throttle.allow(`google:${clientIp(req)}`, 30, 3_600_000))
+        return send(res, 429, { ok: false, erro: "Muitas tentativas. Espere alguns minutos." });
+      const state = newState();
+      const volta = safeReturn(url.searchParams.get("volta"));
+      return redirect(res, googleAuthUrl(google, state), [stateCookie(state, volta, secure)]);
+    }
+
+    if (sub === "/google/retorno" && req.method === "GET") {
+      const saved = readStateCookie(req.headers.cookie);
+      const clear = stateCookie("x", "", secure, 0);
+      const volta = safeReturn(saved?.volta);
+      const fail = (motivo: string) =>
+        redirect(res, volta ? `${publicBase}${volta}&google=${motivo}` : `${prov.panelUrl()}?erro=google_${motivo}`, [
+          clear,
+        ]);
+      if (!google) return fail("erro");
+      if (!saved || saved.state !== url.searchParams.get("state")) return fail("erro");
+      const code = url.searchParams.get("code");
+      if (!code) return fail(url.searchParams.get("error") === "access_denied" ? "cancelado" : "erro");
+      let email: string;
+      try {
+        email = await emailFromCode(google, code, googleFetch);
+      } catch (err) {
+        log.warn("painel: entrar com Google falhou", { erro: (err as Error).message });
+        return fail("erro");
+      }
+      const t = await sessions.tenantByEmail(email);
+      if (!t) return fail("sem_assinatura");
+      const token = await sessions.create(t.id);
+      return redirect(res, volta ? `${publicBase}${volta}` : prov.panelUrl(), [clear, sessionCookie(token, secure)]);
     }
 
     if (req.method !== "GET" && !writeAllowed(req)) return send(res, 403, { ok: false, erro: "Pedido recusado." });

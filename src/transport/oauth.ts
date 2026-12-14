@@ -238,6 +238,22 @@ export function createOAuth(deps: OAuthDeps) {
   const { rt, store, send, readBody, safeEqual } = deps;
   const c = rt.config;
   const base = (req: IncomingMessage) => publicBase(req, c.PUBLIC_URL);
+  const googleOn = Boolean(c.GOOGLE_CLIENT_ID && c.GOOGLE_CLIENT_SECRET && rt.sessions && c.MODE === "hosted");
+  /** Botão "Entrar com Google": volta para esta mesma autorização depois do login. */
+  const googleLink = (req: IncomingMessage, params: URLSearchParams): string | undefined => {
+    if (!googleOn) return undefined;
+    const q = new URLSearchParams();
+    for (const k of HIDDEN) {
+      const v = params.get(k);
+      if (v != null) q.set(k, v);
+    }
+    return `${base(req)}/api/painel/google/inicio?volta=${encodeURIComponent(`/oauth/authorize?${q}`)}`;
+  };
+  const GOOGLE_ERROS: Record<string, string> = {
+    sem_assinatura: "Não achamos assinatura com esse e-mail do Google. Entre com o e-mail da assinatura.",
+    cancelado: "O login com Google foi cancelado.",
+    erro: "Não deu para entrar com o Google. Tente de novo ou use o código por e-mail.",
+  };
 
   function cors(res: ServerResponse): void {
     res.setHeader("access-control-allow-origin", "*");
@@ -420,6 +436,8 @@ export function createOAuth(deps: OAuthDeps) {
           csrf,
           sessao: st ? { nome: st.nome, email: st.email } : undefined,
           emailLogin: Boolean(rt.sessions),
+          google: googleLink(req, url.searchParams),
+          erro: GOOGLE_ERROS[url.searchParams.get("google") ?? ""],
         }),
         csrf,
         [],
@@ -454,6 +472,7 @@ export function createOAuth(deps: OAuthDeps) {
           csrf,
           sessao: st ? { nome: st.nome, email: st.email } : undefined,
           emailLogin: Boolean(rt.sessions),
+          google: googleLink(req, form),
           ...extra,
         }),
         csrf,
@@ -622,6 +641,8 @@ function renderPage(o: {
   sessao?: { nome?: string; email?: string };
   /** Modo hospedado: oferece entrar com e-mail. */
   emailLogin?: boolean;
+  /** Link do "Entrar com Google", quando ligado. */
+  google?: string;
   /** E-mail para o qual o código foi mandado (mostra o campo do código). */
   etapaCodigo?: string;
   erroEmail?: string;
@@ -643,6 +664,11 @@ function renderPage(o: {
   // Edição essencial (diretório do Claude): só lê e prepara; quem envia é a própria pessoa.
   const essencial = /\/essencial\/mcp\/?$/.test(o.params?.get("resource") ?? "");
   const produto = essencial ? "WhatsApp Inbox Assistant" : "WhatsApp Voice MCP";
+  const G_ICON =
+    '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+  const googleBtn = o.google
+    ? `<a class="google" href="${esc(o.google)}">${G_ICON}<span>Entrar com Google</span></a><p class="ou"><span>ou</span></p>`
+    : "";
   const permissoes = essencial
     ? `<ul class="ok">
         <li>Ler e resumir as suas conversas</li>
@@ -686,12 +712,13 @@ function renderPage(o: {
       ${o.erro ? `<p class="erro" role="alert">${esc(o.erro)}</p>` : ""}
       ${form(`<button type="submit" name="acao" value="autorizar">Autorizar</button>`)}
       ${cancelar}
-      ${o.emailLogin ? `<details class="alt"><summary>Não é você? Entrar com outro e-mail</summary>${form(`<label for="email">Seu e-mail de assinante</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="voce@email.com"><button type="submit" name="acao" value="codigo">Receber código</button>`)}</details>` : ""}`;
+      ${o.emailLogin ? `<details class="alt"><summary>Não é você? Entrar com outra conta</summary>${o.google ? `<div class="g-alt">${googleBtn}</div>` : ""}${form(`<label for="email">Seu e-mail de assinante</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="voce@email.com"><button type="submit" name="acao" value="codigo">Receber código</button>`)}</details>` : ""}`;
   } else if (o.emailLogin) {
     corpo = `<h1>Conectar seu WhatsApp</h1>
       <p class="lead"><b>${cliente}</b> quer acessar o seu ${produto}.</p>
       ${permissoes}
       ${o.erro ? `<p class="erro" role="alert">${esc(o.erro)}</p>` : ""}
+      ${googleBtn}
       ${form(`<label for="email">Seu e-mail de assinante</label>
         <input id="email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="voce@email.com" ${o.erroEmail ? 'aria-invalid="true" aria-describedby="erro-email"' : ""}>
         ${o.erroEmail ? `<p id="erro-email" class="erro" role="alert">${esc(o.erroEmail)}</p>` : ""}
@@ -731,6 +758,8 @@ input:focus{outline:none;border-color:#7243ec;box-shadow:0 0 0 4px rgba(114,67,2
 button{width:100%;margin-top:6px;border:0;border-radius:999px;padding:14px 18px;font:inherit;font-weight:700;font-size:15px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#945cec,#6524ce);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 3px #e9e4f6,0 10px 24px -10px rgba(101,36,206,.7)}
 button:hover{filter:brightness(1.06)}button:focus-visible{outline:3px solid #b9a2ff;outline-offset:3px}
 button.sec{background:transparent;color:#4a4656;box-shadow:none;font-weight:600;margin-top:2px}
+a.google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 16px;border:1px solid #dadce0;border-radius:999px;background:#fff;color:#1f1f1f;font-weight:600;text-decoration:none;font-size:15px;margin:6px 0 0}a.google:hover{background:#f8f8fb;border-color:#c9c4d6}a.google:focus-visible{outline:3px solid #b9a6ff;outline-offset:2px}
+p.ou{display:flex;align-items:center;gap:10px;color:#8a8597;font-size:13px;margin:14px 0 6px}p.ou::before,p.ou::after{content:"";flex:1;height:1px;background:#eeebf3}.g-alt{margin-top:12px}
 details.alt{margin-top:14px;border-top:1px solid #f0edf5;padding-top:12px}details.alt summary{cursor:pointer;color:#6232e0;font-size:14px;font-weight:600}details.alt form{margin-top:12px}
 .rodape{font-size:12.5px;color:#7a7588;margin:18px 0 0;text-align:center}
 </style></head><body><main>

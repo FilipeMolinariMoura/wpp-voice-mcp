@@ -19,7 +19,7 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map((s) => new Promise((r) => s.close(r))));
 });
 
-async function start() {
+async function start(extra: Record<string, string> = {}, googleFetch?: typeof fetch) {
   resetMetrics();
   const dir = tmpDir();
   const config = loadConfig(
@@ -32,6 +32,7 @@ async function start() {
       PANEL_SECRET: "p".repeat(40),
       // Igual à produção: o site também está no CORS genérico do /mcp.
       CORS_ORIGINS: PANEL,
+      ...extra,
     }),
   );
   const wa = new FakeWhatsApp();
@@ -48,7 +49,7 @@ async function start() {
   Object.defineProperty(rt.provisioning!, "mailer", {
     value: { enabled: true, send: async (e: Email) => (mails.push(e), true) },
   });
-  const server = createHttpServer(rt);
+  const server = createHttpServer(rt, { googleFetch });
   servers.push(server);
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -316,5 +317,132 @@ describe("painel do cliente (HTTP)", () => {
     expect(conf.status).toBe(302);
     expect(new URL(conf.headers.get("location")!).searchParams.get("code")).toBeTruthy();
     expect(conf.headers.get("set-cookie")).toContain("wvm_sessao=");
+  });
+});
+
+describe("entrar com Google", () => {
+  const G = { GOOGLE_CLIENT_ID: "cid.apps.googleusercontent.com", GOOGLE_CLIENT_SECRET: "gsecret" };
+  const jwt = (p: Record<string, unknown>) => `e30.${Buffer.from(JSON.stringify(p)).toString("base64url")}.assinatura`;
+  const googleOk =
+    (email: string, extra: Record<string, unknown> = {}): typeof fetch =>
+    async () =>
+      new Response(
+        JSON.stringify({
+          id_token: jwt({
+            iss: "https://accounts.google.com",
+            aud: G.GOOGLE_CLIENT_ID,
+            exp: Math.floor(Date.now() / 1000) + 300,
+            email,
+            email_verified: true,
+            ...extra,
+          }),
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+
+  async function inicio(base: string, volta?: string) {
+    const q = volta ? `?volta=${encodeURIComponent(volta)}` : "";
+    const r = await fetch(`${base}/api/painel/google/inicio${q}`, { redirect: "manual" });
+    expect(r.status).toBe(302);
+    const loc = new URL(r.headers.get("location")!);
+    expect(loc.origin).toBe("https://accounts.google.com");
+    expect(loc.searchParams.get("scope")).toBe("openid email");
+    const cookie = /wvm_google=([^;]+)/.exec(r.headers.get("set-cookie") ?? "")![1]!;
+    return { state: loc.searchParams.get("state")!, cookie };
+  }
+
+  it("desligado sem credencial: opções dizem não e o início dá 404", async () => {
+    const { base } = await start();
+    expect(((await (await fetch(`${base}/api/painel/entrar/opcoes`)).json()) as J).google).toBe(false);
+    expect((await fetch(`${base}/api/painel/google/inicio`, { redirect: "manual" })).status).toBe(404);
+  });
+
+  it("entra no painel com o e-mail da assinatura", async () => {
+    const { base } = await start(G, googleOk("marina@exemplo.com"));
+    expect(((await (await fetch(`${base}/api/painel/entrar/opcoes`)).json()) as J).google).toBe(true);
+    const { state, cookie } = await inicio(base);
+    const r = await fetch(`${base}/api/painel/google/retorno?state=${state}&code=abc`, {
+      redirect: "manual",
+      headers: { cookie: `wvm_google=${cookie}` },
+    });
+    expect(r.status).toBe(302);
+    expect(r.headers.get("location")).toBe(`${PANEL}/painel`);
+    const sess = cookieOf(r)!;
+    const eu = await fetch(`${base}/api/painel/eu`, { headers: { cookie: `wvm_sessao=${sess}` } });
+    expect(eu.status).toBe(200);
+  });
+
+  it("recusa state trocado, e-mail sem assinatura e e-mail não verificado", async () => {
+    const { base } = await start(G, googleOk("outra@pessoa.com"));
+    const { state, cookie } = await inicio(base);
+    const ruim = await fetch(`${base}/api/painel/google/retorno?state=outro&code=abc`, {
+      redirect: "manual",
+      headers: { cookie: `wvm_google=${cookie}` },
+    });
+    expect(ruim.headers.get("location")).toContain("erro=google_erro");
+    expect(cookieOf(ruim)).toBeUndefined();
+    const sem = await fetch(`${base}/api/painel/google/retorno?state=${state}&code=abc`, {
+      redirect: "manual",
+      headers: { cookie: `wvm_google=${cookie}` },
+    });
+    expect(sem.headers.get("location")).toContain("erro=google_sem_assinatura");
+    expect(cookieOf(sem)).toBeUndefined();
+
+    const b = await start(G, googleOk("marina@exemplo.com", { email_verified: false }));
+    const x = await inicio(b.base);
+    const nv = await fetch(`${b.base}/api/painel/google/retorno?state=${x.state}&code=abc`, {
+      redirect: "manual",
+      headers: { cookie: `wvm_google=${x.cookie}` },
+    });
+    expect(nv.headers.get("location")).toContain("erro=google_erro");
+    expect(cookieOf(nv)).toBeUndefined();
+  });
+
+  it("na autorização do Claude: botão do Google e volta para a mesma página já logado", async () => {
+    const { base } = await start(G, googleOk("marina@exemplo.com"));
+    const reg = await fetch(`${base}/oauth/register`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ client_name: "Claude", redirect_uris: [REDIRECT] }),
+    });
+    const { client_id } = (await reg.json()) as J;
+    const verifier = randomBytes(32).toString("base64url");
+    const challenge = createHash("sha256").update(verifier).digest("base64url");
+    const q = new URLSearchParams({
+      response_type: "code",
+      client_id,
+      redirect_uri: REDIRECT,
+      code_challenge: challenge,
+      code_challenge_method: "S256",
+      state: "xyz",
+    });
+    const page = await (await fetch(`${base}/oauth/authorize?${q}`)).text();
+    const href = /<a class="google" href="([^"]+)"/.exec(page)![1]!.replace(/&amp;/g, "&");
+    const volta = new URL(href).searchParams.get("volta")!;
+    expect(volta.startsWith("/oauth/authorize?")).toBe(true);
+    const { state, cookie } = await inicio(base, volta);
+    const r = await fetch(`${base}/api/painel/google/retorno?state=${state}&code=abc`, {
+      redirect: "manual",
+      headers: { cookie: `wvm_google=${cookie}` },
+    });
+    const loc = r.headers.get("location")!;
+    expect(loc.startsWith("https://mcp.exemplo.com.br/oauth/authorize?")).toBe(true);
+    const sess = cookieOf(r)!;
+    const logged = await (
+      await fetch(`${base}${loc.replace("https://mcp.exemplo.com.br", "")}`, {
+        headers: { cookie: `wvm_sessao=${sess}` },
+      })
+    ).text();
+    expect(logged).toContain("Marina");
+  });
+
+  it("não volta para endereço de fora", async () => {
+    const { base } = await start(G, googleOk("marina@exemplo.com"));
+    const { state, cookie } = await inicio(base, "https://malicioso.com/oauth/authorize?x=1");
+    const r = await fetch(`${base}/api/painel/google/retorno?state=${state}&code=abc`, {
+      redirect: "manual",
+      headers: { cookie: `wvm_google=${cookie}` },
+    });
+    expect(r.headers.get("location")).toBe(`${PANEL}/painel`);
   });
 });
