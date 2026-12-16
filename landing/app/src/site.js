@@ -70,6 +70,7 @@ export const CLIENTES = [
   { nome: "Roma Inside Sales", nicho: "Vendas B2B", logo: "/clientes/roma-inside-sales.webp", largura: 560, altura: 224, fundo: "#17090b" },
   { nome: "Assertiva Food Service", nicho: "Food service e franquias" },
   { nome: "Dra. Karina Molinari", nicho: "Saúde integrativa", logo: "/clientes/dra-karina-molinari.webp", largura: 560, altura: 181, fundo: "#2a1c1f" },
+  { nome: "CNA Catanduva", nicho: "Escola de inglês", logo: "/clientes/cna.svg", largura: 233, altura: 63, fundo: "#fdecef" },
   { nome: "Levvo Books", nicho: "Contabilidade nos EUA", logo: "/clientes/levvo-books.svg", largura: 389, altura: 80, fundo: "#0d2240" },
   { nome: "Palco", nicho: "Shows e eventos", logo: "/clientes/palco.webp", largura: 560, altura: 166, fundo: "#0b1220" },
   { nome: "Climatop", nicho: "Climatização", logo: "/clientes/climatop.webp", largura: 560, altura: 166, fundo: "#0f2a62" },
