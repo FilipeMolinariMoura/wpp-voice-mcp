@@ -55,7 +55,7 @@ export const LIMITES = [
   { rotulo: "Mensagens enviadas", valor: "200 por dia", detalhe: "até 30 por hora, para proteger o seu número" },
 ];
 
-/* Clientes reais. Quem tem `fundo` entra no carrossel (vendas/Clientes.jsx); sem `logo`, vai o nome escrito. Sem depoimento nem número até chegarem autorizados. */
+/* Clientes reais. Quem tem `fundo` entra no carrossel (vendas/Clientes.jsx); sem `logo`, vai o nome escrito (`escrito` quebra em duas linhas). Sem depoimento nem número até chegarem autorizados. */
 export const CLIENTES = [
   { nome: "Ótica Legal", nicho: "Ótica e varejo", logo: "/clientes/otica-legal.webp", largura: 247, altura: 280, fundo: "#06187b" },
   {
@@ -73,6 +73,12 @@ export const CLIENTES = [
   { nome: "CNA Catanduva", nicho: "Escola de inglês", logo: "/clientes/cna.svg", largura: 233, altura: 63, fundo: "#fdecef" },
   { nome: "Levvo Books", nicho: "Contabilidade nos EUA", logo: "/clientes/levvo-books.svg", largura: 389, altura: 80, fundo: "#0d2240" },
   { nome: "Palco", nicho: "Shows e eventos", logo: "/clientes/palco.webp", largura: 560, altura: 166, fundo: "#0b1220" },
+  {
+    nome: "Wenzel Advogados Associados",
+    nicho: "Advocacia",
+    escrito: ["Wenzel", "Advogados Associados"],
+    fundo: "linear-gradient(135deg, #243a5a 0%, #42689c 100%)",
+  },
   { nome: "Climatop", nicho: "Climatização", logo: "/clientes/climatop.webp", largura: 560, altura: 166, fundo: "#0f2a62" },
   { nome: "Visão Four", nicho: "Importação e distribuição", fundo: "linear-gradient(135deg, #23262d 0%, #3b414c 100%)" },
   { nome: "Jobim", nicho: "Software sob medida", logo: "/clientes/jobim.webp", largura: 560, altura: 123, fundo: "#150f1e" },

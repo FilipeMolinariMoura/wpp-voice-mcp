@@ -14,7 +14,8 @@ function Cartoes({ copia = false }) {
               <img src={c.logo} alt="" width={c.largura} height={c.altura} loading="lazy" decoding="async" />
             ) : (
               <span className="cl-nome" aria-hidden="true">
-                {c.nome}
+                {c.escrito?.[0] ?? c.nome}
+                {c.escrito ? <em>{c.escrito[1]}</em> : null}
               </span>
             )}
           </span>

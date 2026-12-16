@@ -76,7 +76,16 @@
 .cl-nome {
   font: 600 27px/1 Manrope, Arial, sans-serif;
   letter-spacing: -0.6px;
+  text-align: center;
   color: #fff;
+}
+.cl-nome em {
+  display: block;
+  margin-top: 9px;
+  font: 500 12px/1 Inter, Arial, sans-serif;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  opacity: 0.8;
 }
 .cl-texto {
   display: block;
