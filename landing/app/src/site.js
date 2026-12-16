@@ -74,7 +74,7 @@ export const CLIENTES = [
   { nome: "Levvo Books", nicho: "Contabilidade nos EUA", logo: "/clientes/levvo-books.svg", largura: 389, altura: 80, fundo: "#0d2240" },
   { nome: "Palco", nicho: "Shows e eventos", logo: "/clientes/palco.webp", largura: 560, altura: 166, fundo: "#0b1220" },
   {
-    nome: "Wenzel Advogados Associados",
+    nome: "Wenzel Advogados",
     nicho: "Advocacia",
     escrito: ["Wenzel", "Advogados Associados"],
     fundo: "linear-gradient(135deg, #243a5a 0%, #42689c 100%)",
