@@ -55,12 +55,19 @@ export const LIMITES = [
   { rotulo: "Mensagens enviadas", valor: "200 por dia", detalhe: "até 30 por hora, para proteger o seu número" },
 ];
 
-/* Clientes reais. Só nome e nicho: sem logo, depoimento ou número até chegarem autorizados. */
+/* Clientes reais. Quem tem logo entra no carrossel (vendas/Clientes.jsx). Sem depoimento nem número até chegarem autorizados. */
 export const CLIENTES = [
-  { nome: "Ótica Legal", nicho: "Ótica e varejo" },
-  { nome: "Branphi", nicho: "Moda e e-commerce" },
+  { nome: "Ótica Legal", nicho: "Ótica e varejo", logo: "/clientes/otica-legal.webp", largura: 247, altura: 280, fundo: "#06187b" },
+  {
+    nome: "Branphi",
+    nicho: "Moda e e-commerce",
+    logo: "/clientes/branphi.webp",
+    largura: 157,
+    altura: 315,
+    fundo: "linear-gradient(135deg, #b98274 0%, #ebbeb0 52%, #c48f80 100%)",
+  },
   { nome: "CliniQ Aura", nicho: "Clínica e saúde" },
-  { nome: "Roma Inside Sales", nicho: "Vendas B2B" },
+  { nome: "Roma Inside Sales", nicho: "Vendas B2B", logo: "/clientes/roma-inside-sales.webp", largura: 560, altura: 224, fundo: "#17090b" },
   { nome: "Assertiva Food Service", nicho: "Food service e franquias" },
 ];
 

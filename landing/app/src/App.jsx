@@ -40,6 +40,8 @@ import ConectarIA from "./sections/conectar-ia/App.jsx";
 import "./sections/conectar-ia/style.css";
 import { FaixaGarantias, QuemFaz, Duvidas } from "./vendas/Confianca.jsx";
 import "./vendas/confianca.css";
+import { Clientes } from "./vendas/Clientes.jsx";
+import "./vendas/clientes.css";
 
 export default function App() {
   return (
@@ -47,6 +49,7 @@ export default function App() {
       <div className="revenueos-for-subscription-root"><RevenueosForSubscription /></div>
       <div className="trusted-by-app-publishers-root"><TrustedByAppPublishers /></div>
       <FaixaGarantias />
+      <Clientes />
       <div className="conectar-ia-root"><ConectarIA /></div>
       <div className="em-escala-root"><MarcaEmEscala /></div>
       <div className="sdk-integration-setup-root"><SdkIntegrationSetup /></div>
