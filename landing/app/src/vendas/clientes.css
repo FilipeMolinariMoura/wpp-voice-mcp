@@ -1,13 +1,14 @@
 /* Carrossel de clientes (Clientes.jsx). O trilho tem a lista duas vezes e anda metade da própria largura:
-   a emenda não aparece. A lista mede 1080px, a largura da janela, para a mesma marca não se repetir na tela. */
+   a emenda não aparece. A janela ocupa a tela toda; com nove marcas a lista passa de 2800px e nenhuma se repete na tela. */
 .cl {
-  padding: 40px 24px 56px;
+  padding: 40px 0 56px;
   font-family: Inter, Arial, sans-serif;
   color: #17141f;
 }
 .cl-topo {
   max-width: 1080px;
   margin: 0 auto 28px;
+  padding: 0 24px;
   text-align: center;
 }
 .cl-topo h2 {
@@ -23,17 +24,15 @@
   color: #5f5a6b;
 }
 .cl-janela {
-  max-width: 1080px;
-  margin: 0 auto;
   padding: 4px 0 28px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 .cl-trilho {
   display: flex;
   width: max-content;
-  animation: cl-anda 32s linear infinite;
+  animation: cl-anda 75s linear infinite;
 }
 .cl-janela:hover .cl-trilho {
   animation-play-state: paused;
@@ -53,7 +52,7 @@
 .cl li {
   flex: none;
   box-sizing: border-box;
-  width: 342px;
+  width: 300px;
   margin-right: 18px;
   padding: 8px;
   border-radius: 24px;
@@ -64,15 +63,20 @@
 .cl-painel {
   display: grid;
   place-items: center;
-  height: 168px;
+  height: 152px;
   border-radius: 17px;
 }
 .cl-painel img {
   display: block;
   width: auto;
   height: auto;
-  max-width: 62%;
-  max-height: 120px;
+  max-width: 66%;
+  max-height: 112px;
+}
+.cl-nome {
+  font: 600 27px/1 Manrope, Arial, sans-serif;
+  letter-spacing: -0.6px;
+  color: #fff;
 }
 .cl-texto {
   display: block;
@@ -96,7 +100,6 @@
   }
   .cl-topo {
     margin-bottom: 20px;
-    padding: 0 24px;
   }
   .cl-topo h2 {
     font-size: 26px;
@@ -115,10 +118,10 @@
     max-height: 94px;
   }
   .cl-trilho {
-    animation-duration: 24s;
+    animation-duration: 60s;
   }
 }
-/* Sem movimento: as três marcas paradas, uma vez só. */
+/* Sem movimento: as marcas paradas, uma vez só. */
 @media (prefers-reduced-motion: reduce) {
   .cl-trilho {
     width: auto;
@@ -137,7 +140,7 @@
     display: none;
   }
   .cl-janela {
-    max-width: 1120px;
+    padding-inline: 16px;
     -webkit-mask-image: none;
     mask-image: none;
   }
