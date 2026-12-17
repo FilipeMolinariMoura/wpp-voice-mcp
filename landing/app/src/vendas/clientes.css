@@ -1,156 +1,37 @@
-/* Carrossel de clientes (Clientes.jsx). O trilho tem a lista duas vezes e anda metade da própria largura:
-   a emenda não aparece. A janela ocupa a tela toda; com nove marcas a lista passa de 2800px e nenhuma se repete na tela. */
-.cl {
-  padding: 40px 0 56px;
-  font-family: Inter, Arial, sans-serif;
-  color: #17141f;
+/* Carrossel de clientes (Clientes.jsx). Só transform anima, então roda na placa de vídeo. As bordas somem com um
+   degradê por cima (máscara no trilho inteiro travava no celular) e o toque não pausa. */
+.cl { padding: 44px 0 48px; overflow: hidden; font-family: Inter, Arial, sans-serif; color: #17121f; background: #fff; }
+.cl h2 { max-width: 1080px; margin: 0 auto 24px; padding: 0 20px; text-align: center; font: 700 24px/1.25 Manrope, Arial, sans-serif; }
+.cl-janela { position: relative; display: grid; gap: 12px; }
+.cl-janela::before, .cl-janela::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; width: min(9vw, 130px); pointer-events: none; }
+.cl-janela::before { left: 0; background: linear-gradient(90deg, #fff, #fff0); }
+.cl-janela::after { right: 0; background: linear-gradient(270deg, #fff, #fff0); }
+.cl-trilho { display: flex; width: max-content; will-change: transform; backface-visibility: hidden; animation: cl-anda 26s linear infinite; }
+.cl-trilho.volta { animation-direction: reverse; }
+@keyframes cl-anda { to { transform: translate3d(-50%, 0, 0); } }
+.cl ul { flex: none; display: flex; margin: 0; padding: 0; list-style: none; }
+.cl li { flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 13px; height: 64px; margin-right: 12px; padding: 7px 22px 7px 7px; border-radius: 18px; background: #f7f5fa; }
+.cl-painel { flex: none; display: grid; place-items: center; width: 96px; height: 50px; border-radius: 12px; }
+.cl-painel img { display: block; width: auto; height: auto; max-width: 76px; max-height: 36px; }
+.cl-nome { font: 700 15px/1.1 Manrope, Arial, sans-serif; text-align: center; color: #fff; }
+.cl-texto b { display: block; white-space: nowrap; font: 700 15.5px/1.3 Manrope, Arial, sans-serif; }
+.cl-texto small { display: block; white-space: nowrap; font-size: 13.5px; line-height: 1.35; color: #544d61; }
+@media (hover: hover) and (pointer: fine) {
+  .cl-janela:hover .cl-trilho { animation-play-state: paused; }
 }
-.cl-topo {
-  max-width: 1080px;
-  margin: 0 auto 28px;
-  padding: 0 24px;
-  text-align: center;
-}
-.cl-topo h2 {
-  margin: 0 0 8px;
-  font: 600 32px/40px Manrope, Arial, sans-serif;
-  letter-spacing: -0.64px;
-  text-wrap: balance;
-}
-.cl-topo p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 24px;
-  color: #5f5a6b;
-}
-.cl-janela {
-  padding: 4px 0 28px;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-}
-.cl-trilho {
-  display: flex;
-  width: max-content;
-  animation: cl-anda 75s linear infinite;
-}
-.cl-janela:hover .cl-trilho {
-  animation-play-state: paused;
-}
-@keyframes cl-anda {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.cl ul {
-  flex: none;
-  display: flex;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.cl li {
-  flex: none;
-  box-sizing: border-box;
-  width: 300px;
-  margin-right: 18px;
-  padding: 8px;
-  border-radius: 24px;
-  background: #fff;
-  border: 1px solid #ece9f3;
-  box-shadow: 0 18px 32px -26px #5b2be066;
-}
-.cl-painel {
-  display: grid;
-  place-items: center;
-  height: 152px;
-  border-radius: 17px;
-}
-.cl-painel img {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 66%;
-  max-height: 112px;
-}
-.cl-nome {
-  font: 600 27px/1 Manrope, Arial, sans-serif;
-  letter-spacing: -0.6px;
-  text-align: center;
-  color: #fff;
-}
-.cl-nome em {
-  display: block;
-  margin-top: 9px;
-  font: 500 12px/1 Inter, Arial, sans-serif;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-.cl-texto {
-  display: block;
-  padding: 14px 12px 10px;
-}
-.cl-texto b {
-  display: block;
-  font: 600 18px/24px Manrope, Arial, sans-serif;
-  letter-spacing: -0.2px;
-}
-.cl-texto small {
-  display: block;
-  font-size: 14px;
-  line-height: 20px;
-  color: #5f5a6b;
-}
-
 @media (max-width: 640px) {
-  .cl {
-    padding: 24px 0 40px;
-  }
-  .cl-topo {
-    margin-bottom: 20px;
-  }
-  .cl-topo h2 {
-    font-size: 26px;
-    line-height: 32px;
-  }
-  .cl li {
-    width: 248px;
-    margin-right: 12px;
-    border-radius: 20px;
-  }
-  .cl-painel {
-    height: 132px;
-    border-radius: 13px;
-  }
-  .cl-painel img {
-    max-height: 94px;
-  }
-  .cl-trilho {
-    animation-duration: 60s;
-  }
+  .cl { padding: 34px 0 38px; }
+  .cl h2 { margin-bottom: 18px; font-size: 21px; }
+  .cl-janela { gap: 9px; }
+  .cl li { height: 56px; margin-right: 9px; padding-right: 17px; border-radius: 16px; }
+  .cl-painel { width: 82px; height: 43px; border-radius: 10px; }
+  .cl-painel img { max-width: 66px; max-height: 31px; }
+  .cl-trilho { animation-duration: 22s; }
 }
 /* Sem movimento: as marcas paradas, uma vez só. */
 @media (prefers-reduced-motion: reduce) {
-  .cl-trilho {
-    width: auto;
-    animation: none;
-  }
-  .cl ul {
-    flex: 1;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 16px;
-  }
-  .cl li {
-    margin-right: 0;
-  }
-  .cl ul.cl-copia {
-    display: none;
-  }
-  .cl-janela {
-    padding-inline: 16px;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
+  .cl-trilho { width: auto; animation: none; }
+  .cl-trilho.volta, .cl ul + ul { display: none; }
+  .cl ul { flex: 1; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0 20px; }
+  .cl li { margin: 0; }
 }

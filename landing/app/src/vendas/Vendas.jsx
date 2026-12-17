@@ -31,8 +31,8 @@ export function BarraAssinar() {
   const [visivel, setVisivel] = useState(false);
 
   useEffect(() => {
-    const hero = document.querySelector(".revenueos-for-subscription-root .hero-copy");
-    const precos = [...document.querySelectorAll(".pricing-call-to-action-root, .revenueos-closing-call-to-root, .faixa-assinar, .footer-root")];
+    const hero = document.querySelector(".nv-heroi-texto");
+    const precos = [...document.querySelectorAll(".nv-palco, .nv-plano, .cf-duvidas-acao, .revenueos-closing-call-to-root, .faixa-assinar, .footer-root")];
     const naTela = new Set();
     let heroVisivel = true;
     const atualizar = () => setVisivel(!heroVisivel && naTela.size === 0);

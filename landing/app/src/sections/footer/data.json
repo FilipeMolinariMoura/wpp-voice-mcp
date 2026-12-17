@@ -5,27 +5,27 @@
    "links": [
     {
      "text": "Ler e resumir conversas",
-     "href": "#produto"
+     "href": "#vantagens"
     },
     {
      "text": "Escrever no seu estilo",
-     "href": "#produto"
+     "href": "#vantagens"
     },
     {
      "text": "Áudio com a sua voz",
-     "href": "#produto"
+     "href": "#vantagens"
     },
     {
      "text": "Atendente de IA",
-     "href": "#produto"
+     "href": "#vantagens"
     },
     {
      "text": "Agenda e lembretes",
-     "href": "#produto"
+     "href": "#vantagens"
     },
     {
      "text": "Imagens e vídeos",
-     "href": "#produto"
+     "href": "#vantagens"
     }
    ]
   },
@@ -80,7 +80,7 @@
     },
     {
      "text": "Outros assistentes",
-     "href": "#instalar"
+     "href": "@conectar"
     }
    ]
   },

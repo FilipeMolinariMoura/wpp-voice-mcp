@@ -1,10 +1,7 @@
 /* Checkout: mesmo vocabulário da home (Manrope nos títulos, Inter no texto, roxo #7243ec, cantos 16-24px). */
 .ck {
   min-height: 100vh;
-  background:
-    radial-gradient(900px 500px at 85% -10%, #ece4ff 0%, transparent 60%),
-    radial-gradient(700px 400px at -10% 110%, #f1ecff 0%, transparent 60%),
-    #fafaf9;
+  background: #f6f5f8;
   color: #24212e;
   font-family: Inter, Arial, sans-serif;
   font-size: 15px;
@@ -376,98 +373,6 @@
   }
 }
 
-/* resumo */
-.ck-resumo {
-  position: sticky;
-  top: 24px;
-}
-.ck-resumo-caixa {
-  border-radius: 24px;
-  padding: 28px;
-  color: #fff;
-  background:
-    radial-gradient(120% 90% at 100% 0%, #9b77ff 0%, transparent 55%),
-    linear-gradient(160deg, #4b1fcf 0%, #6a3cff 60%, #7f55ff 100%);
-  box-shadow: 0 30px 60px -30px #4b1fcfaa;
-}
-.ck-resumo-plano {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-weight: 600;
-  font-size: 15px;
-}
-.ck-resumo-plano img {
-  border-radius: 8px;
-  background: #fff;
-  padding: 3px;
-}
-.ck-resumo-preco {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  margin: 18px 0 4px;
-}
-.ck-resumo-preco s {
-  width: 100%;
-  font-size: 14px;
-  color: #ffffffb3;
-}
-.ck-resumo-preco strong {
-  font-family: Manrope, Arial, sans-serif;
-  font-size: 44px;
-  line-height: 1;
-  letter-spacing: -1px;
-}
-.ck-resumo-preco span {
-  font-size: 16px;
-  color: #ffffffcc;
-}
-.ck-resumo-sub {
-  margin: 0 0 18px;
-  font-size: 13px;
-  color: #ffffffcc;
-}
-.ck-resumo ul {
-  list-style: none;
-  margin: 0;
-  padding: 18px 0 0;
-  border-top: 1px solid #ffffff2e;
-  display: grid;
-  gap: 10px;
-}
-.ck-resumo li {
-  position: relative;
-  padding-left: 26px;
-  font-size: 14px;
-  color: #ffffffe6;
-}
-.ck-resumo li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #ffffff2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5 10 16.5 18 8'/%3E%3C/svg%3E") center / 11px no-repeat;
-}
-.ck-garantias {
-  display: grid;
-  gap: 8px;
-  margin-top: 20px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: #ffffff1f;
-  border: 1px solid #ffffff2e;
-}
-.ck-garantias p {
-  margin: 0;
-  font-size: 13.5px;
-}
-
 /* resultado */
 .ck-resultado p {
   color: #4a4656;
@@ -596,35 +501,6 @@
   .ck-grade {
     grid-template-columns: 1fr;
   }
-  .ck-resumo {
-    position: static;
-    order: -1;
-  }
-  .ck-resumo ul,
-  .ck-garantias {
-    display: none;
-  }
-  .ck-resumo-caixa {
-    padding: 18px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px 12px;
-  }
-  .ck-resumo-preco {
-    margin: 0;
-  }
-  .ck-resumo-preco strong {
-    font-size: 30px;
-  }
-  .ck-resumo-preco s {
-    width: auto;
-  }
-  .ck-resumo-sub {
-    width: 100%;
-    margin: 0;
-  }
 }
 @media (max-width: 640px) {
   .ck-topo {
@@ -723,60 +599,55 @@
   margin-top: 12px;
   justify-content: center;
 }
-.ck-autor {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  margin-top: 16px;
-  padding: 16px 18px;
-  border-radius: 18px;
-  background: #fff;
-  border: 1px solid #ece9f3;
-  font-family: Inter, Arial, sans-serif;
-}
-.ck-autor > img {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  object-fit: cover;
-}
-.ck-autor p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 19px;
-  color: #17141f;
-}
-.ck-autor .ck-autor-sub {
-  color: #6b6677;
-  font-size: 13px;
-}
-.ck-autor-redes {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-.ck-autor-redes a {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  border: 1px solid #ece9f3;
-  background: #faf9fc;
-}
-.ck-autor-redes a:last-child {
-  width: auto;
-  padding: 0 10px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #6f42ff;
-  text-decoration: none;
-}
 
+/* Pedido, quem vende e o que vem depois. Tela calma de propósito: aqui a pessoa confere, não se empolga. */
+.ck h1 { margin-bottom: 6px; font-weight: 700; font-size: 30px; letter-spacing: -0.03em; text-wrap: balance; }
+.ck-intro { margin: 0 0 26px; font-size: 16px; color: #544d61; }
+.ck legend { font-weight: 700; }
+.ck-campo > span { font-size: 14.5px; font-weight: 600; color: #2b2836; }
+.ck-campo input { height: 52px; border-color: #c9c3d4; background: #fff; }
+.ck-campo input::placeholder { color: #85808f; }
+.ck-ajuda { font-size: 13.5px; line-height: 1.4; color: #625c6e; }
+.ck-erro { font-size: 14px; }
+.ck-formas button { min-height: 64px; border-color: #c9c3d4; }
+.ck-formas button small { font-size: 13px; color: #625c6e; }
+.ck-formas button:focus-visible { outline: 3px solid #a77bf0; outline-offset: 2px; }
+.ck-explica { font-size: 15px; color: #4a4456; }
+.ck-aceite { padding: 8px 0; font-size: 15px; }
+.ck-aceite input { width: 22px; height: 22px; margin-top: 0; }
+.ck-selo-garantia { margin: 22px 0 14px; font-size: 15px; line-height: 1.4; }
+.ck-rodape-form { font-size: 14px; line-height: 1.45; color: #544d61; }
+.ck-pe { font-size: 14px; color: #625c6e; }
+.ck-pe a { padding: 6px 0; color: #4a4456; }
+.ck-grade { grid-template-areas: "form resumo" "form confianca"; grid-template-rows: auto 1fr; gap: 20px 24px; }
+.ck-principal { grid-area: form; box-shadow: none; border-color: #e3dfe9; }
+.ck-resumo, .ck-autor, .ck-depois { padding: 24px; border: 1px solid #e3dfe9; border-radius: 22px; background: #fff; }
+.ck-resumo { grid-area: resumo; }
+.ck-resumo-plano { display: flex; align-items: center; gap: 13px; margin: 0; font: 700 18px/1.25 Manrope, Arial, sans-serif; color: #17121f; }
+.ck-resumo-plano small { display: block; margin-top: 2px; font: 400 14px/1.3 Inter, Arial, sans-serif; color: #625c6e; }
+.ck-resumo dl { display: grid; gap: 9px; margin: 20px 0; padding: 18px 0; border: solid #e9e5ee; border-width: 1px 0; }
+.ck-resumo dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; font-size: 14.5px; color: #544d61; }
+.ck-resumo dd { margin: 0; white-space: nowrap; }
+.ck-resumo .hoje { font-size: 16px; font-weight: 600; color: #17121f; }
+.ck-resumo .hoje dd { font: 800 28px/1 Manrope, Arial, sans-serif; letter-spacing: -0.03em; }
+.ck-resumo ul { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.ck-resumo li { position: relative; padding-left: 27px; font-size: 15px; line-height: 1.4; color: #3a3446; }
+.ck-resumo li::before { content: ""; position: absolute; left: 3px; top: 4px; width: 6px; height: 11px; border: solid #0b7a53; border-width: 0 2px 2px 0; transform: rotate(42deg); }
+.ck-confianca { grid-area: confianca; display: grid; gap: 20px; align-content: start; }
+.ck-confianca h2 { margin: 0 0 8px; font: 700 17px/1.3 Manrope, Arial, sans-serif; letter-spacing: -0.01em; color: #17121f; }
+.ck-confianca p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: #4a4456; }
+.ck-confianca p:last-child { margin: 0; }
+.ck-autor { display: flex; align-items: flex-start; gap: 16px; }
+.ck-autor img { flex: none; border-radius: 50%; object-fit: cover; }
+.ck-depois ol { display: grid; gap: 9px; margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.45; color: #4a4456; }
 @media (max-width: 960px) {
-  .ck-autor {
-    display: none;
-  }
+  .ck-grade { grid-template-columns: minmax(0, 1fr); grid-template-areas: "resumo" "form" "confianca"; grid-template-rows: none; gap: 14px; }
+  .ck-resumo { padding: 18px; }
+  .ck-resumo dl { margin: 14px 0; padding: 14px 0; }
+  .ck-resumo .limite { display: none; }
+}
+@media (max-width: 640px) {
+  .ck h1 { font-size: 26px; }
+  .ck-formas button small { font-size: 13px; }
+  .ck-autor, .ck-depois { padding: 20px 18px; }
 }
