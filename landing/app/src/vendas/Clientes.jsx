@@ -34,7 +34,7 @@ export function Clientes() {
     <section className="cl" aria-labelledby="cl-titulo">
       <div className="cl-topo">
         <h2 id="cl-titulo">Negócios de todo ramo confiam no nosso trabalho</h2>
-        <p>Da ótica ao show, da saúde à importação: em cada um deles roda tecnologia nossa.</p>
+        <p>Da ótica ao restaurante, da saúde à importação: em cada um deles roda tecnologia nossa.</p>
       </div>
       <div className="cl-janela">
         <div className="cl-trilho">

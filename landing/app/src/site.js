@@ -68,11 +68,10 @@ export const CLIENTES = [
   },
   { nome: "CliniQ Aura", nicho: "Clínica e saúde" },
   { nome: "Roma Inside Sales", nicho: "Vendas B2B", logo: "/clientes/roma-inside-sales.webp", largura: 560, altura: 224, fundo: "#17090b" },
-  { nome: "Assertiva Food Service", nicho: "Food service e franquias" },
   { nome: "Dra. Karina Molinari", nicho: "Saúde integrativa", logo: "/clientes/dra-karina-molinari.webp", largura: 560, altura: 181, fundo: "#2a1c1f" },
   { nome: "CNA Catanduva", nicho: "Escola de inglês", logo: "/clientes/cna.svg", largura: 233, altura: 63, fundo: "#fdecef" },
   { nome: "Levvo Books", nicho: "Contabilidade nos EUA", logo: "/clientes/levvo-books.svg", largura: 389, altura: 80, fundo: "#0d2240" },
-  { nome: "Palco", nicho: "Shows e eventos", logo: "/clientes/palco.webp", largura: 560, altura: 166, fundo: "#0b1220" },
+  { nome: "Assertiva Food Service", nicho: "Food service e franquias", logo: "/clientes/assertiva.png", largura: 259, altura: 74, fundo: "#f6f1ee" },
   {
     nome: "Wenzel Advogados",
     nicho: "Advocacia",
@@ -81,7 +80,6 @@ export const CLIENTES = [
   },
   { nome: "Climatop", nicho: "Climatização", logo: "/clientes/climatop.webp", largura: 560, altura: 166, fundo: "#0f2a62" },
   { nome: "Visão Four", nicho: "Importação e distribuição", fundo: "linear-gradient(135deg, #23262d 0%, #3b414c 100%)" },
-  { nome: "Jobim", nicho: "Software sob medida", logo: "/clientes/jobim.webp", largura: 560, altura: 123, fundo: "#150f1e" },
 ];
 
 /* Assistentes cuja documentação oficial aceita conector MCP remoto (docs/assistentes.md). */
