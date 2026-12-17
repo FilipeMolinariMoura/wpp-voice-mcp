@@ -14,4 +14,7 @@
   .testimonial {
     display: none;
   }
+/* A legenda das abas quebra a linha em vez de passar da tela. */
+[role=tab]{min-width:0}
+[role=tab] small{white-space:normal;max-width:100%}
 }

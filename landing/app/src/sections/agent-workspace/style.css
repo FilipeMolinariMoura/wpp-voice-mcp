@@ -11,9 +11,9 @@
 :scope{margin:0;background:#fafaf9;color:#070706;font-family:Inter,Arial,sans-serif}
 button{font:inherit}
 p,h2,h3{margin:0}
-#agents{height:calc(220svh + 60px);overflow:clip}
-.showcase{height:220svh;position:relative}
-.sticky{height:100svh;position:sticky;top:0;padding-top:80px}
+#agents{overflow:clip}
+.showcase{position:relative}
+.sticky{position:relative;padding:96px 0 72px}
 .heading{text-align:center}
 .eyebrow{letter-spacing:-.32px;font-size:16px;line-height:16px;font-weight:500;background:linear-gradient(105deg,#3b1099,#987aff,#6332ef);background-clip:text;color:transparent;width:fit-content;margin:auto}
 .heading h2{font-family:Manrope,sans-serif;font-size:40px;line-height:45px;letter-spacing:-.8px;font-weight:600;margin-top:20px}
@@ -148,9 +148,7 @@ p,h2,h3{margin:0}
 .ltv svg{width:70%;height:35px;margin-left:auto}
 .keyword-status{min-height:34px;border-top:1px solid #f0f0ed;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:9px;color:#92928a}
 .keyword-status strong{font-weight:500;color:#81817a}
-@media(max-width:999px){#agents{height:1020px}
-.showcase{height:960px}
-.sticky{position:relative;height:auto;padding-top:36px}
+@media(max-width:999px){.sticky{padding:44px 0 56px}
 .scene{width:min(460px,calc(100% - 32px));height:670px;margin-top:40px}
 .analytics,.campaigns{display:none}
 .paywall{top:0;transform:scale(1.32)!important;transform-origin:top center}
@@ -187,4 +185,34 @@ p,h2,h3{margin:0}
 .wa-wave i{width:3px;border-radius:2px;background:currentColor;opacity:.75}
 .wa-audio small{font-size:12px}
 .wa-screen .offer{font-size:14px}
+
+/* Refino: janelas lado a lado, sem cobrir o texto uma da outra, e letra legível. */
+.analytics{width:30cqw;left:0;top:-14px}
+.analytics-art{height:19cqw}
+.analytics-board{transform:scale(calc(30cqw / 923px))}
+.campaigns{width:26cqw;left:2cqw;top:calc(19cqw + 42px)}
+.campaign-art{height:13.76cqw}
+.campaign-board{transform:scale(calc(26cqw / 567px))}
+.window-handle{font-size:12px}
+.keyword-status{font-size:12px}
+.paywall-status{font-size:10.5px;padding:0 6px}
+.prompt-text{font-size:15px;line-height:22px;min-height:66px}
+.preview-label{font-size:12px}
+.complete{font-size:13px}
+.chat .window{box-shadow:0 30px 60px -34px #4b1fcf66;border-radius:16px}
+.chat-history{mask-image:linear-gradient(transparent,#000 22px);-webkit-mask-image:linear-gradient(transparent,#000 22px)}
+.exchange{animation:agent-workspace-exchange-in .45s ease-out both}
+@media(min-width:1000px) and (max-width:1239px){.paywall{margin-left:-70px}}
+@media(max-width:999px){
+.scene{height:792px}
+.paywall{transform:scale(1.5)!important;opacity:1!important}
+.paywall-status{display:none}
+.wa-msg{font-size:17px}
+.wa-msg time,.wa-label,.wa-day,.wa-audio small{font-size:14px}
+.wa-screen .offer{font-size:16px}
+.wa-head small{font-size:15px}
+.chat{top:432px;opacity:1!important}
+.chat-panel{height:360px!important;box-shadow:0 -24px 50px -30px #4b1fcf80}
+.heading h2{font-size:clamp(25px,7.4vw,32px);padding:0 16px}
+}
 }

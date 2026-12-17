@@ -24,22 +24,44 @@
   color: #5f5a6b;
 }
 .cl-janela {
-  padding: 4px 0 28px;
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: 4px 0 24px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+/* Bordas com degradê por cima: máscara no trilho inteiro fazia o celular engasgar. */
+.cl-janela::before,
+.cl-janela::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: 7vw;
+  pointer-events: none;
+  background: linear-gradient(90deg, #fafaf9, #fafaf900);
+}
+.cl-janela::after {
+  inset: 0 0 0 auto;
+  transform: scaleX(-1);
 }
 .cl-trilho {
   display: flex;
   width: max-content;
-  animation: cl-anda 75s linear infinite;
+  animation: cl-anda 28s linear infinite;
+  will-change: transform;
 }
-.cl-janela:hover .cl-trilho {
-  animation-play-state: paused;
+.cl-volta {
+  animation-direction: reverse;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cl-janela:hover .cl-trilho {
+    animation-play-state: paused;
+  }
 }
 @keyframes cl-anda {
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 .cl ul {
@@ -52,10 +74,10 @@
 .cl li {
   flex: none;
   box-sizing: border-box;
-  width: 300px;
-  margin-right: 18px;
-  padding: 8px;
-  border-radius: 24px;
+  width: 232px;
+  margin-right: 14px;
+  padding: 6px;
+  border-radius: 20px;
   background: #fff;
   border: 1px solid #ece9f3;
   box-shadow: 0 18px 32px -26px #5b2be066;
@@ -63,43 +85,44 @@
 .cl-painel {
   display: grid;
   place-items: center;
-  height: 152px;
-  border-radius: 17px;
+  height: 92px;
+  border-radius: 15px;
 }
 .cl-painel img {
   display: block;
   width: auto;
   height: auto;
-  max-width: 66%;
-  max-height: 112px;
+  max-width: 62%;
+  max-height: 66px;
 }
 .cl-nome {
-  font: 600 27px/1 Manrope, Arial, sans-serif;
+  font: 600 22px/1 Manrope, Arial, sans-serif;
   letter-spacing: -0.6px;
   text-align: center;
   color: #fff;
 }
 .cl-nome em {
   display: block;
-  margin-top: 9px;
-  font: 500 12px/1 Inter, Arial, sans-serif;
+  margin-top: 7px;
+  font: 500 10px/1 Inter, Arial, sans-serif;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   opacity: 0.8;
 }
 .cl-texto {
   display: block;
-  padding: 14px 12px 10px;
+  white-space: nowrap;
+  padding: 10px 10px 8px;
 }
 .cl-texto b {
   display: block;
-  font: 600 18px/24px Manrope, Arial, sans-serif;
+  font: 600 16px/21px Manrope, Arial, sans-serif;
   letter-spacing: -0.2px;
 }
 .cl-texto small {
   display: block;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 13.5px;
+  line-height: 18px;
   color: #5f5a6b;
 }
 
@@ -115,19 +138,19 @@
     line-height: 32px;
   }
   .cl li {
-    width: 248px;
-    margin-right: 12px;
-    border-radius: 20px;
+    width: 200px;
+    margin-right: 10px;
+    border-radius: 18px;
   }
   .cl-painel {
-    height: 132px;
+    height: 78px;
     border-radius: 13px;
   }
   .cl-painel img {
-    max-height: 94px;
+    max-height: 54px;
   }
   .cl-trilho {
-    animation-duration: 60s;
+    animation-duration: 24s;
   }
 }
 /* Sem movimento: as marcas paradas, uma vez só. */
@@ -145,12 +168,11 @@
   .cl li {
     margin-right: 0;
   }
+  .cl-volta,
   .cl ul.cl-copia {
     display: none;
   }
   .cl-janela {
     padding-inline: 16px;
-    -webkit-mask-image: none;
-    mask-image: none;
   }
 }

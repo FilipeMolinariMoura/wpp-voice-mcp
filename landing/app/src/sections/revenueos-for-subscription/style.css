@@ -2640,4 +2640,106 @@
       min-width: 480px;
     }
   }
+
+  /* Menu no celular: áreas de toque de 44px, sem o GitHub disputando com o botão de assinar. */
+  @media (max-width: 900px) {
+    nav {
+      margin: 0 20px;
+    }
+    .mobile-menu {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin: 0 -10px 0 0;
+      padding: 0;
+    }
+    nav > a:first-child {
+      display: flex;
+      align-items: center;
+      height: 44px;
+    }
+    .mega {
+      top: 64px;
+      max-height: calc(100dvh - 80px);
+    }
+    .mega aside button,
+    .menu-column > a {
+      min-height: 44px;
+    }
+    .mega .menu-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      height: auto;
+      padding: 6px;
+    }
+    .mega .menu-top a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      margin: 0;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: #f4f1f8;
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 600px) {
+    .mega {
+      flex-direction: column;
+      padding: 10px;
+    }
+    .mega aside {
+      display: flex;
+      width: auto;
+      overflow-x: auto;
+    }
+    .mega aside button {
+      width: auto;
+      white-space: nowrap;
+    }
+    .menu-column {
+      min-width: 100%;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .mega .menu-top { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: auto; padding: 6px; }
+    .mega .menu-top a { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0 12px; border-radius: 10px; background: #f4f1f8; font-size: 14px; }
+  }
+  /* Abertura no celular: o ícone cabe entre as palavras, o recorte não corta o texto e o assistente fica em
+     tamanho de leitura, com o painel inteiro logo abaixo. No desktop nada muda. */
+  @media (max-width: 640px) {
+    .hero-copy { margin-left: 20px; margin-right: 20px; }
+    .intro h1 { font-size: clamp(29px, 8.5vw, 44px); }
+    .hero-icon { width: 36px; margin: 0 7px 0 9px; }
+    .hero-icon .mark { width: 36px; height: 36px; bottom: -8px; border-radius: 10px; }
+    .hero-actions { flex-wrap: wrap; }
+    .hero-actions .button { flex: 1 0 100%; justify-content: center; }
+    .notch p { width: max-content; padding: 0 5px 5px 0; gap: 6px; font-size: clamp(12.5px, 3.5vw, 14px); white-space: nowrap; }
+    .notch { top: -1px; }
+    .notch > svg { flex: none; }
+    #produto { height: auto; }
+    .hero-band { height: auto; padding: 78px 14px 84px; }
+    .art { position: relative; top: auto; left: auto; width: auto; transform: none; }
+    .showcase { width: 100%; height: auto; padding: 7px; border-radius: 22px; }
+    .tablist { height: 48px; overflow-x: auto; scrollbar-width: none; border-radius: 15px 15px 0 0; }
+    .tablist::-webkit-scrollbar { display: none; }
+    .tablist button { flex: none; padding: 0 16px; font-size: 14px; white-space: nowrap; }
+    .panel { height: auto; border-radius: 0 0 15px 15px; overflow: hidden; }
+    .windows { flex-direction: column; align-items: center; gap: 10px; height: auto; padding: 10px; }
+    .agent { width: 100%; height: 372px; }
+    .agent-head > span { font-size: 12px; }
+    .conversation { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; overflow: hidden; padding: 0 14px 4px; font-size: 15px; line-height: 1.45; }
+    .conversation > .exchange { flex: none; }
+    .analytics-conversation { padding: 0 14px 4px; }
+    .reply, .checklist { font-size: 14px; }
+    .composer { font-size: 14px; }
+    .checklist i { flex: none; width: 17px; height: 17px; font-size: 11px; line-height: 1; font-family: Arial, sans-serif; }
+    .dashboard { zoom: .41; }
+    .hero-fade { top: auto; bottom: 0; height: 150px; z-index: 0; }
+  }
+  @media (max-width: 375px) { .dashboard { zoom: .37; } }
+  @media (min-width: 410px) and (max-width: 640px) { .dashboard { zoom: .44; } }
 }

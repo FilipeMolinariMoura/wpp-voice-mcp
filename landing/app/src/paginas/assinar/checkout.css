@@ -775,8 +775,44 @@
   text-decoration: none;
 }
 
+/* O que a pessoa confere antes de pagar: hoje, próxima cobrança, por que pedimos cada dado e quem recebe. */
+.ck-ajuda {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #6b6677;
+}
+.ck-resumo-datas {
+  display: grid;
+  gap: 7px;
+  width: 100%;
+  margin: 0 0 18px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #ffffff1f;
+  border: 1px solid #ffffff2e;
+  font-size: 14px;
+}
+.ck-resumo-datas span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ck-autor {
+  align-items: flex-start;
+}
+/* No celular o resumo fica no topo e quem recebe aparece logo depois do formulário. */
 @media (max-width: 960px) {
+  .ck-resumo {
+    display: contents;
+  }
+  .ck-resumo-caixa {
+    order: -1;
+  }
+  .ck-resumo-datas {
+    margin: 6px 0 0;
+  }
   .ck-autor {
-    display: none;
+    order: 2;
+    margin-top: 0;
   }
 }
