@@ -1,3 +1,4 @@
+import { monthKey } from "./util/time.js";
 import { join } from "node:path";
 import type { Config } from "./config.js";
 import { JsonStore } from "./util/store.js";
@@ -111,6 +112,7 @@ export function createContext(config: Config, providers: Providers, o: ContextOp
   const voice = new VoiceSettingsService(
     new JsonStore<VoiceSettings>(file("voz.json"), () => ({})),
     o.voiceFallback ?? providers.tts.defaultVoice,
+    () => monthKey(clock(), config.TZ),
   );
   const sender = new Sender({
     wa: providers.wa,
@@ -124,6 +126,7 @@ export function createContext(config: Config, providers: Providers, o: ContextOp
     typing: config.TYPING_SIMULATION,
     dryRun: config.DRY_RUN,
     voice: () => voice.current(),
+    voiceTuning: (id) => voice.tuningFor(id),
     queue: o.queue,
     clock,
     sleep: o.sleep,

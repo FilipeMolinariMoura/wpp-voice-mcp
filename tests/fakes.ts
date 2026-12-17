@@ -20,7 +20,14 @@ import type {
   WaMessage,
   WhatsAppProvider,
 } from "../src/providers/whatsapp/types.js";
-import type { AudioFile, CloneResult, SttProvider, TtsProvider, Voice } from "../src/providers/voice/types.js";
+import type {
+  AudioFile,
+  CloneResult,
+  SttProvider,
+  TtsProvider,
+  Voice,
+  VoiceTuning,
+} from "../src/providers/voice/types.js";
 import type {
   ChatMessage,
   GeneratedImage,
@@ -111,20 +118,28 @@ export class FakeTts implements TtsProvider {
   readonly defaultVoice = "v-padrao";
   supportsClone = true;
   clones: { name: string; files: AudioFile[] }[] = [];
-  spoken: { text: string; voice?: string }[] = [];
-  async synthesize(text: string, voiceId?: string) {
-    this.spoken.push({ text, voice: voiceId });
+  spoken: { text: string; voice?: string; tuning?: VoiceTuning }[] = [];
+  deleted: string[] = [];
+  left?: number;
+  failClone = false;
+  extraVoices: Voice[] = [];
+  async synthesize(text: string, voiceId?: string, tuning?: VoiceTuning) {
+    this.spoken.push({ text, voice: voiceId, ...(tuning ? { tuning } : {}) });
     return { audio: Buffer.from(`audio:${text}`), mimetype: "audio/mpeg" };
   }
   async listVoices(): Promise<Voice[]> {
-    return [
-      { id: "v-padrao", name: "Padrão" },
-      { id: "v2", name: "Outra" },
-    ];
+    return [{ id: "v-padrao", name: "Padrão" }, { id: "v2", name: "Outra" }, ...this.extraVoices];
   }
   async cloneVoice(name: string, files: AudioFile[]): Promise<CloneResult> {
+    if (this.failClone) throw new Error("fora do ar");
     this.clones.push({ name, files });
-    return { voiceId: "clone-1", requiresVerification: false };
+    return { voiceId: `clone-${this.clones.length}`, requiresVerification: false };
+  }
+  async deleteVoice(id: string) {
+    this.deleted.push(id);
+  }
+  async remainingChars() {
+    return this.left;
   }
 }
 

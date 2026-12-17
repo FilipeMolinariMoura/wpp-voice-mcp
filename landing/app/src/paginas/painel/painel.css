@@ -750,21 +750,6 @@
 }
 
 /* voz */
-.pn-roteiro {
-  margin: 0 0 18px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  background: #faf8ff;
-  border: 1px solid #efeaff;
-  color: #3d3a48;
-  font-size: 15px;
-  line-height: 1.65;
-}
-.pn-roteiro-grande {
-  font-size: 18px;
-  line-height: 1.7;
-  color: #17141f;
-}
 .pn-arquivo {
   position: relative;
   overflow: hidden;
@@ -860,6 +845,226 @@
 }
 .pn-teste-voz .pn-player {
   margin-top: 12px;
+}
+
+/* treino da voz */
+.vz-passos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.vz-passos button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #e6e1f0;
+  border-radius: 12px;
+  background: #fff;
+  color: #5f5a6b;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+.vz-passos button:disabled {
+  cursor: default;
+}
+.vz-passos i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f1edf9;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+.vz-passos .atual {
+  border-color: #7243ec;
+  color: #17141f;
+  box-shadow: 0 0 0 3px #7243ec1f;
+}
+.vz-passos .ok i {
+  background: #1f9d55;
+  color: #fff;
+}
+.vz-passos .refazer i {
+  background: #fdeceb;
+  color: #b42318;
+}
+.vz-trecho {
+  padding: 20px;
+  border: 1px solid #efeaff;
+  border-radius: 18px;
+  background: #faf8ff;
+}
+.vz-dica {
+  margin: 0 0 8px;
+  color: #6232e0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.vz-texto {
+  margin: 0 0 18px;
+  color: #17141f;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.vz-bom,
+.vz-ruim,
+.vz-conferindo {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.vz-bom {
+  color: #157a43;
+}
+.vz-ruim {
+  color: #b42318;
+}
+.vz-conferindo {
+  color: #5f5a6b;
+}
+.vz-criar {
+  margin-top: 18px;
+}
+.vz-versoes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.vz-versoes button {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 16px;
+  border: 1px solid #e6e1f0;
+  border-radius: 16px;
+  background: #fff;
+  color: #17141f;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.vz-versoes button:hover {
+  border-color: #b9a8f2;
+}
+.vz-versoes button:disabled {
+  cursor: default;
+}
+.vz-versoes .escolhida {
+  border-color: #7243ec;
+  background: #faf8ff;
+  box-shadow: 0 0 0 3px #7243ec1f;
+}
+.vz-versoes i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: #f1eafe;
+  color: #6524ce;
+}
+.vz-versoes .escolhida i {
+  background: #6524ce;
+  color: #fff;
+}
+.vz-versoes b {
+  font-size: 16px;
+}
+.vz-versoes small {
+  color: #5f5a6b;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.vz-gira {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: vz-gira 0.8s linear infinite;
+}
+@keyframes vz-gira {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.vz-fino {
+  margin-top: 14px;
+  border: 1px solid #ece8f5;
+  border-radius: 16px;
+}
+.vz-fino summary {
+  padding: 13px 16px;
+  color: #4a4656;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vz-fino > label,
+.vz-fino > button {
+  margin: 0 16px 16px;
+}
+.vz-controle {
+  display: block;
+}
+.vz-controle b {
+  font-size: 14px;
+}
+.vz-controle input {
+  display: block;
+  width: 100%;
+  height: 32px;
+  accent-color: #7243ec;
+}
+.vz-controle span {
+  display: flex;
+  justify-content: space-between;
+  color: #5f5a6b;
+}
+.vz-controle small {
+  font-size: 12.5px;
+}
+.vz-fim {
+  margin-top: 18px;
+}
+@media (max-width: 640px) {
+  .vz-passos {
+    grid-template-columns: 1fr 1fr;
+  }
+  .vz-trecho {
+    padding: 16px;
+  }
+  .vz-texto {
+    font-size: 17px;
+  }
+  .vz-versoes {
+    grid-template-columns: 1fr;
+  }
+  .vz-versoes button {
+    grid-template-columns: 40px 1fr;
+    column-gap: 14px;
+    padding: 12px;
+  }
+  .vz-versoes i {
+    grid-row: span 2;
+    margin: 0;
+  }
 }
 
 /* lateral */

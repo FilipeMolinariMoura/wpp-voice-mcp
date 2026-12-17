@@ -8,6 +8,8 @@ import { signBody } from "./provisioning.js";
 import { emailCodigo } from "./email.js";
 import { SESSION_COOKIE, readCookie, sessionCookie, type SessionStore } from "./sessions.js";
 import type { OAuthStore } from "../transport/oauth.js";
+import type { AudioFile } from "../providers/voice/types.js";
+import { cleanTuning, TRAINING_LIMITS, VOICE_STYLES, type VoiceSettings } from "../services/voice-settings.js";
 import {
   emailFromCode,
   googleAuthUrl,
@@ -38,7 +40,31 @@ export interface PanelDeps {
 }
 
 const MAX_VOICE_BYTES = 12_000_000;
+const MAX_VOICE_SAMPLES = 6;
+/** Prévias já geradas ficam na memória: ouvir de novo a mesma frase com o mesmo ajuste é de graça. */
+const MAX_PREVIEWS = 80;
+/** Abaixo disto o treino pausa, para sobrar áudio para os envios de quem já usa. */
+const MIN_PROVIDER_CHARS = 4_000;
+const LOW_PROVIDER_CHARS = 20_000;
+const VOICE_PAUSED = "O treino de voz está pausado por algumas horas. Os seus áudios continuam saindo normalmente.";
 const AUDIO_TYPES = /^audio\/(webm|ogg|mpeg|mp3|mp4|m4a|x-m4a|aac|wav|x-wav|wave)(;.*)?$/;
+
+function audioExt(tipo: string): string {
+  if (tipo.includes("webm")) return "webm";
+  if (tipo.includes("ogg")) return "ogg";
+  if (tipo.includes("wav")) return "wav";
+  return /mp4|m4a|aac/.test(tipo) ? "m4a" : "mp3";
+}
+
+function sendAudio(res: ServerResponse, out: { audio: Buffer; mimetype: string }): void {
+  if (res.headersSent) return;
+  res.writeHead(200, {
+    "content-type": out.mimetype,
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+  });
+  res.end(out.audio);
+}
 
 /** Limite simples em memória por IP e rota (login e clonagem). */
 class Throttle {
@@ -75,6 +101,7 @@ export function createPanel(deps: PanelDeps) {
   const c = rt.config;
   const prov = rt.provisioning!;
   const throttle = new Throttle();
+  const previews = new Map<string, { audio: Buffer; mimetype: string }>();
   const panelOrigin = c.PANEL_URL ? new URL(c.PANEL_URL).origin : undefined;
   const publicBase = c.PUBLIC_URL!.replace(/\/+$/, "");
   const secure = publicBase.startsWith("https");
@@ -86,6 +113,29 @@ export function createPanel(deps: PanelDeps) {
           redirectUri: `${publicBase}/api/painel/google/retorno`,
         }
       : undefined;
+
+  /** Há saldo no provedor para treinar? Avisa o operador quando está acabando (uma vez por dia). */
+  async function voiceBudget(tenantId: string): Promise<boolean> {
+    const left = await rt.providers.tts.remainingChars?.().catch((err) => {
+      log.warn("não li o saldo de voz", { cliente: tenantId, erro: (err as Error).message });
+      return undefined;
+    });
+    if (left === undefined) return true;
+    if (left < LOW_PROVIDER_CHARS && throttle.allow("saldo-voz", 1, 86_400_000))
+      void prov.notifyOperator("Saldo de voz acabando", [
+        `Restam ${left.toLocaleString("pt-BR")} caracteres na conta de voz.`,
+        `Abaixo de ${MIN_PROVIDER_CHARS.toLocaleString("pt-BR")} o treino de voz dos clientes pausa sozinho.`,
+      ]);
+    return left >= MIN_PROVIDER_CHARS;
+  }
+
+  /** Apaga no provedor um clone que saiu de uso (libera a vaga na conta). */
+  async function removeVoice(id: string | undefined, keep?: string): Promise<void> {
+    if (!id || id === keep || !rt.providers.tts.deleteVoice) return;
+    await rt.providers.tts
+      .deleteVoice(id)
+      .catch((err) => log.warn("não apaguei a voz antiga", { erro: (err as Error).message }));
+  }
 
   function redirect(res: ServerResponse, location: string, cookies: string[] = []): void {
     const h: Record<string, string | string[]> = {
@@ -154,7 +204,7 @@ export function createPanel(deps: PanelDeps) {
     const ativo = tenant.estado === "ativo";
     const ctx = tenant.instancia ? rt.tenantContext(tenant) : undefined;
     const token = ativo ? rt.tenants!.revealToken(tenant) : undefined;
-    const voz = ctx ? await ctx.voice.get() : {};
+    const voz: VoiceSettings = ctx ? await ctx.voice.get() : {};
     const uso = ctx ? await ctx.usage.snapshot() : undefined;
     const ics = ativo && ctx ? `${publicBase}/agenda/${tenant.id}.${await ctx.agenda.icsSecret()}.ics` : undefined;
     return {
@@ -179,6 +229,10 @@ export function createPanel(deps: PanelDeps) {
         clonada: Boolean(voz.clonada),
         nome: voz.nome ?? null,
         desde: voz.consentimentoEm ?? null,
+        emTeste: Boolean(voz.teste),
+        ajustes: voz.ajustes ?? null,
+        versoes: VOICE_STYLES,
+        restante: ctx ? await ctx.voice.remaining() : null,
       },
       uso: uso ?? null,
       agenda: ics ? { ics } : null,
@@ -326,61 +380,118 @@ export function createPanel(deps: PanelDeps) {
       return send(res, 200, { ok: true, link: prov.connectorUrl(token) });
     }
 
+    // Treino da voz: cria em teste, a pessoa compara versões e só o que ela aprova vale nos envios.
     if (sub === "/voz") {
-      if (t.estado !== "ativo") return send(res, 403, { ok: false, erro: "Conecte o WhatsApp antes de clonar a voz." });
+      if (t.estado !== "ativo") return send(res, 403, { ok: false, erro: "Conecte o WhatsApp antes de gravar a voz." });
       const tts = rt.providers.tts;
       if (!tts.supportsClone)
         return send(res, 400, { ok: false, erro: "A clonagem de voz não está disponível agora." });
-      if (!throttle.allow(`voz:${t.id}`, 4, 86_400_000))
-        return send(res, 429, { ok: false, erro: "Você já clonou a voz várias vezes hoje. Tente amanhã." });
-      const b = await json<{ audio?: string; tipo?: string; consentimento?: boolean }>(req, MAX_VOICE_BYTES * 1.4);
+      if (!throttle.allow(`voz:${t.id}`, 6, 86_400_000))
+        return send(res, 429, { ok: false, erro: "Muitas tentativas hoje. Tente de novo amanhã." });
+      const b = await json<{
+        amostras?: { audio?: string; tipo?: string }[];
+        audio?: string;
+        tipo?: string;
+        ruido?: boolean;
+        consentimento?: boolean;
+      }>(req, MAX_VOICE_BYTES * 1.4);
       if (b.consentimento !== true)
         return send(res, 400, { ok: false, erro: "Confirme que a voz é sua e que autoriza a clonagem." });
-      const tipo = String(b.tipo ?? "");
-      if (!AUDIO_TYPES.test(tipo)) return send(res, 400, { ok: false, erro: "Formato de áudio não aceito." });
-      const data = Buffer.from(String(b.audio ?? ""), "base64");
-      if (data.length < 40_000)
+      const amostras = Array.isArray(b.amostras) ? b.amostras : [{ audio: b.audio, tipo: b.tipo }];
+      if (!amostras.length || amostras.length > MAX_VOICE_SAMPLES)
+        return send(res, 400, { ok: false, erro: "Envie de 1 a 6 gravações." });
+      const files: AudioFile[] = [];
+      for (const a of amostras) {
+        const tipo = String(a?.tipo ?? "");
+        if (!AUDIO_TYPES.test(tipo)) return send(res, 400, { ok: false, erro: "Formato de áudio não aceito." });
+        files.push({
+          data: Buffer.from(String(a?.audio ?? ""), "base64"),
+          mimetype: tipo.split(";")[0]!,
+          filename: `amostra-${files.length + 1}.${audioExt(tipo)}`,
+        });
+      }
+      const bytes = files.reduce((n, f) => n + f.data.length, 0);
+      if (bytes < 40_000)
         return send(res, 400, { ok: false, erro: "Áudio curto demais. Grave pelo menos 30 segundos." });
-      if (data.length > MAX_VOICE_BYTES)
-        return send(res, 413, { ok: false, erro: "Áudio grande demais (máx. 12 MB)." });
+      if (bytes > MAX_VOICE_BYTES) return send(res, 413, { ok: false, erro: "Áudio grande demais (máx. 12 MB)." });
+      if (!(await voiceBudget(t.id))) return send(res, 503, { ok: false, erro: VOICE_PAUSED });
       const ctx = rt.tenantContext(t);
-      const prev = await ctx.voice.get();
-      const ext = tipo.includes("webm")
-        ? "webm"
-        : tipo.includes("ogg")
-          ? "ogg"
-          : tipo.includes("wav")
-            ? "wav"
-            : tipo.includes("mp4") || tipo.includes("m4a") || tipo.includes("aac")
-              ? "m4a"
-              : "mp3";
-      const nome = `${(t.nome ?? "Cliente").split(/\s+/)[0]} · ${t.id}`;
+      await ctx.voice.reserveCreation();
       try {
         const r = await tts.cloneVoice(
-          nome,
-          [{ data, mimetype: tipo.split(";")[0]!, filename: `amostra.${ext}` }],
+          `${(t.nome ?? "Cliente").split(/\s+/)[0]} · ${t.id}`,
+          files,
           "Voz do próprio dono, clonada com consentimento pelo painel do WhatsApp Voice MCP.",
+          // Só o painel sabe medir o fundo; arquivo enviado de fora passa sempre pela limpeza.
+          { limparRuido: b.ruido !== false },
         );
         const now = new Date().toISOString();
-        await ctx.voice.set({ vozId: r.voiceId, nome: "Sua voz", clonada: true, consentimentoEm: now });
-        await rt.tenants!.update(t.id, (x) => (x.vozId = r.voiceId));
-        if (prev.clonada && prev.vozId && prev.vozId !== r.voiceId && tts.deleteVoice)
-          await tts
-            .deleteVoice(prev.vozId)
-            .catch((err) => log.warn("não apaguei a voz antiga", { erro: (err as Error).message }));
+        const antiga = await ctx.voice.setDraft({ vozId: r.voiceId, criadaEm: now, consentimentoEm: now });
+        await removeVoice(antiga, r.voiceId);
         await ctx.audit.write({
           acao: "clonar_voz",
-          status: r.requiresVerification ? "precisa_verificacao" : "ok",
-          detalhe: "pelo painel, com consentimento",
+          status: r.requiresVerification ? "precisa_verificacao" : "em_teste",
+          detalhe: `pelo painel, com consentimento, ${files.length} gravação(ões)`,
         });
-        return send(res, 200, { ok: true });
+        return send(res, 200, { ok: true, restante: await ctx.voice.remaining() });
       } catch (err) {
+        await ctx.voice.refund("criacao");
         log.warn("painel: clonagem falhou", { cliente: t.id, erro: (err as Error).message });
         return send(res, 502, {
           ok: false,
-          erro: "Não consegui clonar a voz agora. Tente com um áudio mais limpo, sem música ao fundo.",
+          erro: "Não consegui criar a voz agora. Essa tentativa não foi descontada: tente de novo em instantes.",
         });
       }
+    }
+
+    // Prévia de uma versão ou de um ajuste fino. Não gasta o áudio do plano: tem teto próprio.
+    if (sub === "/voz/previa") {
+      if (t.estado !== "ativo") return send(res, 403, { ok: false, erro: "Conecte o WhatsApp antes." });
+      const tts = rt.providers.tts;
+      const b = await json<{ texto?: string; ajustes?: unknown }>(req);
+      const texto = String(b.texto ?? "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, TRAINING_LIMITS.frase);
+      if (texto.length < 3) return send(res, 400, { ok: false, erro: "Escreva uma frase para ouvir." });
+      const ctx = rt.tenantContext(t);
+      const v = await ctx.voice.get();
+      const vozId = v.teste?.vozId ?? (v.clonada ? v.vozId : undefined);
+      if (!tts.enabled || !vozId) return send(res, 400, { ok: false, erro: "Grave a sua voz primeiro." });
+      const ajustes = cleanTuning(b.ajustes);
+      const chave = JSON.stringify([t.id, vozId, texto, ajustes]);
+      let out = previews.get(chave);
+      if (!out) {
+        if (!(await voiceBudget(t.id))) return send(res, 503, { ok: false, erro: VOICE_PAUSED });
+        await ctx.voice.reservePreview(texto.length);
+        try {
+          out = await tts.synthesize(texto, vozId, ajustes);
+        } catch (err) {
+          await ctx.voice.refund("previa", texto.length);
+          log.warn("painel: prévia de voz falhou", { cliente: t.id, erro: (err as Error).message });
+          return send(res, 502, { ok: false, erro: "Não consegui gerar a prévia. Ela não foi descontada." });
+        }
+        if (previews.size >= MAX_PREVIEWS) previews.delete(previews.keys().next().value!);
+        previews.set(chave, out);
+      }
+      return sendAudio(res, out);
+    }
+
+    if (sub === "/voz/aprovar") {
+      if (t.estado !== "ativo") return send(res, 403, { ok: false, erro: "Conecte o WhatsApp antes." });
+      const b = await json<{ ajustes?: unknown }>(req);
+      const ctx = rt.tenantContext(t);
+      const r = await ctx.voice.approve(cleanTuning(b.ajustes));
+      await rt.tenants!.update(t.id, (x) => (x.vozId = r.vozId));
+      await removeVoice(r.antiga, r.vozId);
+      await ctx.audit.write({ acao: "aprovar_voz", status: "ok", detalhe: "pelo painel" });
+      return send(res, 200, { ok: true });
+    }
+
+    if (sub === "/voz/descartar") {
+      const ctx = rt.tenantContext(t);
+      await removeVoice(await ctx.voice.dropDraft());
+      return send(res, 200, { ok: true });
     }
 
     if (sub === "/voz/teste") {
@@ -397,15 +508,9 @@ export function createPanel(deps: PanelDeps) {
       const ctx = rt.tenantContext(t);
       await ctx.usage.ensure("tts_caracteres", texto.length);
       const voice = await ctx.voice.current();
-      const out = await tts.synthesize(texto, voice);
+      const out = await tts.synthesize(texto, voice, await ctx.voice.tuningFor(voice));
       await ctx.usage.add("tts_caracteres", texto.length);
-      if (res.headersSent) return;
-      res.writeHead(200, {
-        "content-type": out.mimetype,
-        "cache-control": "no-store",
-        "x-content-type-options": "nosniff",
-      });
-      return void res.end(out.audio);
+      return sendAudio(res, out);
     }
 
     if (sub === "/assinatura/cancelar") {

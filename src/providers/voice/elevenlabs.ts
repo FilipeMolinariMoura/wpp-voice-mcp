@@ -1,5 +1,5 @@
 import { request, requestJson } from "../../http-client.js";
-import type { AudioFile, CloneResult, SttProvider, TtsProvider, Voice } from "./types.js";
+import type { AudioFile, CloneOptions, CloneResult, SttProvider, TtsProvider, Voice, VoiceTuning } from "./types.js";
 
 const BASE = "https://api.elevenlabs.io/v1";
 
@@ -15,7 +15,7 @@ export class ElevenLabsTts implements TtsProvider {
     private readonly outputFormat = "mp3_44100_128",
   ) {}
 
-  async synthesize(text: string, voiceId?: string): Promise<{ audio: Buffer; mimetype: string }> {
+  async synthesize(text: string, voiceId?: string, tuning?: VoiceTuning): Promise<{ audio: Buffer; mimetype: string }> {
     const voice = voiceId ?? this.defaultVoice;
     if (!voice) throw new Error("Nenhuma voz escolhida. Use listar_vozes e escolher_voz, ou clone a sua.");
     const res = await request(
@@ -24,7 +24,18 @@ export class ElevenLabsTts implements TtsProvider {
       {
         method: "POST",
         headers: { "xi-api-key": this.apiKey, accept: "audio/mpeg" },
-        json: { text, model_id: this.model, voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.15 } },
+        json: {
+          text,
+          model_id: this.model,
+          voice_settings: tuning
+            ? {
+                stability: tuning.estabilidade,
+                similarity_boost: tuning.semelhanca,
+                style: tuning.estilo,
+                speed: tuning.velocidade,
+              }
+            : { stability: 0.45, similarity_boost: 0.8, style: 0.15 },
+        },
         timeoutMs: 90_000,
         retries: 1,
       },
@@ -39,16 +50,21 @@ export class ElevenLabsTts implements TtsProvider {
     return (r.voices ?? []).map((v) => ({
       id: v.voice_id,
       name: v.name,
-      cloned: v.category === "cloned",
+      cloned: v.category === "cloned" || v.category === "professional",
       description: [v.category, v.labels?.accent, v.labels?.gender].filter(Boolean).join(", "),
     }));
   }
 
-  async cloneVoice(name: string, files: AudioFile[], description?: string): Promise<CloneResult> {
+  async cloneVoice(
+    name: string,
+    files: AudioFile[],
+    description?: string,
+    options: CloneOptions = {},
+  ): Promise<CloneResult> {
     const form = new FormData();
     form.append("name", name);
     if (description) form.append("description", description);
-    form.append("remove_background_noise", "true");
+    form.append("remove_background_noise", String(options.limparRuido ?? true));
     for (const f of files) form.append("files", new Blob([new Uint8Array(f.data)], { type: f.mimetype }), f.filename);
     const r = await requestJson<{ voice_id?: string; requires_verification?: boolean }>(
       "ElevenLabs",
@@ -63,6 +79,16 @@ export class ElevenLabsTts implements TtsProvider {
     );
     if (!r.voice_id) throw new Error("A ElevenLabs não devolveu o id da voz.");
     return { voiceId: r.voice_id, requiresVerification: r.requires_verification === true };
+  }
+
+  async remainingChars(): Promise<number | undefined> {
+    const r = await requestJson<{ character_count?: number; character_limit?: number }>(
+      "ElevenLabs",
+      `${BASE}/user/subscription`,
+      { headers: { "xi-api-key": this.apiKey }, retries: 0 },
+    );
+    if (typeof r.character_count !== "number" || typeof r.character_limit !== "number") return undefined;
+    return Math.max(0, r.character_limit - r.character_count);
   }
 
   async deleteVoice(voiceId: string): Promise<void> {

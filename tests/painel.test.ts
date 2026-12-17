@@ -9,6 +9,7 @@ import { resetMetrics } from "../src/transport/metrics.js";
 import { Cipher } from "../src/hosted/cipher.js";
 import { SessionStore } from "../src/hosted/sessions.js";
 import { TenantRegistry } from "../src/hosted/tenants.js";
+import { allowedVoices, assertVoiceAllowed } from "../src/tools/voice.js";
 import type { Email } from "../src/hosted/email.js";
 import { baseEnv, FakeImages, FakeLlm, FakeStt, FakeTts, FakeVideo, FakeWhatsApp, tmpDir } from "./fakes.js";
 
@@ -181,35 +182,93 @@ describe("painel do cliente (HTTP)", () => {
     expect((await fetch(`${base}/api/painel/eu`, { headers: C })).status).toBe(401);
   });
 
-  it("clona a voz só com consentimento e testa a voz", async () => {
-    const { base, wa, tts, mails } = await start();
-    const C = { ...H, cookie: `wvm_sessao=${await entrar(base, mails)}` };
-    await fetch(`${base}/api/painel/whatsapp/conectar`, { method: "POST", headers: C, body: "{}" });
-    wa.state = "conectado";
-    await fetch(`${base}/api/painel/whatsapp/estado`, { headers: C });
-    const audio = randomBytes(60_000).toString("base64");
-    const sem = await fetch(`${base}/api/painel/voz`, {
-      method: "POST",
-      headers: C,
-      body: JSON.stringify({ audio, tipo: "audio/webm" }),
-    });
-    expect(sem.status).toBe(400);
-    const ok = await fetch(`${base}/api/painel/voz`, {
-      method: "POST",
-      headers: C,
-      body: JSON.stringify({ audio, tipo: "audio/webm;codecs=opus", consentimento: true }),
-    });
-    expect(ok.status).toBe(200);
-    expect(tts.clones.length).toBe(1);
-    const eu = (await (await fetch(`${base}/api/painel/eu`, { headers: C })).json()) as J;
-    expect(eu.voz.clonada).toBe(true);
-    const teste = await fetch(`${base}/api/painel/voz/teste`, {
-      method: "POST",
-      headers: C,
-      body: JSON.stringify({ texto: "Oi, tudo bem?" }),
-    });
-    expect(teste.headers.get("content-type")).toBe("audio/mpeg");
-    expect(tts.spoken.at(-1)!.text).toBe("Oi, tudo bem?");
+  async function comVoz() {
+    const x = await start();
+    const C = { ...H, cookie: `wvm_sessao=${await entrar(x.base, x.mails)}` };
+    const post = (path: string, body: unknown) =>
+      fetch(`${x.base}/api/painel${path}`, { method: "POST", headers: C, body: JSON.stringify(body) });
+    const eu = async () => (await (await fetch(`${x.base}/api/painel/eu`, { headers: C })).json()) as J;
+    await post("/whatsapp/conectar", {});
+    x.wa.state = "conectado";
+    await fetch(`${x.base}/api/painel/whatsapp/estado`, { headers: C });
+    const amostra = () => ({ audio: randomBytes(30_000).toString("base64"), tipo: "audio/webm;codecs=opus" });
+    const criar = (extra: J = {}) =>
+      post("/voz", { amostras: [amostra(), amostra()], consentimento: true, ruido: false, ...extra });
+    return { ...x, post, eu, criar, amostra };
+  }
+
+  it("treino da voz: cria em teste, compara, aprova e só então vale nos envios", async () => {
+    const { tts, t, rt, post, eu, criar, amostra } = await comVoz();
+    expect((await post("/voz", { amostras: [amostra()] })).status).toBe(400);
+    expect((await post("/voz/aprovar", {})).status).toBe(400);
+    expect((await criar()).status).toBe(200);
+    expect(tts.clones[0]!.files).toHaveLength(2);
+    let v = (await eu()).voz;
+    expect(v).toMatchObject({ clonada: false, emTeste: true, restante: { criacoes: 2, previas: 15 } });
+
+    // Ainda não aprovou: o envio continua com a voz de antes.
+    await post("/voz/teste", { texto: "Oi, tudo bem?" });
+    expect(tts.spoken.at(-1)!.voice).toBe("v-padrao");
+
+    // Prévia não gasta o plano; repetir a mesma sai de graça.
+    const animada = v.versoes.animada;
+    const uso = (await eu()).uso.itens[0].uso;
+    const p = await post("/voz/previa", { texto: "Oi! Já te respondo.", ajustes: animada });
+    expect(p.headers.get("content-type")).toBe("audio/mpeg");
+    expect(tts.spoken.at(-1)).toMatchObject({ voice: "clone-1", tuning: animada });
+    const n = tts.spoken.length;
+    await post("/voz/previa", { texto: "Oi! Já te respondo.", ajustes: animada });
+    expect(tts.spoken.length).toBe(n);
+    expect((await eu()).voz.restante.previas).toBe(14);
+    expect((await eu()).uso.itens[0].uso).toBe(uso);
+
+    expect((await post("/voz/aprovar", { ajustes: { ...animada, velocidade: 9 } })).status).toBe(200);
+    v = (await eu()).voz;
+    expect(v).toMatchObject({ clonada: true, emTeste: false, ajustes: { velocidade: 1.15 } });
+    await post("/voz/teste", { texto: "Agora com a minha voz" });
+    expect(tts.spoken.at(-1)).toMatchObject({ voice: "clone-1", tuning: { estabilidade: 0.3 } });
+    expect((await rt.tenants!.list()).find((x) => x.id === t.id)!.vozId).toBe("clone-1");
+
+    // Regravar: a voz aprovada continua valendo (e existindo) até aprovar a nova.
+    await criar();
+    expect(tts.deleted).toEqual([]);
+    expect((await eu()).voz).toMatchObject({ clonada: true, emTeste: true });
+    await criar();
+    expect(tts.deleted).toEqual(["clone-2"]);
+    await post("/voz/aprovar", { ajustes: v.versoes.calma });
+    expect(tts.deleted).toEqual(["clone-2", "clone-1"]);
+  });
+
+  it("treino da voz: tetos no servidor, erro não desconta e pausa sem saldo", async () => {
+    const { tts, post, eu, criar } = await comVoz();
+    tts.failClone = true;
+    expect((await criar()).status).toBe(502);
+    expect((await eu()).voz.restante.criacoes).toBe(3);
+    tts.failClone = false;
+    tts.left = 1_000;
+    expect((await criar()).status).toBe(503);
+    tts.left = 500_000;
+    for (let i = 0; i < 3; i++) expect((await criar()).status).toBe(200);
+    const quarta = await criar();
+    expect(quarta.status).toBe(400);
+    expect(((await quarta.json()) as J).erro).toContain("3 criações");
+    // Cliques simultâneos não furam o teto de prévias.
+    const rs = await Promise.all(
+      Array.from({ length: 18 }, (_, i) => post("/voz/previa", { texto: `Frase de número ${i}` })),
+    );
+    expect(rs.filter((r) => r.status === 200)).toHaveLength(15);
+    await post("/voz/descartar", {});
+    expect((await eu()).voz).toMatchObject({ clonada: false, emTeste: false });
+    expect((await post("/voz/previa", { texto: "Oi de novo" })).status).toBe(400);
+  });
+
+  it("um cliente não vê nem usa a voz clonada de outro", async () => {
+    const { rt, tts, t } = await comVoz();
+    tts.extraVoices = [{ id: "clone-alheio", name: "Outra pessoa", cloned: true }];
+    const ctx = rt.tenantContext((await rt.tenants!.list()).find((x) => x.id === t.id)!);
+    expect((await allowedVoices(ctx)).map((v) => v.id)).toEqual(["v-padrao", "v2"]);
+    await expect(assertVoiceAllowed(ctx, "clone-alheio")).rejects.toThrow("Não achei a voz");
+    await expect(assertVoiceAllowed(ctx, "v2")).resolves.toBeUndefined();
   });
 
   it("autoriza o Claude com a sessão do painel, sem colar link", async () => {

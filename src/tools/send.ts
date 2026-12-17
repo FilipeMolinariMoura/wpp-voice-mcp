@@ -1,3 +1,4 @@
+import { assertVoiceAllowed } from "./voice.js";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { AppContext } from "../context.js";
@@ -73,6 +74,7 @@ export function registerSendTools(server: McpServer, ctx: AppContext): void {
       annotations: WRITE_LOCAL,
     },
     async ({ para: to, texto, voz, numero: apelido }) => {
+      if (voz) await assertVoiceAllowed(ctx, voz);
       if (!ctx.providers.tts.enabled)
         throw new UserFacingError("Áudio desligado: configure TTS_PROVIDER (Kokoro é grátis).", "sem_tts");
       const entry = await ctx.numbers.get(apelido);

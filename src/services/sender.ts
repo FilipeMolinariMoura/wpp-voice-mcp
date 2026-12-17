@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join, normalize as normPath } from "node:path";
 import type { WhatsAppProvider } from "../providers/whatsapp/types.js";
-import type { TtsProvider } from "../providers/voice/types.js";
+import type { TtsProvider, VoiceTuning } from "../providers/voice/types.js";
 import type { Outbox, Draft, DraftItem } from "./outbox.js";
 import type { RateLimiter } from "./rate-limiter.js";
 import type { UsageMeter } from "./usage.js";
@@ -27,6 +27,8 @@ export interface SenderDeps {
   dryRun: boolean;
   /** Voz padrão do dono (clonada ou escolhida). */
   voice: () => Promise<string | undefined>;
+  /** Ajustes aprovados para a voz (ritmo, estabilidade). Opcional. */
+  voiceTuning?: (voiceId?: string) => Promise<VoiceTuning | undefined>;
   queue?: KeyedQueue;
   clock?: () => Date;
   sleep?: (ms: number) => Promise<void>;
@@ -183,7 +185,7 @@ export class Sender {
       await this.d.usage.ensure("tts_caracteres", text.length);
       const voice = item.voz ?? (await this.d.voice());
       if (this.d.dryRun) return "simulado";
-      const { audio } = await this.d.tts.synthesize(text, voice);
+      const { audio } = await this.d.tts.synthesize(text, voice, await this.d.voiceTuning?.(voice));
       await this.d.usage.add("tts_caracteres", text.length);
       const delayMs = this.d.typing ? recordingDelayMs(text, this.rng) : undefined;
       return (await this.d.wa.sendAudio(inst, to, audio.toString("base64"), { delayMs })).id;

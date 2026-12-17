@@ -7,10 +7,29 @@ import { UserFacingError } from "../errors.js";
 import { toJid } from "../domain/phone.js";
 import { extFor } from "../services/media.js";
 import { safeFetch } from "../services/safe-fetch.js";
-import type { AudioFile } from "../providers/voice/types.js";
+import type { AudioFile, CloneResult, Voice } from "../providers/voice/types.js";
 
 const MIN_SECONDS = 30;
 const MAX_FILES = 25;
+
+/**
+ * Vozes que este usuário pode usar. No modo hospedado todos dividem a mesma conta do provedor, então
+ * o clone de um cliente nunca pode aparecer (nem ser usado) para outro.
+ */
+export async function allowedVoices(ctx: AppContext): Promise<Voice[]> {
+  const voices = await ctx.providers.tts.listVoices();
+  if (ctx.tenantId === "local") return voices;
+  const own = await ctx.voice.get();
+  return voices.filter((v) => !v.cloned || (own.clonada && v.id === own.vozId));
+}
+
+/** Recusa o id de uma voz que não é deste usuário. */
+export async function assertVoiceAllowed(ctx: AppContext, id: string): Promise<void> {
+  if (ctx.tenantId === "local" || id === (await ctx.voice.current())) return;
+  const voices = await allowedVoices(ctx).catch(() => []);
+  if (!voices.some((v) => v.id === id))
+    throw new UserFacingError(`Não achei a voz ${id}. Veja listar_vozes.`, "voz_inexistente");
+}
 
 export function registerVoiceTools(server: McpServer, ctx: AppContext): void {
   defineTool(
@@ -28,7 +47,7 @@ export function registerVoiceTools(server: McpServer, ctx: AppContext): void {
       if (!tts.enabled)
         return "Áudio desligado. Configure TTS_PROVIDER: openai (Kokoro, grátis), fish (grátis com conta) ou elevenlabs.";
       const current = await ctx.voice.current();
-      const voices = await tts.listVoices();
+      const voices = await allowedVoices(ctx);
       const lines = voices
         .slice(0, 60)
         .map(
@@ -49,12 +68,19 @@ export function registerVoiceTools(server: McpServer, ctx: AppContext): void {
       annotations: WRITE_LOCAL,
     },
     async ({ voz_id, nome }) => {
-      const voices = await ctx.providers.tts.listVoices().catch(() => []);
+      await assertVoiceAllowed(ctx, voz_id);
+      const voices = await allowedVoices(ctx).catch(() => []);
       const found = voices.find((v) => v.id === voz_id);
       if (voices.length && !found)
         throw new UserFacingError(`Não achei a voz ${voz_id}. Veja listar_vozes.`, "voz_inexistente");
       const prev = await ctx.voice.get();
-      await ctx.voice.set({ ...prev, vozId: voz_id, nome: nome ?? found?.name, clonada: found?.cloned ?? false });
+      await ctx.voice.set({
+        ...prev,
+        vozId: voz_id,
+        nome: nome ?? found?.name,
+        clonada: found?.cloned ?? false,
+        ajustes: prev.vozId === voz_id ? prev.ajustes : undefined,
+      });
       return `Pronto: os próximos áudios saem com a voz ${nome ?? found?.name ?? voz_id}.`;
     },
   );
@@ -138,11 +164,16 @@ export function registerVoiceTools(server: McpServer, ctx: AppContext): void {
         files.push({ data, mimetype, filename: `amostra.${extFor(mimetype)}` });
       }
       const name = nome ?? `Voz de ${ctx.tenantName ?? ctx.config.OWNER_NAME}`.slice(0, 60);
-      const r = await tts.cloneVoice(
-        name,
-        files,
-        "Voz do próprio dono, clonada com consentimento via whatsapp-voice-mcp.",
-      );
+      // No modo hospedado a conta de voz é nossa: vale o mesmo teto de criações do painel.
+      const hosted = ctx.tenantId !== "local";
+      if (hosted) await ctx.voice.reserveCreation();
+      let r: CloneResult;
+      try {
+        r = await tts.cloneVoice(name, files, "Voz do próprio dono, clonada com consentimento via whatsapp-voice-mcp.");
+      } catch (err) {
+        if (hosted) await ctx.voice.refund("criacao");
+        throw err;
+      }
       const now = ctx.clock().toISOString();
       await ctx.voice.set({ vozId: r.voiceId, nome: name, clonada: true, consentimentoEm: now });
       await ctx.audit.write({

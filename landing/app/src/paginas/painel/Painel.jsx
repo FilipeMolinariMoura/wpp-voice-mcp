@@ -4,26 +4,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AUTOR, MARCA, PLANO } from "../../site.js";
 import { BotaoMetal } from "../../vendas/BotaoMetal.jsx";
+import { CabecalhoCartao, Check, api } from "./comum.jsx";
+import { CartaoVoz } from "./Voz.jsx";
 
-const API = import.meta.env.VITE_PAINEL_API || "https://mcp.prismax.tech/api/painel";
 const MCP_URL = "https://mcp.prismax.tech/mcp";
-
-async function api(caminho, { metodo = "GET", corpo, bruto = false } = {}) {
-  const r = await fetch(`${API}${caminho}`, {
-    method: metodo,
-    credentials: "include",
-    headers: metodo === "GET" ? {} : { "content-type": "application/json", "x-wvm-painel": "1" },
-    body: corpo === undefined ? undefined : JSON.stringify(corpo),
-  });
-  if (bruto && r.ok) return r;
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.ok === false) {
-    const e = new Error(j.erro || "Algo deu errado. Tente de novo.");
-    e.status = r.status;
-    throw e;
-  }
-  return j;
-}
 
 export default function Painel() {
   const [eu, setEu] = useState(null);
@@ -332,7 +316,7 @@ function Dashboard({ eu, recarregar }) {
       rotulo: "Ligar no seu assistente",
       alvo: "assistente",
     },
-    { feito: eu.voz.clonada, rotulo: "Clonar a sua voz", alvo: "voz" },
+    { feito: eu.voz.clonada, rotulo: "Treinar a sua voz", alvo: "voz" },
   ];
   const feitos = passos.filter((p) => p.feito).length;
 
@@ -732,272 +716,6 @@ function LinkPessoal({ eu, recarregar }) {
   );
 }
 
-/* ------------------------------------------------------------------- voz */
-
-const ROTEIRO =
-  "Oi! Tudo bem? Aqui é eu, gravando um áudio para a minha voz ficar bem natural. Eu falo do jeito de sempre, sem pressa, como se estivesse mandando uma mensagem para um cliente. Bom dia, boa tarde, boa noite. Pode deixar que eu te respondo ainda hoje. Obrigado pela preferência, viu? Qualquer coisa, me chama aqui que eu resolvo. Um abraço e até mais!";
-
-function CartaoVoz({ eu, recarregar }) {
-  const ativo = eu.cliente.estado === "ativo";
-  const [refazer, setRefazer] = useState(false);
-  if (!eu.voz.disponivel) return null;
-  return (
-    <section id="voz" className={`pn-cartao${ativo ? "" : " pn-travado"}`}>
-      <CabecalhoCartao numero={3} titulo="Sua voz" feito={eu.voz.clonada} />
-      {!ativo ? (
-        <p className="pn-texto">
-          Conecte o WhatsApp primeiro. Depois você grava 1 minuto e os áudios saem com a sua voz.
-        </p>
-      ) : eu.voz.clonada && !refazer ? (
-        <TesteDeVoz eu={eu} onRefazer={() => setRefazer(true)} />
-      ) : (
-        <Gravador
-          onPronto={async () => {
-            setRefazer(false);
-            await recarregar();
-          }}
-          onCancelar={eu.voz.clonada ? () => setRefazer(false) : undefined}
-        />
-      )}
-    </section>
-  );
-}
-
-function Gravador({ onPronto, onCancelar }) {
-  const [fase, setFase] = useState("inicio"); // inicio | gravando | revisar | enviando
-  const [segundos, setSegundos] = useState(0);
-  const [audio, setAudio] = useState(null); // { blob, url, tipo }
-  const [consentimento, setConsentimento] = useState(false);
-  const [erro, setErro] = useState("");
-  const gravador = useRef(null);
-  const nivel = useRef(null);
-  const parar = useRef(() => {});
-
-  useEffect(() => () => parar.current(), []);
-
-  async function comecar() {
-    setErro("");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true },
-      });
-      const tipo =
-        ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find((t) =>
-          window.MediaRecorder?.isTypeSupported?.(t),
-        ) || "";
-      const rec = new MediaRecorder(stream, tipo ? { mimeType: tipo } : undefined);
-      const partes = [];
-      rec.ondataavailable = (e) => e.data.size && partes.push(e.data);
-      rec.onstop = () => {
-        const blob = new Blob(partes, { type: rec.mimeType || tipo || "audio/webm" });
-        setAudio({ blob, url: URL.createObjectURL(blob), tipo: blob.type });
-        setFase("revisar");
-      };
-      // medidor de volume
-      const ctx = new AudioContext();
-      const fonte = ctx.createMediaStreamSource(stream);
-      const analisador = ctx.createAnalyser();
-      analisador.fftSize = 512;
-      fonte.connect(analisador);
-      const dados = new Uint8Array(analisador.fftSize);
-      let raf;
-      const medir = () => {
-        analisador.getByteTimeDomainData(dados);
-        let pico = 0;
-        for (const v of dados) pico = Math.max(pico, Math.abs(v - 128));
-        nivel.current?.style.setProperty("--nivel", String(Math.min(1, pico / 64)));
-        raf = requestAnimationFrame(medir);
-      };
-      medir();
-      const inicio = Date.now();
-      const relogio = setInterval(() => {
-        const s = Math.floor((Date.now() - inicio) / 1000);
-        setSegundos(s);
-        if (s >= 150) rec.state === "recording" && rec.stop();
-      }, 250);
-      parar.current = () => {
-        clearInterval(relogio);
-        cancelAnimationFrame(raf);
-        stream.getTracks().forEach((t) => t.stop());
-        ctx.close().catch(() => {});
-        if (rec.state === "recording") rec.stop();
-      };
-      rec.start(1000);
-      gravador.current = rec;
-      setSegundos(0);
-      setFase("gravando");
-    } catch {
-      setErro("Não consegui usar o microfone. Libere o acesso no navegador ou envie um arquivo de áudio.");
-    }
-  }
-
-  function terminar() {
-    parar.current();
-  }
-
-  function arquivo(e) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (f.size > 12_000_000) return setErro("Arquivo grande demais (máx. 12 MB).");
-    setAudio({ blob: f, url: URL.createObjectURL(f), tipo: f.type || "audio/mpeg" });
-    setSegundos(0);
-    setFase("revisar");
-  }
-
-  async function enviar() {
-    if (!consentimento) return setErro("Confirme que a voz é sua e que autoriza a clonagem.");
-    setFase("enviando");
-    setErro("");
-    try {
-      const base64 = await paraBase64(audio.blob);
-      await api("/voz", { metodo: "POST", corpo: { audio: base64, tipo: audio.tipo, consentimento: true } });
-      await onPronto();
-    } catch (e) {
-      setErro(e.message);
-      setFase("revisar");
-    }
-  }
-
-  const curto = fase === "gravando" && segundos < 45;
-  return (
-    <div className="pn-gravador">
-      {fase === "inicio" && (
-        <>
-          <p className="pn-texto">
-            Grave cerca de <b>1 minuto</b> lendo o texto abaixo, num lugar silencioso. Os áudios que o assistente mandar
-            vão sair com a sua voz.
-          </p>
-          <blockquote className="pn-roteiro">{ROTEIRO}</blockquote>
-          <div className="pn-acoes">
-            <BotaoMetal tamanho="md" onClick={comecar}>
-              <Microfone /> Começar a gravar
-            </BotaoMetal>
-            <label className="pn-secundario pn-arquivo">
-              Enviar um áudio
-              <input type="file" accept="audio/*" onChange={arquivo} />
-            </label>
-            {onCancelar && (
-              <button type="button" className="pn-link" onClick={onCancelar}>
-                Cancelar
-              </button>
-            )}
-          </div>
-        </>
-      )}
-      {fase === "gravando" && (
-        <>
-          <blockquote className="pn-roteiro pn-roteiro-grande">{ROTEIRO}</blockquote>
-          <div className="pn-gravando">
-            <span className="pn-gravando-ponto" aria-hidden="true" />
-            <span className="pn-tempo" aria-live="off">
-              {formatarTempo(segundos)}
-            </span>
-            <span ref={nivel} className="pn-nivel" aria-hidden="true">
-              {Array.from({ length: 14 }, (_, i) => (
-                <i key={i} />
-              ))}
-            </span>
-            <button type="button" className="pn-secundario" onClick={terminar} disabled={curto}>
-              {curto ? `Mais ${45 - segundos}s…` : "Terminar"}
-            </button>
-          </div>
-        </>
-      )}
-      {(fase === "revisar" || fase === "enviando") && audio && (
-        <>
-          <p className="pn-texto">Ouça antes de enviar. Se tiver barulho ou música ao fundo, grave de novo.</p>
-          <audio className="pn-player" controls src={audio.url} />
-          <label className="pn-consentimento">
-            <input
-              type="checkbox"
-              checked={consentimento}
-              onChange={(e) => (setConsentimento(e.target.checked), setErro(""))}
-            />
-            <span>Esta é a minha própria voz e eu autorizo a clonagem para os meus áudios no WhatsApp Voice MCP.</span>
-          </label>
-          <div className="pn-acoes">
-            <BotaoMetal tamanho="md" onClick={enviar} desabilitado={fase === "enviando"}>
-              {fase === "enviando" ? "Clonando a sua voz…" : "Clonar minha voz"}
-            </BotaoMetal>
-            <button
-              type="button"
-              className="pn-link"
-              onClick={() => (setAudio(null), setFase("inicio"))}
-              disabled={fase === "enviando"}
-            >
-              Gravar de novo
-            </button>
-          </div>
-        </>
-      )}
-      {erro && (
-        <p className="pn-erro" role="alert">
-          {erro}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function TesteDeVoz({ eu, onRefazer }) {
-  const [texto, setTexto] = useState("Oi! Recebi sua mensagem, já te respondo com calma, tá?");
-  const [tocando, setTocando] = useState(false);
-  const [url, setUrl] = useState(null);
-  const [erro, setErro] = useState("");
-
-  async function ouvir(e) {
-    e.preventDefault();
-    setTocando(true);
-    setErro("");
-    try {
-      const r = await api("/voz/teste", { metodo: "POST", corpo: { texto }, bruto: true });
-      const blob = await r.blob();
-      const u = URL.createObjectURL(blob);
-      setUrl(u);
-      await new Audio(u).play().catch(() => {});
-    } catch (err) {
-      setErro(err.message);
-    } finally {
-      setTocando(false);
-    }
-  }
-
-  return (
-    <div className="pn-teste-voz">
-      <div className="pn-conectado">
-        <span className="pn-conectado-icone pn-icone-voz" aria-hidden="true">
-          <Microfone />
-        </span>
-        <div>
-          <b>Sua voz está clonada</b>
-          <p>
-            {eu.voz.desde ? `Desde ${new Date(eu.voz.desde).toLocaleDateString("pt-BR")}. ` : ""}Os áudios do assistente
-            saem com ela.
-          </p>
-        </div>
-        <button type="button" className="pn-link pn-link-discreto" onClick={onRefazer}>
-          Regravar
-        </button>
-      </div>
-      <form className="pn-teste-form" onSubmit={ouvir}>
-        <label className="pn-campo">
-          <span>Teste: escreva uma frase e ouça</span>
-          <input value={texto} maxLength={220} onChange={(e) => setTexto(e.target.value)} />
-        </label>
-        <button type="submit" className="pn-secundario" disabled={tocando || texto.trim().length < 3}>
-          {tocando ? "Gerando…" : "▶ Ouvir"}
-        </button>
-      </form>
-      {url && <audio className="pn-player" controls src={url} />}
-      {erro && (
-        <p className="pn-erro" role="alert">
-          {erro}
-        </p>
-      )}
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------ lateral */
 
 function CartaoUso({ uso }) {
@@ -1142,17 +860,7 @@ function CartaoAssinatura({ eu, recarregar }) {
 
 /* ------------------------------------------------------------ peças */
 
-function CabecalhoCartao({ numero, titulo, feito, opcional }) {
-  return (
-    <div className="pn-cabecalho">
-      <span className={`pn-passo-num${feito ? " feito" : ""}`} aria-hidden="true">
-        {feito ? <Check /> : numero}
-      </span>
-      <h2>{titulo}</h2>
-      {feito ? <span className="pn-tag ok">Feito</span> : opcional ? <span className="pn-tag">{opcional}</span> : null}
-    </div>
-  );
-}
+
 
 function Copiavel({ valor, oculto = false, onMostrar }) {
   const [copiado, setCopiado] = useState(false);
@@ -1190,51 +898,9 @@ function Esqueleto() {
   );
 }
 
-function paraBase64(blob) {
-  return new Promise((ok, falha) => {
-    const r = new FileReader();
-    r.onload = () => ok(String(r.result).split(",")[1] || "");
-    r.onerror = falha;
-    r.readAsDataURL(blob);
-  });
-}
 
-const formatarTempo = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-function Check() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="14"
-      height="14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 12.5 10 17.5 19 7" />
-    </svg>
-  );
-}
 
-function Microfone() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="16"
-      height="16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="9" y="3" width="6" height="11" rx="3" />
-      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-    </svg>
-  );
-}
 
 function Whats() {
   return (
