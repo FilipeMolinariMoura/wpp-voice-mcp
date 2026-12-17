@@ -12,9 +12,13 @@ const TILES=[
 // Independent canvas grid: each light has a 0.3/second chance of changing.
 function Shimmer(){
  const ref=useRef(null);
- useEffect(()=>{const canvas=ref.current,ctx=canvas.getContext('2d');let timer,lights=[],cols=34,rows=34;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const draw=(initial=false)=>{const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2);if(initial){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);lights=Array.from({length:cols*rows},()=>Math.random()*.4)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const unit=w/133.02;lights.forEach((opacity,i)=>{if(!initial&&Math.random()<.3*.05)lights[i]=Math.random()*.4;const x=Math.floor(i/rows)*4*unit,y=(i%rows)*4*unit;ctx.clearRect(x,y,1.5*unit,1.5*unit);ctx.fillStyle=`rgba(255,255,255,${lights[i]})`;ctx.fillRect(x,y,1.5*unit,1.5*unit)});};
- const ro=new ResizeObserver(()=>draw(true));ro.observe(canvas);draw(true);if(!reduced)timer=setInterval(()=>{if(!document.hidden)draw()},50);return()=>{clearInterval(timer);ro.disconnect()};},[]);
+ useEffect(()=>{const canvas=ref.current,ctx=canvas.getContext('2d'),cols=34,rows=34,total=cols*rows;let timer=0,unit=1;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const luz=i=>{const x=Math.floor(i/rows)*4*unit,y=(i%rows)*4*unit;ctx.clearRect(x,y,1.5*unit,1.5*unit);ctx.fillStyle=`rgba(255,255,255,${Math.random()*.4})`;ctx.fillRect(x,y,1.5*unit,1.5*unit)};
+ const tudo=()=>{const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);unit=w/133.02;for(let i=0;i<total;i++)luz(i)};
+ const ro=new ResizeObserver(tudo);ro.observe(canvas);
+ // Só as luzes que mudam são redesenhadas, e só com o bloco na tela.
+ const io=new IntersectionObserver(([e])=>{clearInterval(timer);if(e.isIntersecting&&!reduced)timer=setInterval(()=>{if(!document.hidden)for(let k=0;k<17;k++)luz(Math.floor(Math.random()*total))},50)});io.observe(canvas);
+ return()=>{clearInterval(timer);io.disconnect();ro.disconnect()};},[]);
  return <span className="shimmer" aria-hidden="true"><canvas ref={ref}/></span>
 }
 function Tiles({children}){

@@ -54,11 +54,6 @@
 .cl-volta {
   animation-direction: reverse;
 }
-@media (hover: hover) and (pointer: fine) {
-  .cl-janela:hover .cl-trilho {
-    animation-play-state: paused;
-  }
-}
 @keyframes cl-anda {
   to {
     transform: translate3d(-50%, 0, 0);

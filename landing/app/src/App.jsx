@@ -42,8 +42,11 @@ import { FaixaGarantias, QuemFaz, Duvidas } from "./vendas/Confianca.jsx";
 import "./vendas/confianca.css";
 import { Clientes } from "./vendas/Clientes.jsx";
 import "./vendas/clientes.css";
+import { useEffect } from "react";
+import { pausarBlocosLonge } from "./vendas/naTela.js";
 
 export default function App() {
+  useEffect(() => pausarBlocosLonge(document.getElementById("root")), []);
   return (
     <>
       <div className="revenueos-for-subscription-root"><RevenueosForSubscription /></div>

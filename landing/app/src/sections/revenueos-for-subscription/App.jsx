@@ -1,5 +1,6 @@
 "use strict";
 import React, { useState, useEffect, useRef } from "react";
+import { useNaTela } from "../../vendas/naTela.js";
 import { LINKS, MARCA, INTEGRACOES } from "../../site.js";
 import { BotaoMetal, Seta } from "../../vendas/BotaoMetal.jsx";
 import "./style.css";
@@ -121,32 +122,40 @@ function Header() {
 function Pixels() {
   let ref = useRef();
   useEffect(() => {
-    let c = ref.current, ctx = c.getContext("2d"), frame, last = 0, w, h, a;
+    // Só os pontos que mudam são redesenhados, e nada roda com o topo fora da tela.
+    const c = ref.current, ctx = c.getContext("2d");
+    let timer = 0, last = 0, w = 0, h = 844, rows = 1, total = 0;
+    const ponto = (i) => {
+      const x = Math.floor(i / rows) * 5, y = i % rows * 5;
+      ctx.clearRect(x, y, 2, 2);
+      ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.7})`;
+      ctx.fillRect(x, y, 2, 2);
+    };
     const resize = () => {
       w = c.width = c.parentElement.clientWidth;
-      h = c.height = 844;
-      a = Array.from({ length: Math.ceil(w / 5) * Math.ceil(h / 5) }, () => Math.random() * 0.7);
+      c.height = h;
+      rows = Math.ceil(h / 5);
+      total = Math.ceil(w / 5) * rows;
+      for (let i = 0; i < total; i++) ponto(i);
     };
     resize();
-    let obs = new ResizeObserver(resize);
+    const obs = new ResizeObserver(() => c.parentElement.clientWidth !== w && resize());
     obs.observe(c.parentElement);
-    function draw(t) {
-      if (t - last > 45) {
-        let dt = (t - last) / 1e3;
-        last = t;
-        ctx.clearRect(0, 0, w, h);
-        let rows = Math.ceil(h / 5);
-        for (let i = 0; i < a.length; i++) {
-          if (Math.random() < 0.12 * Math.min(dt, 1)) a[i] = Math.random() * 0.7;
-          ctx.fillStyle = `rgba(255,255,255,${a[i]})`;
-          ctx.fillRect(Math.floor(i / rows) * 5, i % rows * 5, 2, 2);
-        }
-      }
-      frame = requestAnimationFrame(draw);
-    }
-    frame = requestAnimationFrame(draw);
+    const pulsar = () => {
+      const agora = performance.now(), dt = Math.min((agora - last) / 1e3, 0.2);
+      last = agora;
+      if (!document.hidden) for (let k = total * 0.12 * dt; k > 0; k--) ponto(Math.floor(Math.random() * total));
+    };
+    const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const vista = new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      last = performance.now();
+      if (e.isIntersecting && !parado) timer = setInterval(pulsar, 50);
+    });
+    vista.observe(c);
     return () => {
-      cancelAnimationFrame(frame);
+      clearInterval(timer);
+      vista.disconnect();
       obs.disconnect();
     };
   }, []);
@@ -206,24 +215,26 @@ function Acquisition({ time }) {
 
 function Showcase() {
   const [tab, setTab] = useState(0), [manual, setManual] = useState(false), [time, setTime] = useState(0);
-  const start = useRef(performance.now()), swipe = useRef(null);
+  const start = useRef(performance.now()), swipe = useRef(null), raiz = useRef(null);
+  const visivel = useNaTela(raiz);
   useEffect(() => {
     start.current = performance.now();
     setTime(0);
+    if (!visivel) return;
     let timer = setInterval(() => setTime(performance.now() - start.current), 100);
     return () => clearInterval(timer);
-  }, [tab]);
+  }, [tab, visivel]);
   useEffect(() => {
-    if (manual) return;
+    if (manual || !visivel) return;
     let timer = setTimeout(() => setTab((t) => (t + 1) % 5), durations[tab]);
     return () => clearTimeout(timer);
-  }, [tab, manual]);
+  }, [tab, manual, visivel]);
   const select = (i) => {
     setManual(true);
     setTab(i);
   };
   const s3 = Math.min(2, Math.floor(time / 2700));
-  return <div className='showcase' style={{ "--duration": durations[tab] + "ms" }}><div className='tablist' role='tablist' aria-label='O que o conector faz'>{tabs.map((n, i) => <button key={n} role='tab' aria-selected={tab === i} className={tab === i ? "active" : ""} onClick={() => select(i)} onKeyDown={(e) => {
+  return <div className='showcase' ref={raiz} style={{ "--duration": durations[tab] + "ms" }}><div className='tablist' role='tablist' aria-label='O que o conector faz'>{tabs.map((n, i) => <button key={n} role='tab' aria-selected={tab === i} className={tab === i ? "active" : ""} onClick={() => select(i)} onKeyDown={(e) => {
     if (e.key === "ArrowRight") select((tab + 1) % 5);
     if (e.key === "ArrowLeft") select((tab + 4) % 5);
   }}>{n}{tab === i && <i key={manual ? "manual" : tab} className={manual ? "full" : "progress"} />}</button>)}</div><div className='panel' role='tabpanel' onPointerDown={(e) => {

@@ -142,3 +142,11 @@
     transition: none;
   }
 }
+
+/* Bloco longe da tela: as animações param e a página fica leve. */
+[data-longe],
+[data-longe] *,
+[data-longe] *::before,
+[data-longe] *::after {
+  animation-play-state: paused !important;
+}

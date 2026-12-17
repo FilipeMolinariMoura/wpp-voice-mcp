@@ -1,21 +1,327 @@
-import React,{useEffect,useRef,useState} from 'react';
-const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-const exchanges=[
- {prompt:'Resume minhas conversas de hoje. Quem ficou sem resposta?',reply:'Hoje foram 14 conversas. Três estão sem resposta há mais de 2 h: Ana (orçamento), Bruno (entrega) e Júlia (quer marcar uma reunião).',think:'Lendo suas conversas…',delay:1100,tools:'conversas_recentes · ler_conversa'},
- {prompt:'Responde a Ana no meu estilo: o orçamento sai amanhã cedo. Manda em áudio, com a minha voz.',reply:'Rascunho pronto, do seu jeito: “Oi Ana! Amanhã cedinho te mando o orçamento, tá?” Gravei o áudio com a sua voz. Posso mandar?',think:'Aprendendo o seu estilo…',delay:1300,tools:'aprender_meu_estilo · enviar_audio'},
- {prompt:'Pode mandar. E marca a Júlia sexta às 15h e manda o convite.',reply:'Áudio enviado para a Ana. Sexta às 15h está livre: criei o compromisso com a Júlia, com lembrete 1 h antes, e o convite .ics está pronto. Mando?',think:'Conferindo a agenda…',delay:1100,tools:'confirmar_envio · listar_agenda · criar_compromisso'},
- {prompt:'Pode mandar.',reply:'Pronto. Convite enviado para a Júlia e lembrete marcado.',think:'Enviando…',delay:800,tools:'confirmar_envio'}
+// "Dê mãos ao seu assistente": a conversa acontece no meio e as janelas em volta reagem a ela.
+// O roteiro anda por passos (setTimeout) e só com o bloco na tela; todo o movimento é CSS. Nada é
+// recalculado a cada quadro.
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useNaTela } from "../../vendas/naTela.js";
+
+const CONVERSA = [
+  {
+    pedido: "Resume minhas conversas de hoje. Quem ficou sem resposta?",
+    resposta:
+      "Hoje foram 14 conversas. Três estão sem resposta há mais de 2 h: Ana (orçamento), Bruno (entrega) e Júlia (quer marcar uma reunião).",
+    pensando: "Lendo suas conversas",
+    espera: 1300,
+    acoes: ["14 conversas lidas"],
+  },
+  {
+    pedido: "Responde a Ana no meu estilo: o orçamento sai amanhã cedo. Manda em áudio, com a minha voz.",
+    resposta:
+      "Rascunho pronto, do seu jeito: “Oi Ana! Amanhã cedinho te mando o orçamento, tá?” Gravei o áudio com a sua voz. Posso mandar?",
+    pensando: "Gravando com a sua voz",
+    espera: 2600,
+    acoes: ["Seu estilo", "Áudio de 6 s"],
+  },
+  {
+    pedido: "Pode mandar. E marca a Júlia sexta às 15h e manda o convite.",
+    resposta:
+      "Áudio enviado para a Ana. Sexta às 15h está livre: criei o compromisso com a Júlia, com lembrete 1 h antes. Mando o convite?",
+    pensando: "Conferindo a agenda",
+    espera: 1400,
+    acoes: ["Áudio enviado", "Compromisso criado"],
+  },
+  {
+    pedido: "Pode mandar.",
+    resposta: "Pronto. Convite enviado para a Júlia e lembrete marcado.",
+    pensando: "Enviando",
+    espera: 900,
+    acoes: ["Convite enviado"],
+  },
 ];
-const TYPE=18,WRITE=11,HOLD=1700;
-exchanges.forEach(e=>{e.duration=e.prompt.length*TYPE+250+e.delay+e.reply.length*WRITE+HOLD});
-const TOTAL=exchanges.reduce((s,e)=>s+e.duration,0);
-const FIRST_SENT=exchanges[0].prompt.length*TYPE+250;
-function playback(time){let chapter=0,t=Math.min(time,TOTAL-1);while(t>=exchanges[chapter].duration){t-=exchanges[chapter++].duration}const e=exchanges[chapter],sentAt=e.prompt.length*TYPE+250,replyAt=sentAt+e.delay;return {chapter,typed:e.prompt.slice(0,Math.floor(t/TYPE)),sent:t>=sentAt,reply:t>=replyAt,replyText:e.reply.slice(0,Math.floor(Math.max(0,t-replyAt)/WRITE)),complete:t>=replyAt+e.reply.length*WRITE,updating:chapter===1&&t>=sentAt&&t<replyAt,updated:chapter>1||(chapter===1&&t>=sentAt+e.delay*.55),published:chapter===3&&t>=replyAt,sentAudio:chapter>2||(chapter===2&&t>=sentAt)};}
-function Icon({kind}){return <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">{kind==='send'?<path d="M8 13V3m-4 4 4-4 4 4"/>:kind==='spark'?<><path d="m9 1 1.7 4.3L15 7l-4.3 1.7L9 13l-1.7-4.3L3 7l4.3-1.7ZM3 1v4M1 3h4m-2 8v4m-2-2h4"/></>:kind==='book'?<><path d="M8 14V4C6 1 2 2 1 2v10c3-1 5 0 7 2Zm0 0V4c2-3 6-2 7-2v10c-3-1-5 0-7 2Z"/></>:<><path d="M9 2H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8M12 1v4m-2-2h4M3 13l6-6 5 4"/><circle cx="5" cy="5" r="1"/></>}</svg>}
-function Window({name,title,p,open,front,setFront,visit,children}){const [pos,setPos]=useState({x:0,y:0});const drag=useRef(null);useEffect(()=>setPos({x:0,y:0}),[visit]);let style={};if(name==='chat'){style={width:560,transform:`translate(-37px,${26*(1-p)}px)`,opacity:clamp(p*2.2)}}else if(name==='paywall'){const a=clamp((p-.18)/.6);style={opacity:clamp(a*1.8),transform:`translate(${398.55+70*(1-a)}px,${-155+20*(1-a)}px) scale(1.15)`}}else{const at=name==='analytics'?.2:.36,a=clamp((p-at)/.6);style={opacity:clamp(a*1.8),pointerEvents:p>.6?'auto':'none',transform:`translate(${-70*(1-a)}px,${20*(1-a)}px)`}}const handleKey=e=>{const d={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];if(e.key==='Home'){e.preventDefault();setPos({x:0,y:0})}if(d){e.preventDefault();setPos(v=>({x:clamp(v.x+d[0],-240,240),y:clamp(v.y+d[1],-160,160)}))}};return <div className={`window-position ${name}`} data-window={name} style={{...style,zIndex:front===name?5:name==='chat'?4:2}}><div className="window" style={{transform:`translate(${pos.x}px,${pos.y}px)`}} onPointerDown={e=>{if(e.button!==0||innerWidth<1000)return;setFront(name);drag.current={x:e.clientX,y:e.clientY,px:pos.x,py:pos.y};e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={e=>{if(drag.current){const d=drag.current;setPos({x:clamp(d.px+e.clientX-d.x,-240,240),y:clamp(d.py+e.clientY-d.y,-160,160)})}}} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}><button className={['analytics','campaigns'].includes(name)?'window-handle':'keyboard-handle'} aria-label={`Mover a janela ${title}. Use as setas para mover e Home para voltar.`} onFocus={()=>setFront(name)} onKeyDown={handleKey}>{['analytics','campaigns'].includes(name)?<><span className="dots"><i/><i/><i/></span><span>{title}</span><span className="grip">⠿</span></>:<span>Mover {title}</span>}</button>{children}</div></div>}
-function Phone({state}){const wave=[8,14,22,12,26,18,10,24,16,28,12,20,9,17,25,13,21,11,19,7];const status=state.updating?'Gravando com a sua voz…':state.published?'Áudio e convite enviados':state.sentAudio?'Enviado para a Ana':'Rascunho pronto · aguardando você';return <><div className="phone"><div className="phone-metal"/><div className="side-button"/><div className="phone-content"><div className={`paywall-screen wa-screen ${state.updated?'updated':''} ${state.sentAudio?'sent':''}`}><div className="wa-head"><span className="wa-avatar">A</span><div><h3>Ana</h3><small>Cliente · online</small></div></div><div className="wa-day">Hoje</div><div className="wa-msg in"><p>Oi! Consegue me mandar o orçamento hoje?</p><time>14:02</time></div><div className="wa-msg in"><p>Preciso fechar até amanhã.</p><time>14:03</time></div>{state.updated&&<div className="wa-msg out"><span className="wa-label">{state.sentAudio?'Enviado com a sua voz':'Rascunho · com a sua voz'}</span><div className="wa-audio"><i className="wa-play"/><span className="wa-wave">{wave.map((h,i)=><i key={i} style={{height:h}}/>)}</span><small>0:06</small></div><time>16:40{state.sentAudio?' ✓✓':''}</time></div>}<div className="offer">{state.sentAudio?'✓✓ Áudio entregue':state.updated?'Aguardando você: “pode mandar”':'Nada sai sem a sua aprovação'}</div></div></div><div className="island"><i/></div>{state.updating&&<div className="editing-beam"/>}</div>{(state.updated||state.updating)&&<div className={`paywall-status ${state.sentAudio?'live':''}`}>✓ {status}</div>}</>}
-function Chart({type='line',phase=0,large=false}){const vals=(type==='stack'?[54,56,60,62,65,68,74]:[25,42,49,66,60,72,78]).map((v,i)=>v+Math.sin(phase*Math.PI*2+i)*3);return <svg className={`chart ${large?'large':''}`} viewBox="0 0 260 100" preserveAspectRatio="none"><g stroke="#e4e4e4" strokeDasharray="2 3" strokeWidth=".6">{[10,50,90].map(y=><path key={y} d={`M0 ${y}H260`}/>)}</g>{type==='bars'?vals.map((v,i)=><g key={i}><rect x={i*36+4} y={100-v} width="12" height={v} fill="#7441e6"/><rect x={i*36+17} y={100-v*.51} width="12" height={v*.51} fill="#cab7f3"/></g>):type==='stack'?vals.map((v,i)=><g key={i}>{['#3b1099','#6735c5','#875ce4','#a280ea','#e3d8f9'].map((c,j)=><rect key={c} x={i*36+5} y={100-v+j*v/5} width="22" height={v/5} fill={c}/>)}</g>):<><polygon points={`0,100 ${vals.map((v,i)=>`${i*43.3},${100-v}`).join(' ')} 260,100`} fill="#f4efff"/><polygon points={`0,100 ${vals.map((v,i)=>`${i*43.3},${100-v*.49}`).join(' ')} 260,100`} fill="#cfe1fc"/><polyline points={vals.map((v,i)=>`${i*43.3},${100-v}`).join(' ')} fill="none" stroke="#7441ff" strokeWidth="1.3"/><polyline points={vals.map((v,i)=>`${i*43.3},${100-v*.49}`).join(' ')} fill="none" stroke="#8ab6f0" strokeWidth="1.1"/></>}</svg>}
-function Analytics({phase,published,sent}){const n=(1-Math.cos(phase*Math.PI*2))/2;return <div className="analytics-art"><div className="analytics-board"><header>Conversas de hoje <span>◌　 <b>hoje</b>　7d　30d</span></header><div className="analytics-grid"><div className="metric"><label>Mensagens recebidas <span>⌄</span></label><strong>{Math.round(128+n*4)}</strong><Chart phase={phase}/><div className="axis">8h <span>12h</span><span>16h</span>20h</div><footer>▪ Clientes　<b>96</b>　 ▪ Fornecedores　<b>32</b></footer></div><div className="metric"><label>Enviadas por você <span>⌄</span></label><strong>{41+(sent?1:0)+(published?1:0)} <em>12 em áudio</em></strong><Chart type="bars" phase={phase}/><div className="axis">8h <span>12h</span><span>16h</span>20h</div><footer>▪ Texto　<b>29</b>　▪ Áudio　<b>12</b></footer></div><div className="metric"><label>Sem resposta <span>⌄</span></label><strong>{sent?2:3}</strong><div className="split"><div>▪ Clientes　　　 2　67%<br/><br/>▪ Fornecedores　 1　33%</div><div className="donut"><b>67%<small>clientes</small></b></div></div></div><div className="metric wide"><div className="arr"><label>Rascunhos aprovados</label><strong><small>de 52 rascunhos, </small>{48+(sent?1:0)+(published?1:0)} <em>você decide</em></strong><Chart type="stack" large phase={phase}/><div className="axis">seg <span>ter</span><span>qua</span><span>qui</span>sex</div></div><div className="countries"><div>⌕ Buscar contato</div><p>14/14</p>{['Todas','Ana','Bruno','Júlia','Carlos','Marina'].map((c,i)=><p key={c}><i>✓</i> {c}<span>{i?[12,9,7,5,4][i-1]+' msgs':''}</span></p>)}</div></div><div className="metric right-metric"><label>Áudios com a sua voz</label><strong>{12+(sent?1:0)}</strong><Chart phase={phase}/><label>Tempo até responder</label><strong>18<small> min</small></strong><Chart type="bars" phase={phase}/></div></div></div></div>}
-function Campaigns({state}){const draft=state.chapter>=1&&state.updated,booked=state.chapter>=3||(state.chapter===2&&state.reply);const rows=[['conversas_recentes','Ler e resumir',state.chapter>0||state.reply?'14 conversas':'—',state.chapter>0||state.reply?'✓':'—'],['enviar_audio','Com a sua voz',state.sentAudio?'Enviado':draft?'Rascunho':'—',draft?'0:06':'—'],['criar_compromisso','Agenda',booked?'sex, 15h':'—',state.published?'.ics ✓':booked?'.ics':'—']];const active=state.chapter===0?0:state.chapter===1?1:2;const count=(state.sentAudio?1:0)+(state.published?1:0);return <><div className="campaign-art"><div className="campaign-board"><header>Ferramentas chamadas <span>nesta conversa⌄</span></header><div className="campaign-cols">Ferramenta <span>Resultado　 Status</span></div>{rows.map((r,i)=><div className={`campaign-row ${i===active?'highlight':''}`} key={r[0]}><i className={`brand brand-${i}`}>{['≡','♪','▦'][i]}</i><div>{r[0]}<small>{r[1]}</small></div><b>{r[2]}</b><b>{r[3]}</b></div>)}<div className="ltv"><span>Envios nesta hora<strong>{count} de 30</strong></span><svg viewBox="0 0 220 35"><path d="M0 32 40 28 80 25 120 17 160 13 220 3" fill="none" stroke="#9979ff" strokeWidth="2"/></svg></div></div></div><div className="keyword-status"><span>Aprovação de envios</span><strong className={state.published?'live':''}>{state.published?'✓ Tudo enviado':draft?'Aguardando “pode mandar”':'Nada enviado ainda'}</strong></div></>}
-function Chat({state,p,open}){const history=useRef(null);useEffect(()=>{let id,y=null;const sobe=()=>{const e=history.current;if(e){const alvo=e.scrollHeight-e.clientHeight;if(y===null||Math.abs(e.scrollTop-y)>2)y=e.scrollTop;if(alvo-y>.5){y+=(alvo-y)*.11;e.scrollTop=y}else y=null}id=requestAnimationFrame(sobe)};id=requestAnimationFrame(sobe);return()=>cancelAnimationFrame(id)},[]);return <><div className="prompt-glow"/><div className="chat-panel" style={{height:400}}><div className="chat-history" ref={history} style={{}}>{exchanges.slice(0,state.chapter+1).map((e,i)=>{const past=i<state.chapter;if(!past&&!state.sent)return null;return <div className="exchange" key={i}><div className="user-message"><p>{e.prompt}</p></div><div className="agent-message"><span className="agent-mark"><Icon kind="spark"/></span>{past||state.reply?<div className="reply"><p>{past?e.reply:<>{state.replyText}<span className="untyped">{e.reply.slice(state.replyText.length)}</span></>}</p>{(past||state.complete)&&<span className="preview-label">⚙ {e.tools}</span>}{i===3&&state.complete&&<div className="complete">✓ Áudio e convite enviados</div>}</div>:<div className="thinking">{e.think}<span><i/><i/><i/></span></div>}</div></div>})}</div><div className="prompt"><div className="prompt-text">{state.sent?<span className="placeholder">Peça qualquer coisa…</span>:<>{state.typed}<span className="untyped">{exchanges[state.chapter].prompt.slice(state.typed.length)}</span></>}</div><div className="toolbar"><div><span><Icon/></span><i/><span><Icon kind="book"/></span></div><button aria-label="Enviar mensagem de demonstração" tabIndex="-1" disabled={state.sent||!state.typed} className={!state.sent&&state.typed.length===exchanges[state.chapter].prompt.length?'sending':''}><Icon kind="send"/></button></div></div></div></>}
-export default function App(){const section=useRef(null),[frame,setFrame]=useState({p:0,time:0,phase:0}),[front,setFront]=useState('chat'),[visit,setVisit]=useState(0);useEffect(()=>{let id,last=performance.now(),p=0,velocity=0,time=FIRST_SENT-800,started=false,hadProgress=false,chegou=false,lastKey='';function tick(now){const real=Math.min((now-last)/1000,.25),dt=Math.min(real,.032);last=now;const box=section.current.getBoundingClientRect(),mobile=innerWidth<1000;const visible=box.bottom>0&&box.top<innerHeight;chegou=box.top<innerHeight*.55||(chegou&&box.top<innerHeight);const target=mobile||chegou?1:0;velocity+=(30*(target-p)-11*velocity)*dt;p=clamp(p+velocity*dt);if(Math.abs(target-p)<.002&&Math.abs(velocity)<.01)p=target;hadProgress||=p>.28;if(p<=.005&&hadProgress){time=FIRST_SENT-800;started=false;hadProgress=false;setVisit(v=>v+1);setFront('chat')}if(visible&&p>.75&&!document.hidden){started=true;time=Math.min(TOTAL,time+real*1000)}const phase=Math.round((now%12000)/100)/120,key=`${p.toFixed(4)}|${Math.floor(time/10)}|${phase}`;if(visible&&key!==lastKey){lastKey=key;setFrame({p,time,phase})}id=requestAnimationFrame(tick)}id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id)},[]);const state=playback(frame.time),open=Math.max(clamp((frame.p-.28)/.5),clamp((frame.time-FIRST_SENT)/600));return <main><section id="agents" ref={section}><div className="showcase"><div className="sticky"><div className="heading"><p className="eyebrow">Assistentes adoram o WhatsApp Voice MCP</p><h2>Dê mãos ao seu assistente<br/>no seu WhatsApp</h2><p className="subtitle">Ele lê, resume, escreve no seu estilo e grava com a sua voz. <br/>Você só aprova o que sai.</p></div><div className="scene" data-agent-scene data-chapter={state.chapter} data-updated={state.updated} data-published={state.published}>{[['analytics','Conversas de hoje',<Analytics phase={frame.phase} published={state.published} sent={state.sentAudio}/>],['campaigns','Ferramentas chamadas',<Campaigns state={state}/>],['paywall','Seu WhatsApp',<Phone state={state}/>],['chat','Seu assistente',<Chat state={state} p={frame.p} open={open}/>]].map(([name,title,children])=><Window key={name} name={name} title={title} p={frame.p} open={open} front={front} setFront={setFront} visit={visit}>{children}</Window>)}</div></div></div></section></main>}
+const LETRA = 20, PALAVRA = 48;
+const DIGITA = 0, PENSA = 1, RESPONDE = 2, PRONTO = 3;
+
+// Um passo por fase de cada pedido. Começa com o primeiro pedido já enviado: ninguém vê o chat vazio.
+const PASSOS = CONVERSA.flatMap((c, cap) => [
+  { cap, fase: DIGITA, dura: c.pedido.length * LETRA + 450 },
+  { cap, fase: PENSA, dura: c.espera },
+  { cap, fase: RESPONDE, dura: c.resposta.split(" ").length * PALAVRA + 350 },
+  { cap, fase: PRONTO, dura: 2100 },
+]).slice(1);
+
+function situacao({ cap, fase }) {
+  return {
+    cap,
+    fase,
+    resumido: cap > 0 || fase >= RESPONDE,
+    gravando: cap === 1 && fase === PENSA,
+    rascunho: cap > 1 || (cap === 1 && fase >= RESPONDE),
+    audioEnviado: cap > 2 || (cap === 2 && fase >= PENSA),
+    marcado: cap > 2 || (cap === 2 && fase >= RESPONDE),
+    convite: cap === 3 && fase >= RESPONDE,
+  };
+}
+
+const TRACOS = {
+  send: "M8 13V3m-4 4 4-4 4 4",
+  spark: "m9 1 1.7 4.3L15 7l-4.3 1.7L9 13l-1.7-4.3L3 7l4.3-1.7ZM3 1v4M1 3h4m-2 8v4m-2-2h4",
+  check: "m3.5 8.5 3 3 6-7",
+  anexo: "m13 7.5-5.2 5.2a3 3 0 0 1-4.3-4.3l5.6-5.6a2 2 0 0 1 2.9 2.9L6.4 11.200a1 1 0 0 1-1.4-1.400L9.800 5",
+  mic: "M8 1.800a2 2 0 0 0-2 2v3.800a2 2 0 0 0 4 0V3.800a2 2 0 0 0-2-2ZM3.500 7.500a4.500 4.500 0 0 0 9 0M8 12v2.300",
+  ler: "M2.500 3.500h11v7.500h-6L4.500 13.500V11h-2ZM5 6h6M5 8.300h4",
+  agenda: "M3 3.500h10v10H3ZM3 6.500h10M5.500 2v2.500M10.500 2v2.500",
+  convite: "M2 4h12v8.500H2ZM2.500 4.500 8 9l5.500-4.500",
+};
+function Icone({ n }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={TRACOS[n]} />
+    </svg>
+  );
+}
+
+const prende = (x, a, b) => Math.min(b, Math.max(a, x));
+
+/* Janela que dá para arrastar com o mouse ou com as setas (como antes). */
+function Janela({ nome, titulo, className = "", children }) {
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [solta, setSolta] = useState(true);
+  const pega = useRef(null);
+  const mover = (x, y) => setPos({ x: prende(x, -240, 240), y: prende(y, -160, 160) });
+  const teclado = (e) => {
+    const d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
+    if (!d && e.key !== "Home") return;
+    e.preventDefault();
+    if (d) mover(pos.x + d[0], pos.y + d[1]);
+    else mover(0, 0);
+  };
+  const soltar = () => ((pega.current = null), setSolta(true));
+  return (
+    <div
+      className={`janela ${className}`}
+      style={pos.x || pos.y || !solta ? { transform: `translate(${pos.x}px,${pos.y}px)`, zIndex: 5 } : undefined}
+      onPointerMove={(e) => pega.current && mover(pega.current.px + e.clientX - pega.current.x, pega.current.py + e.clientY - pega.current.y)}
+      onPointerUp={soltar}
+      onPointerCancel={soltar}
+    >
+      <button
+        type="button"
+        className="barra"
+        aria-label={`Mover a janela ${titulo}. Use as setas para mover e Home para voltar.`}
+        onKeyDown={teclado}
+        onPointerDown={(e) => {
+          if (e.button !== 0 || e.pointerType === "touch") return;
+          pega.current = { x: e.clientX, y: e.clientY, px: pos.x, py: pos.y };
+          setSolta(false);
+          e.currentTarget.parentElement.setPointerCapture(e.pointerId);
+        }}
+      >
+        <span className="pontos"><i /><i /><i /></span>
+        <span>{titulo}</span>
+        {nome === "chat" && <span className="ao-vivo">WhatsApp conectado</span>}
+      </button>
+      {children}
+    </div>
+  );
+}
+
+const HORAS = [34, 52, 46, 70, 61, 88, 78, 96];
+const Conversas = memo(function Conversas({ resumido, gravando, rascunho, audioEnviado, marcado, convite }) {
+  const pessoas = [
+    ["A", "Ana", "Orçamento", audioEnviado ? "Respondida" : rascunho ? "Rascunho" : gravando ? "Gravando" : "há 2 h", audioEnviado],
+    ["B", "Bruno", "Entrega", "há 3 h", false],
+    ["J", "Júlia", "Reunião", convite ? "Convite enviado" : marcado ? "Sex, 15h" : "há 2 h", convite],
+  ];
+  return (
+    <div className="conversas">
+      <div className="numeros">
+        <div>
+          <small>Conversas</small>
+          <strong>14</strong>
+        </div>
+        <div>
+          <small>Sem resposta</small>
+          <strong className="conta" key={audioEnviado + convite}>{3 - audioEnviado - convite}</strong>
+        </div>
+        <span className="barras" aria-hidden="true">
+          {HORAS.map((h, i) => <i key={i} style={{ height: h + "%", "--i": i }} />)}
+        </span>
+      </div>
+      <ul>
+        {pessoas.map(([letra, nome, assunto, estado, feito]) => (
+          <li key={nome} className={(feito ? "feito" : "") + (resumido ? " vista" : "")}>
+            <span className={"foto foto-" + letra}>{letra}</span>
+            <span className="quem">
+              <b>{nome}</b>
+              <small>{assunto}</small>
+            </span>
+            <em key={estado}>{feito && <Icone n="check" />}{estado}</em>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+});
+
+const Acoes = memo(function Acoes({ cap, resumido, rascunho, audioEnviado, marcado, convite }) {
+  const linhas = [
+    ["ler", "Ler e resumir", resumido, "14 conversas"],
+    ["mic", "Gravar com a sua voz", rascunho, audioEnviado ? "Enviado" : "6 s"],
+    ["agenda", "Marcar na agenda", marcado, "Sex, 15h"],
+    ["convite", "Mandar o convite", convite, "Enviado"],
+  ];
+  return (
+    <ul className="acoes">
+      {linhas.map(([icone, texto, feito, valor], i) => (
+        <li key={texto} className={feito ? "feito" : i === cap ? "agora" : ""}>
+          <span className="acao-icone"><Icone n={feito ? "check" : icone} /></span>
+          <span>{texto}</span>
+          <b>{feito ? valor : i === cap ? "agora" : ""}</b>
+        </li>
+      ))}
+    </ul>
+  );
+});
+
+const ONDA = [8, 14, 22, 12, 26, 18, 10, 24, 16, 28, 12, 20, 9, 17, 25, 13, 21, 11, 19, 7];
+const Onda = () => (
+  <span className="onda" aria-hidden="true">
+    {ONDA.map((h, i) => <i key={i} style={{ height: h, "--i": i }} />)}
+  </span>
+);
+const Celular = memo(function Celular({ gravando, rascunho, audioEnviado }) {
+  return (
+    <div className="celular">
+      <div className="tela">
+        <div className="ilha" />
+        <div className="topo">
+          <span className="foto foto-A">A</span>
+          <span className="quem">
+            <b>Ana</b>
+            <small>online</small>
+          </span>
+        </div>
+        <div className="mensagens">
+          <span className="dia">Hoje</span>
+          <p className="balao">Oi! Consegue me mandar o orçamento hoje?<time>14:02</time></p>
+          <p className="balao">Preciso fechar até amanhã.<time>14:03</time></p>
+          {rascunho && (
+            <div className={"balao meu" + (audioEnviado ? " enviado" : "")}>
+              <span className="rotulo">{audioEnviado ? "Sua voz" : "Rascunho com a sua voz"}</span>
+              <span className="audio"><i className="tocar" /><Onda /><small>0:06</small></span>
+              <time>16:40{audioEnviado ? " ✓✓" : ""}</time>
+            </div>
+          )}
+          {audioEnviado && <p className="balao resposta">Perfeito, obrigada! 🙌<time>16:41</time></p>}
+        </div>
+        <div className={"pe" + (gravando ? " gravando" : audioEnviado ? " entregue" : "")}>
+          {gravando ? (
+            <><i className="rec" /><Onda /></>
+          ) : (
+            <span key={String(rascunho) + audioEnviado}>
+              {audioEnviado ? "Áudio entregue" : rascunho ? "Esperando o seu ok" : "Nada sai sem você aprovar"}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});
+
+/* Texto que aparece letra a letra ou palavra a palavra, com atraso em CSS. O espaço já fica reservado. */
+function Surge({ texto, passo, letras = false }) {
+  const partes = letras ? [...texto] : texto.split(/(?<= )/);
+  return partes.map((t, i) => <span key={i} className="surge" style={{ animationDelay: i * passo + "ms" }}>{t}</span>);
+}
+
+function Troca({ c, atual, fase }) {
+  const responde = !atual || fase >= RESPONDE;
+  return (
+    <div className="troca-chat">
+      <p className="pedido">{c.pedido}</p>
+      <div className="assistente">
+        <span className="marca"><Icone n="spark" /></span>
+        {responde ? (
+          <div className="resposta-ia">
+            <p>{atual && fase === RESPONDE ? <Surge texto={c.resposta} passo={PALAVRA} /> : c.resposta}</p>
+            <div className={"etiquetas" + (!atual || fase === PRONTO ? " visivel" : "")}>
+              {c.acoes.map((a) => <span key={a}><Icone n="check" />{a}</span>)}
+            </div>
+          </div>
+        ) : (
+          <p className="pensando">{c.pensando}<i /><i /><i /></p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Chat({ cap, fase }) {
+  const caixa = useRef(null), lista = useRef(null);
+  const [sobe, setSobe] = useState(0);
+  // A conversa sobe de uma vez só, com transição de CSS, quando entra coisa nova.
+  useLayoutEffect(() => {
+    const medir = () => setSobe(Math.max(0, lista.current.offsetHeight - caixa.current.clientHeight));
+    medir();
+    const o = new ResizeObserver(medir);
+    o.observe(lista.current);
+    o.observe(caixa.current);
+    return () => o.disconnect();
+  }, []);
+  const digitando = fase === DIGITA;
+  return (
+    <>
+      <div className={"historico" + (sobe ? " rolou" : "")} ref={caixa}>
+        <div ref={lista} style={{ transform: `translate3d(0,${-sobe}px,0)` }}>
+          {CONVERSA.slice(0, digitando ? cap : cap + 1).map((c, i) => <Troca key={i} c={c} atual={i === cap} fase={fase} />)}
+        </div>
+      </div>
+      <div className={"escrever" + (digitando ? " digitando" : "")}>
+        <p>{digitando ? <Surge key={cap} texto={CONVERSA[cap].pedido} passo={LETRA} letras /> : <span className="vazio">Peça qualquer coisa…</span>}</p>
+        <div className="ferramentas">
+          <span><Icone n="anexo" /></span>
+          <span><Icone n="mic" /></span>
+          <span className="enviar"><Icone n="send" /></span>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function App() {
+  const cena = useRef(null);
+  const chegou = useNaTela(cena, "0px 0px -22% 0px");
+  const [entrou, setEntrou] = useState(false);
+  const [passo, setPasso] = useState(0);
+  useEffect(() => {
+    if (!chegou) return;
+    setEntrou(true);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setPasso(PASSOS.length - 1);
+    if (passo >= PASSOS.length - 1) return;
+    const t = setTimeout(() => setPasso(passo + 1), PASSOS[passo].dura);
+    return () => clearTimeout(t);
+  }, [chegou, passo]);
+  // Saiu da tela depois do fim: na próxima visita a conversa começa de novo.
+  useEffect(() => {
+    if (!chegou && passo === PASSOS.length - 1) setPasso(0);
+  }, [chegou]);
+  const { cap, fase, ...s } = situacao(PASSOS[passo]);
+  return (
+    <main>
+      <section id="agents">
+        <div className="heading">
+          <p className="eyebrow">Assistentes adoram o WhatsApp Voice MCP</p>
+          <h2>Dê mãos ao seu assistente<br />no seu WhatsApp</h2>
+          <p className="subtitle">Ele lê, resume, escreve no seu estilo e grava com a sua voz. <br />Você só aprova o que sai.</p>
+        </div>
+        <div className={"cena" + (entrou ? " entrou" : "")} ref={cena} data-passo={passo}>
+          <div className="lado">
+            <Janela titulo="Conversas de hoje" className="j1"><Conversas {...s} /></Janela>
+            <Janela titulo="O que ele está fazendo" className="j2"><Acoes cap={cap} {...s} /></Janela>
+          </div>
+          <Janela nome="chat" titulo="Seu assistente" className="chat"><Chat cap={cap} fase={fase} /></Janela>
+          <Celular gravando={s.gravando} rascunho={s.rascunho} audioEnviado={s.audioEnviado} />
+        </div>
+      </section>
+    </main>
+  );
+}
