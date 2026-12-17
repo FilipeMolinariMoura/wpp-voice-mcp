@@ -1,6 +1,6 @@
 // O que o painel e o treino de voz usam em comum: API, ícones e pequenas contas.
 
-const API = import.meta.env.VITE_PAINEL_API || "https://mcp.prismax.tech/api/painel";
+export const API = import.meta.env.VITE_PAINEL_API || "https://mcp.prismax.tech/api/painel";
 
 export async function api(caminho, { metodo = "GET", corpo, bruto = false } = {}) {
   const r = await fetch(`${API}${caminho}`, {
@@ -18,7 +18,6 @@ export async function api(caminho, { metodo = "GET", corpo, bruto = false } = {}
   }
   return j;
 }
-
 
 export function CabecalhoCartao({ numero, titulo, feito, opcional }) {
   return (

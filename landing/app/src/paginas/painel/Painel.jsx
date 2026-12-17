@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AUTOR, MARCA, PLANO } from "../../site.js";
 import { BotaoMetal } from "../../vendas/BotaoMetal.jsx";
-import { CabecalhoCartao, Check, api } from "./comum.jsx";
+import { API, CabecalhoCartao, Check, api } from "./comum.jsx";
 import { CartaoVoz } from "./Voz.jsx";
 
 const MCP_URL = "https://mcp.prismax.tech/mcp";
@@ -859,8 +859,6 @@ function CartaoAssinatura({ eu, recarregar }) {
 }
 
 /* ------------------------------------------------------------ peças */
-
-
 
 function Copiavel({ valor, oculto = false, onMostrar }) {
   const [copiado, setCopiado] = useState(false);
