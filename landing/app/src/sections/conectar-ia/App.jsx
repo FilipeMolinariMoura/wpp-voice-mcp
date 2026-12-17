@@ -310,7 +310,7 @@ export default function App() {
             <BotaoMetal href={LINKS.assinar} tamanho="md">Assinar e conectar <Seta /></BotaoMetal>
             <button type="button" className="ci-secundario" onClick={() => abrir(ia)} aria-haspopup="dialog">Como conectar?</button>
           </div>
-          <p className="ci-rodape">O link chega depois de assinar o plano {PLANO.nome}, por {PLANO.por}{PLANO.periodo}.</p>
+          <p className="ci-rodape">O link chega depois de assinar o plano {PLANO.nome}, por {PLANO.por}{PLANO.periodo}. Ou suba no seu servidor com o código aberto.</p>
         </div>
 
         <div className="ci-vitrine" ref={figura}>

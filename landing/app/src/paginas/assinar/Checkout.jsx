@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AUTOR, LIMITES, LINKS, MARCA, PLANO } from "../../site.js";
 import { BotaoMetal } from "../../vendas/BotaoMetal.jsx";
-import { Pagamentos } from "../../vendas/Confianca.jsx";
+import { Pagamentos, REDES } from "../../vendas/Confianca.jsx";
 import {
   bandeiraDoCartao,
   mascararCartao,
@@ -14,9 +14,6 @@ import {
   soDigitos,
   validarAssinatura,
 } from "../../../../js/validacao.js";
-
-// Nome que o banco mostra no Pix. Tem que bater com o cadastro do Asaas, senão a pessoa desiste na hora de pagar.
-const RECEBEDOR = "Filipe Molinari Moura";
 
 const FORMAS = [
   { id: "PIX", rotulo: "Pix", nota: "aprovação na hora" },
@@ -101,7 +98,7 @@ export default function Checkout() {
           <img src={MARCA.wordmark} alt={MARCA.nome} width="190" height="28" />
         </a>
         <span className="ck-seguro">
-          <Cadeado /> Conexão protegida
+          <Cadeado /> Pagamento seguro
         </span>
       </header>
 
@@ -111,8 +108,8 @@ export default function Checkout() {
             <Resultado r={resultado} email={f.email} onVoltar={() => setResultado(null)} />
           ) : (
             <form className="ck-form" onSubmit={enviar} noValidate>
-              <h1>Assinar o {MARCA.nome}</h1>
-              <p className="ck-intro">Assim que o pagamento é confirmado, o acesso chega no seu e-mail.</p>
+              <p className="ck-etapa">Assinatura {PLANO.nome}</p>
+              <h1>Falta pouco para o seu WhatsApp trabalhar com IA.</h1>
 
               <fieldset>
                 <legend>
@@ -122,13 +119,13 @@ export default function Checkout() {
                   <Campo rotulo="Nome completo" nome="nome" erro={erros.nome} largo>
                     <input name="nome" autoComplete="name" value={f.nome} onChange={campo("nome")} placeholder="Como está no documento" />
                   </Campo>
-                  <Campo rotulo="E-mail" nome="email" erro={erros.email} ajuda="É com ele que você entra no painel.">
+                  <Campo rotulo="E-mail" nome="email" erro={erros.email}>
                     <input name="email" type="email" autoComplete="email" inputMode="email" value={f.email} onChange={campo("email")} placeholder="voce@email.com" />
                   </Campo>
                   <Campo rotulo="WhatsApp" nome="telefone" erro={erros.telefone}>
                     <input name="telefone" type="tel" autoComplete="tel-national" inputMode="tel" value={f.telefone} onChange={campo("telefone")} placeholder="(11) 91234-5678" />
                   </Campo>
-                  <Campo rotulo="CPF ou CNPJ" nome="cpfCnpj" erro={erros.cpfCnpj} largo ajuda="O Asaas exige para emitir a cobrança no seu nome. Não usamos para mais nada.">
+                  <Campo rotulo="CPF ou CNPJ" nome="cpfCnpj" erro={erros.cpfCnpj} largo>
                     <input name="cpfCnpj" inputMode="numeric" value={f.cpfCnpj} onChange={campo("cpfCnpj")} placeholder="000.000.000-00" />
                   </Campo>
                 </div>
@@ -161,8 +158,8 @@ export default function Checkout() {
 
                 {forma === "PIX" && (
                   <p className="ck-explica">
-                    O QR Code aparece nesta tela, que confirma sozinha quando o pagamento cai. Nada é debitado sozinho: nos próximos meses você recebe um novo
-                    Pix por e-mail e decide se paga.
+                    Ao confirmar, aparece o QR Code do Pix aqui mesmo. Pagou, a assinatura ativa na hora. Nos próximos meses, a cobrança chega
+                    por e-mail e WhatsApp.
                   </p>
                 )}
                 {forma === "BOLETO" && (
@@ -227,6 +224,13 @@ export default function Checkout() {
                 </p>
               )}
 
+              <p className="ck-selo-garantia">
+                <Escudo />
+                <span>
+                  <b>Garantia de 7 dias.</b> Não gostou, devolvemos 100% do valor. Sem pergunta.
+                </span>
+              </p>
+
               <BotaoMetal tipo="submit" tamanho="lg" largo desabilitado={enviando}>
                 {enviando ? (
                   <>
@@ -240,18 +244,8 @@ export default function Checkout() {
                   `Assinar por ${PLANO.por}${PLANO.periodo}`
                 )}
               </BotaoMetal>
-              <p className="ck-selo-garantia">
-                <Escudo />
-                <span>
-                  <b>Garantia de 7 dias.</b> Não gostou, devolvemos o valor inteiro, sem pergunta.
-                </span>
-              </p>
               <p className="ck-rodape-form">
-                <Cadeado />
-                <span>
-                  Quem processa é o <a href="https://www.asaas.com" target="_blank" rel="noopener noreferrer">Asaas</a>, instituição de pagamento autorizada
-                  pelo Banco Central. Não guardamos os dados do seu cartão.
-                </span>
+                <Cadeado /> Pagamento processado pelo Asaas, instituição autorizada pelo Banco Central. Não guardamos os dados do seu cartão.
               </p>
               <Pagamentos />
             </form>
@@ -271,12 +265,11 @@ export default function Checkout() {
   );
 }
 
-function Campo({ rotulo, nome, erro, largo, ajuda, children }) {
+function Campo({ rotulo, nome, erro, largo, children }) {
   return (
     <label className={`ck-campo${largo ? " largo" : ""}${erro ? " com-erro" : ""}`}>
       <span>{rotulo}</span>
       {children}
-      {ajuda && !erro && <small className="ck-ajuda">{ajuda}</small>}
       {erro && (
         <small className="ck-erro" id={`erro-${nome}`}>
           {erro}
@@ -295,69 +288,57 @@ function Escudo() {
   );
 }
 
-// Um mês depois de hoje, no mesmo dia (ou no último dia, se o mês for mais curto).
-function proximaCobranca() {
-  const h = new Date();
-  const ultimo = new Date(h.getFullYear(), h.getMonth() + 2, 0).getDate();
-  return new Date(h.getFullYear(), h.getMonth() + 1, Math.min(h.getDate(), ultimo)).toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
-}
-
 function Resumo() {
   return (
-    <>
-      <aside className="ck-resumo" aria-label="Resumo do pedido">
+    <aside className="ck-resumo" aria-label="Resumo do pedido">
+      <div className="ck-resumo-caixa">
         <p className="ck-resumo-plano">
-          <img src={MARCA.logo} alt="" width="40" height="40" />
-          <span>
-            Plano {PLANO.nome}
-            <small>Assinatura mensal</small>
-          </span>
+          <img src={MARCA.logo} alt="" width="28" height="28" /> Plano {PLANO.nome}
         </p>
-        <dl>
-          <div className="hoje">
-            <dt>Você paga hoje</dt>
-            <dd>{PLANO.por}</dd>
-          </div>
-          <div>
-            <dt>Próxima cobrança, {proximaCobranca()}</dt>
-            <dd>{PLANO.por}</dd>
-          </div>
-        </dl>
+        <p className="ck-resumo-preco">
+          <s>de {PLANO.de}</s>
+          <strong>{PLANO.por}</strong>
+          <span>{PLANO.periodo}</span>
+        </p>
+        <p className="ck-resumo-sub">Preço de lançamento. Sem fidelidade, sem taxa de adesão.</p>
         <ul>
-          <li>Sem taxa de adesão e sem fidelidade</li>
-          <li>Cancela sozinho, no seu painel</li>
+          <li>Seu WhatsApp conectado e pronto, sem instalar nada</li>
+          <li>Funciona no Claude, no ChatGPT e em outros assistentes</li>
           {LIMITES.slice(0, 4).map((l) => (
-            <li key={l.rotulo} className="limite">
+            <li key={l.rotulo}>
               {l.rotulo}: <b>{l.valor}</b>
             </li>
           ))}
+          <li>Você aprova cada mensagem antes de sair</li>
         </ul>
-      </aside>
+        <div className="ck-garantias">
+          <p>
+            <b>7 dias</b> para desistir com reembolso integral
+          </p>
+          <p>
+            <b>Cancela</b> quando quiser, direto com a gente
+          </p>
+        </div>
+      </div>
 
-      <section className="ck-confianca" aria-label="Quem vende e o que acontece depois">
-        <div className="ck-autor">
-          <img src={AUTOR.foto} alt={`Foto de ${AUTOR.nome}`} width="60" height="60" />
-          <div>
-            <h2>Quem recebe o pagamento</h2>
-            <p>
-              <b>{RECEBEDOR}</b>, criador do {MARCA.nome}, em Niterói (RJ). É esse o nome que aparece no seu banco ao pagar o Pix.
-            </p>
-            <p>
-              Dúvida antes de pagar? <a href={AUTOR.instagram} target="_blank" rel="noopener noreferrer">Fale comigo no Instagram</a> ou{" "}
-              <a href={LINKS.sobre}>veja quem eu sou</a>.
-            </p>
+      <div className="ck-autor">
+        <img src={AUTOR.foto} alt="" width="48" height="48" />
+        <div>
+          <p>
+            Feito por <b>{AUTOR.nome}</b>
+          </p>
+          <p className="ck-autor-sub">Dúvida antes de pagar? Me chama.</p>
+          <div className="ck-autor-redes">
+            {REDES.map((r) => (
+              <a key={r.nome} href={r.url} target="_blank" rel="noopener noreferrer" aria-label={r.nome}>
+                <img src={r.icone} alt="" width="16" height="16" />
+              </a>
+            ))}
+            <a href={LINKS.sobre}>Quem sou eu</a>
           </div>
         </div>
-        <div className="ck-depois">
-          <h2>Depois de pagar</h2>
-          <ol>
-            <li>Chega um e-mail com o acesso ao seu painel.</li>
-            <li>Você lê um QR Code com o celular e o WhatsApp conecta.</li>
-            <li>Você autoriza no Claude ou no ChatGPT e já pode pedir.</li>
-          </ol>
-        </div>
-      </section>
-    </>
+      </div>
+    </aside>
   );
 }
 
@@ -438,9 +419,7 @@ function Resultado({ r, email, onVoltar }) {
       <div className="ck-resultado">
         <p className="ck-etapa">Pix gerado</p>
         <h1>Pague com o app do seu banco.</h1>
-        <p>
-          Leia o QR Code ou use o copia e cola. O recebedor aparece como <b>{RECEBEDOR}</b>. Pagou, esta tela confirma sozinha.
-        </p>
+        <p>Abra o app do banco, escolha Pix e leia o QR Code, ou use o código copia e cola. A confirmação aparece aqui sozinha.</p>
         <div className="ck-pix">
           {r.qrCode && <img src={`data:image/png;base64,${r.qrCode}`} alt="QR Code do Pix" width="240" height="240" />}
           <div className="ck-pix-lado">
@@ -511,20 +490,6 @@ function Resultado({ r, email, onVoltar }) {
             Ver como conectar
           </BotaoMetal>
         </div>
-      </div>
-    );
-  }
-
-  if (r.tipo === "email") {
-    return (
-      <div className="ck-resultado">
-        <h1>Sua fatura vai chegar por e-mail.</h1>
-        <p>
-          O banco demorou para gerar o código aqui na tela. O Asaas manda a fatura para <b>{email}</b>. Nada foi cobrado ainda.
-        </p>
-        <button type="button" className="ck-link" onClick={onVoltar}>
-          Tentar de novo agora
-        </button>
       </div>
     );
   }

@@ -23,9 +23,6 @@ export function BotaoMetal({ href, children, tamanho = "md", chacoalhar = false,
     let carregando = false;
     const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // No celular fica o cromo parado do CSS: um WebGL por botão travava a rolagem.
-    if (window.matchMedia("(pointer: coarse)").matches) return;
-
     const montar = () => {
       if (shader.current || carregando || !aro.current) return;
       // A biblioteca injeta um <style> inline, que a CSP da página bloqueia. Um marcador vazio faz ela
